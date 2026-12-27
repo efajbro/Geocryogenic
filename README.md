@@ -4,7 +4,7 @@ A batched, conservation-checked simulation benchmark for the excavation of cryog
 lunar rover. It is the companion code of
 
 > E. Hossain, *Ground contact, sensor lag and cohesion-scale uncertainty in the excavation of cryogenic lunar
-> regolith: a conservation-verified benchmark of nine deterministic controllers* (submitted to *Acta Astronautica*).
+> regolith: a conservation-verified benchmark of nine deterministic controllers* .
 
 The plant couples a planar-wedge cutting model for down-cutting bucket drums, a 16-cell enthalpy column with
 sublimation, drum payload, and the planar dynamics of a 108 kg rover whose cutting loads are re-evaluated at every
