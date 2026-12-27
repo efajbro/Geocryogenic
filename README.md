@@ -143,6 +143,8 @@ regeneration satisfies.
 
 ## Citation
 
+Zenodo DOI: [10.5281/zenodo.25685534](https://doi.org/10.5281/zenodo.25685534)
+
 ```bibtex
 @software{hossain2026geocryodig,
   author  = {Hossain, Efaj},
@@ -150,6 +152,7 @@ regeneration satisfies.
              cryogenic lunar regolith},
   version = {1.0.0},
   year    = {2026},
+  doi     = {10.5281/zenodo.25685534},
   url     = {https://github.com/efajbro/Geocryogenic},
   license = {MIT}
 }

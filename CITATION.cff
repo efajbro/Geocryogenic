@@ -3,6 +3,7 @@ message: "If you use this software, please cite it using the metadata from this 
 type: software
 title: "GeoCryo-Dig: a conservation-verified benchmark of deterministic controllers for the excavation of cryogenic lunar regolith"
 version: 1.0.0
+doi: "10.5281/zenodo.25685534"
 license: MIT
 repository-code: "https://github.com/efajbro/Geocryogenic"
 url: "https://github.com/efajbro/Geocryogenic"
