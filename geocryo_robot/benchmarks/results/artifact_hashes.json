@@ -1,0 +1,156 @@
+{
+  "algorithm": "sha256",
+  "description": "SHA-256 digests of the result files gated by the freshness tests and of the sources they are gated on, recorded in a verified tree in which the full test suite passes. See scripts/artifact_hashes.py.",
+  "files": {
+    "benchmarks/identifiability_analysis.py": "5f6958c3ba443d971fa184ea97a9eada0bbd52e9f94a8e27ba30e9e0c7e82d5b",
+    "benchmarks/results/experimental_envelope_anchor.json": "d6589c774cb98625c28cf5cba5a689b13b58f916703ab284293a41a401ed45c8",
+    "benchmarks/results/identifiability_fim.json": "cb10f2e7668a0e62b47ab9a0ce4da80b1b0c8a7276ca9880d30ae613901453a6",
+    "benchmarks/results/multibody_crosscheck.json": "cb100f255ef67fb65e9d3b6b66b7343adb1c82d6fce9320266d38456d04a4295",
+    "benchmarks/results/multibody_crosscheck_rg.json": "39a5d9d9ed3040764180e1f904fa0be19bb99f79b36b21afea876cfcbb56024e",
+    "benchmarks/results/optionb_benchmark.json": "a8d73126372ab1750cc8858a6f761729b33efbd2185ea58ca1c4c3d47878b5c5",
+    "benchmarks/results/optionb_benchmark_draw2.json": "c740a773e29e099dc4bb4d2571e53bc031b93793eaf2a0c07c2fad80ca262d0f",
+    "benchmarks/results/optionb_cobble_bound_check.json": "bb214e7d23fa960845d73ed4bcdc92c33650600b2796df9ffc34acbcd002ed27",
+    "benchmarks/results/optionb_fig5_trace.json": "661097e290c822d3aa5f52d57e7c21e891353ce2ad4b0b462986b379187b802b",
+    "benchmarks/results/optionb_paired_stats.json": "8c8f53345b1811f22439d64c208b1400ba9afccdef0d3fa687a092fc484dd395",
+    "benchmarks/results/optionb_reference_governor.json": "771624bf37e0655d41f94706e0c5710a1f2c2f5402f46e6d16be587cd2a610eb",
+    "benchmarks/results/optionb_resultant_angle_sensitivity.json": "2a861a01a69ecc383f56eee5ce7b1ba582889776abfa00dad1e31c7fe46fe5ea",
+    "benchmarks/results/optionb_scale_transfer_sensitivity.json": "388ae8229ae822ee12a59665c0f1fec74dc4b27401a2d186f2334ab9fdeb4e0f",
+    "benchmarks/results/rover_terramechanics_params.json": "1b32e7f8b654556eefad0942184a369740f2751b4e7a02818b1527c0ff739b66",
+    "benchmarks/results/thermal_conservation_audit.json": "d0556a5308bee13b03f77fdfd18ed2c48c24156db2627b50a6370a1cb9644b05",
+    "benchmarks/results/thermal_constants.json": "a8e52d760a6d8002644312e48cdabade37768385fb7ea0640fdcd598d05b5369",
+    "benchmarks/validate_empirical.py": "f6cd925cdab12f61df6a50da9d1de4712d38eb62a916932dcb687bf64320d875",
+    "brain/reference_governor.py": "509c24c23496ccb9f0020479decd9110a32cfbef6c947affe32a3b314e4f9347",
+    "brain/safety_shield.py": "1efb5d23ecce1e5a812d9e30935eaac0fed07394ff75672e7acad77d5374f0d4",
+    "env/excavation_interface.py": "2badc41f4c255628fc9a3d1ec25446c830d529e83edd307e4094bd10ee4f5e1d",
+    "physics/rover_dynamics.py": "8e283d6fdc26209fc5b7d4858894a993d9381c83a407855bbf5f97f7d730cfbf",
+    "physics/terramechanics.py": "3e366e9a42391e1d534ed744c332b3e271bb20ed94a6dcbf175e52b075410009",
+    "scripts/experimental_envelope_anchor.py": "be59239264687b5eecfb1d1a7edbcef0eb1a20b553315450bc6c6af14de3244d",
+    "scripts/identifiability_fim.py": "ca549ca777b78616e74c4bfb0eb1abf96e9fc29722e13c66cdd7d18b898091fb",
+    "scripts/multibody_crosscheck.py": "da4776c72afc3f9a610e3f712209b48287b6e0fe94ea84066cdbab1864e9dc87",
+    "scripts/multibody_crosscheck_rg.py": "782964fb1b164bd64f5ef48358cf212073f2fe197281f38b621eff51ed864807",
+    "scripts/run_optionb_benchmark.py": "a4b4be3f5de82d8ee4ab93a9cad5996608fafb6b301750c2c6f144e3d0408c36",
+    "scripts/run_optionb_reference_governor.py": "b91450cb569e7038c802ec7264e265f12a96d466c98d958892681fd4752284af",
+    "scripts/scale_transfer_sensitivity.py": "e690a24af7d307346f9cbf657d0be8c68ab5a0cddb7accdc02e01ac40738c14f",
+    "scripts/terramechanics_exports.py": "907574078cebe611f13c873c3c7c0e83390b52fd448d568465da506811bda168",
+    "scripts/thermal_conservation_audit.py": "c7d0a92bf24caa43537bef2927bd34508cc645fe2593ef19b968136a8bfa611c",
+    "scripts/verify_cobble_survival_bound.py": "36be63bea517962cb0fae824310b7a0ce26726b590d8fef38f5cc65ccfebceff",
+    "thermo/cryo_thermodynamics.py": "2cc316e41ebab06449d9eb181a741b445b53897339ee5b4d1353bc83c3c17163",
+    "usd/geocryo_rover.xml": "70f2acaa79eebebcff0a72a92dda363a22c30e572c96c8916b5a6df1045a0eaa"
+  },
+  "gates": {
+    "benchmarks/results/experimental_envelope_anchor.json": [
+      "benchmarks/validate_empirical.py",
+      "env/excavation_interface.py",
+      "physics/terramechanics.py",
+      "scripts/experimental_envelope_anchor.py"
+    ],
+    "benchmarks/results/identifiability_fim.json": [
+      "benchmarks/identifiability_analysis.py",
+      "physics/terramechanics.py",
+      "scripts/identifiability_fim.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/multibody_crosscheck.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/multibody_crosscheck.py",
+      "scripts/run_optionb_benchmark.py",
+      "thermo/cryo_thermodynamics.py",
+      "usd/geocryo_rover.xml"
+    ],
+    "benchmarks/results/multibody_crosscheck_rg.json": [
+      "brain/reference_governor.py",
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/multibody_crosscheck.py",
+      "scripts/multibody_crosscheck_rg.py",
+      "scripts/run_optionb_benchmark.py",
+      "scripts/run_optionb_reference_governor.py",
+      "thermo/cryo_thermodynamics.py",
+      "usd/geocryo_rover.xml"
+    ],
+    "benchmarks/results/optionb_benchmark.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_benchmark_draw2.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_cobble_bound_check.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "scripts/verify_cobble_survival_bound.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_fig5_trace.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_paired_stats.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_reference_governor.json": [
+      "brain/reference_governor.py",
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "scripts/run_optionb_reference_governor.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/optionb_resultant_angle_sensitivity.json": [
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/terramechanics_exports.py"
+    ],
+    "benchmarks/results/optionb_scale_transfer_sensitivity.json": [
+      "brain/safety_shield.py",
+      "env/excavation_interface.py",
+      "physics/rover_dynamics.py",
+      "physics/terramechanics.py",
+      "scripts/run_optionb_benchmark.py",
+      "scripts/scale_transfer_sensitivity.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/rover_terramechanics_params.json": [
+      "physics/rover_dynamics.py",
+      "scripts/terramechanics_exports.py"
+    ],
+    "benchmarks/results/thermal_conservation_audit.json": [
+      "env/excavation_interface.py",
+      "scripts/thermal_conservation_audit.py",
+      "thermo/cryo_thermodynamics.py"
+    ],
+    "benchmarks/results/thermal_constants.json": [
+      "env/excavation_interface.py",
+      "scripts/thermal_conservation_audit.py"
+    ]
+  },
+  "paths_relative_to": "geocryo_robot/"
+}

@@ -1,0 +1,2309 @@
+{
+  "generated_utc": "2026-12-20T12:19:18Z",
+  "generated_unix": 1797769158.072264,
+  "option_b_phase": "4",
+  "numerics": {
+    "dtype": "torch.float64 (forward model, column, Jacobians, FIM)",
+    "h": 0.0001,
+    "h_check": 5e-05,
+    "fd_scheme": "central, relative step",
+    "beta_grid_size": 2001,
+    "beta_grid_range_deg": [
+      5.0,
+      85.0
+    ],
+    "max_rel_diff_h_vs_half_h": 3.466208727181187e-07,
+    "dtype_audit": {
+      "pulse_0p15s": {
+        "dtype_P": "torch.float64",
+        "dtype_column_T": "torch.float64",
+        "dtype_y": "torch.float64",
+        "beta_star_deg": 30.96,
+        "n_beta": 2001,
+        "surface_rise_K": 0.3235095795403993,
+        "thermocouple_rise_K": 0.01261255383147386,
+        "lag_attenuation": 0.038986647163252945,
+        "q_W_m2": 2772.1958831917573,
+        "torque_Nm": 21.74271280934712,
+        "cohesion_Pa": 3044.877973136232,
+        "melt_exceeded": false
+      },
+      "dwell_3s": {
+        "dtype_P": "torch.float64",
+        "dtype_column_T": "torch.float64",
+        "dtype_y": "torch.float64",
+        "beta_star_deg": 30.96,
+        "n_beta": 2001,
+        "surface_rise_K": 6.467239804844752,
+        "thermocouple_rise_K": 3.1598464021409853,
+        "lag_attenuation": 0.48859273778187023,
+        "q_W_m2": 2772.1958831917573,
+        "torque_Nm": 21.74271280934712,
+        "cohesion_Pa": 3044.877973136232,
+        "melt_exceeded": false
+      }
+    },
+    "practical_identifiability_rule": "crlb_relative_pct <= 30 %"
+  },
+  "model": {
+    "plant": "benchmark",
+    "cohesion_law": "c(T_s, w_i) = c_dry * sigma_BTS(T_s, w_i) / sigma_BTS(77.2 K, 0.03) (bilinear CryogenicStrengthModel)",
+    "cutting": "planar-wedge FEE resultant, alpha 60 deg, delta 20 deg, lunar g; torque = P r_drum; F_z = fz(d) P with the drum's FEE resultant direction (terramechanics.fee_resultant_factors, down-cutting mirror pair); beta* on a 2001-angle grid",
+    "thermal": "benchmark ThermalColumn (16-cell FV enthalpy column with sublimation) heated by q = eta tau omega / 0.08 m^2; density scaled by rho / 1600, conductivity by k_eff_scale",
+    "tau_tc_s": 2.0,
+    "thermocouple_lag": "first-order, exact discretisation, observed at the end of the heating pulse",
+    "T_ambient_K": 80.0,
+    "pulses_s": {
+      "pulse_0p15s": 0.15,
+      "dwell_3s": 3.0
+    },
+    "primary_pulse": "dwell_3s",
+    "designs": {
+      "single_depth": [
+        [
+          0.03,
+          12.0
+        ]
+      ],
+      "multi_depth": [
+        [
+          0.015,
+          8.0
+        ],
+        [
+          0.035,
+          14.0
+        ],
+        [
+          0.055,
+          20.0
+        ],
+        [
+          0.025,
+          24.0
+        ]
+      ]
+    },
+    "sensor_sets": {
+      "installed": {
+        "channels": [
+          "torque_Nm",
+          "thermocouple_K"
+        ],
+        "sigma": {
+          "torque_Nm": 2.0,
+          "thermocouple_K": 0.5
+        },
+        "note": "identical to the installed NoisySensorModel since Phase 4 (A9): 2.0 s lag and Gaussian thermocouple noise of 0.5 K"
+      },
+      "hypothetical_Fz": {
+        "channels": [
+          "torque_Nm",
+          "normal_force_N",
+          "thermocouple_K"
+        ],
+        "sigma_normal_force_N": 5.0,
+        "note": "normal-force load cell NOT carried by the rover"
+      }
+    },
+    "theta_nominal": {
+      "cohesion_dry_Pa": 2000.0,
+      "phi_deg": 38.0,
+      "ice_content": 0.05
+    },
+    "psi_nominal": {
+      "bulk_density": 1600.0,
+      "k_eff_scale": 1.0,
+      "eta_friction_heat": 0.85
+    },
+    "psi_prior_relative_std": {
+      "bulk_density": 0.1,
+      "k_eff_scale": 0.25,
+      "eta_friction_heat": 0.1
+    },
+    "parameter_order": [
+      "cohesion_dry_Pa",
+      "phi_deg",
+      "ice_content"
+    ],
+    "eigen_convention": "single numpy.linalg.eigh of the symmetrised I_eff, sorted descending; eigenvectors_columns_c_phi_wi[:, k] belongs to eigenvalues_descending[k]"
+  },
+  "canonical": {
+    "pulse": "dwell_3s",
+    "sensors": "installed",
+    "single_depth": {
+      "I_eff": [
+        [
+          136.6100891500123,
+          83.0012411411302,
+          113.47521828555301
+        ],
+        [
+          83.0012411411302,
+          50.42970159695136,
+          68.94500995905106
+        ],
+        [
+          113.47521828555301,
+          68.94500995905106,
+          95.06030618376805
+        ]
+      ],
+      "eigenvalues_descending": [
+        281.5672928104474,
+        0.5328041202843348,
+        -1.0067069935976717e-14
+      ],
+      "eigenvectors_columns_c_phi_wi": [
+        [
+          -0.6962129962808443,
+          -0.49564835180313394,
+          -0.5192496270239261
+        ],
+        [
+          -0.4230034776381313,
+          -0.3011448705698522,
+          0.8546226212987305
+        ],
+        [
+          -0.5799616553839541,
+          0.8146437738572018,
+          -3.8442895533563615e-09
+        ]
+      ],
+      "rank": 2,
+      "rank_tolerance": 2.815672928104474e-07,
+      "condition_number": 528.4630544151704,
+      "condition_number_full": Infinity,
+      "crlb": [
+        null,
+        null,
+        0.05582929174079729
+      ],
+      "crlb_relative_pct": [
+        null,
+        null,
+        111.65858348159456
+      ],
+      "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+      "practically_identifiable": [
+        false,
+        false,
+        false
+      ],
+      "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+      "numerics": {
+        "dtype": "torch.float64",
+        "fd_scheme": "central",
+        "h_relative": 0.0001,
+        "beta_grid_size": 2001,
+        "h_half": 5e-05,
+        "eigenvalues_descending_h_half": [
+          281.5672920871586,
+          0.5328041311523909,
+          7.939810572066426e-14
+        ],
+        "crlb_relative_pct_h_half": [
+          null,
+          null,
+          111.65858226089117
+        ],
+        "max_rel_diff_eigenvalues_h_vs_half_h": 3.1773994331390405e-07,
+        "rank_h_half": 2,
+        "max_rel_diff_crlb_h_vs_half_h": 1.0932463569577029e-08,
+        "max_rel_diff_jacobian_h_vs_half_h": 6.197836740690785e-09,
+        "max_rel_diff_h_vs_half_h": 3.1773994331390405e-07
+      }
+    },
+    "multi_depth": {
+      "I_eff": [
+        [
+          705.171390581161,
+          435.9636410146673,
+          598.6154109578824
+        ],
+        [
+          435.9636410146673,
+          269.63506277631274,
+          370.0696914437135
+        ],
+        [
+          598.6154109578824,
+          370.0696914437135,
+          510.0115856649047
+        ]
+      ],
+      "eigenvalues_descending": [
+        1483.506861310041,
+        1.235948266115133,
+        0.07522944622200353
+      ],
+      "eigenvectors_columns_c_phi_wi": [
+        [
+          -0.6892995285444187,
+          -0.4801469925614158,
+          -0.5425173043163413
+        ],
+        [
+          -0.4261747429203645,
+          -0.33683736334284997,
+          0.8395925673521639
+        ],
+        [
+          -0.5858679445448466,
+          0.8099379335421106,
+          0.027555314629523986
+        ]
+      ],
+      "rank": 3,
+      "rank_tolerance": 1.483506861310041e-06,
+      "condition_number": 19719.763148756723,
+      "condition_number_full": 19719.763148756723,
+      "crlb": [
+        4049.3034862402706,
+        116.89019591175666,
+        0.0367794285054271
+      ],
+      "crlb_relative_pct": [
+        202.46517431201352,
+        307.6057787151491,
+        73.5588570108542
+      ],
+      "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+      "practically_identifiable": [
+        false,
+        false,
+        false
+      ],
+      "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+      "numerics": {
+        "dtype": "torch.float64",
+        "fd_scheme": "central",
+        "h_relative": 0.0001,
+        "beta_grid_size": 2001,
+        "h_half": 5e-05,
+        "eigenvalues_descending_h_half": [
+          1483.5068563581278,
+          1.2359482770925725,
+          0.07522944478110628
+        ],
+        "crlb_relative_pct_h_half": [
+          202.46517677910168,
+          307.6057810933459,
+          73.5588570928349
+        ],
+        "max_rel_diff_eigenvalues_h_vs_half_h": 1.9153367744949963e-08,
+        "rank_h_half": 3,
+        "max_rel_diff_crlb_h_vs_half_h": 1.2185246890383372e-08,
+        "max_rel_diff_jacobian_h_vs_half_h": 6.364959465241392e-09,
+        "max_rel_diff_h_vs_half_h": 1.9153367744949963e-08
+      }
+    },
+    "practically_identifiable": {
+      "single_depth": {
+        "cohesion_dry_Pa": false,
+        "phi_deg": false,
+        "ice_content": false
+      },
+      "multi_depth": {
+        "cohesion_dry_Pa": false,
+        "phi_deg": false,
+        "ice_content": false
+      }
+    }
+  },
+  "cases": {
+    "pulse_0p15s": {
+      "nominal_response_30mm_12rad_s": {
+        "dtype_P": "torch.float64",
+        "dtype_column_T": "torch.float64",
+        "dtype_y": "torch.float64",
+        "beta_star_deg": 30.96,
+        "n_beta": 2001,
+        "surface_rise_K": 0.3235095795403993,
+        "thermocouple_rise_K": 0.01261255383147386,
+        "lag_attenuation": 0.038986647163252945,
+        "q_W_m2": 2772.1958831917573,
+        "torque_Nm": 21.74271280934712,
+        "cohesion_Pa": 3044.877973136232,
+        "melt_exceeded": false
+      },
+      "installed": {
+        "single_depth": {
+          "I_eff": [
+            [
+              114.12564949890353,
+              69.34019746103775,
+              98.67994076989041
+            ],
+            [
+              69.34019746103775,
+              42.12955637095322,
+              59.955729570620754
+            ],
+            [
+              98.67994076989041,
+              59.955729570620754,
+              85.32467389040659
+            ]
+          ],
+          "eigenvalues_descending": [
+            241.57986210221296,
+            1.765805041469568e-05,
+            -9.992604186756878e-15
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              0.687323602786312,
+              -0.5079036200462274,
+              0.5192496295586372
+            ],
+            [
+              0.4176024806526305,
+              -0.3085909038671603,
+              -0.8546226197586972
+            ],
+            [
+              0.5943016348670205,
+              0.8042422314168706,
+              -1.6930556956396003e-10
+            ]
+          ],
+          "rank": 2,
+          "rank_tolerance": 2.4157986210221295e-07,
+          "condition_number": 13681004.212172898,
+          "condition_number_full": Infinity,
+          "crlb": [
+            null,
+            null,
+            9.56941769114295
+          ],
+          "crlb_relative_pct": [
+            null,
+            null,
+            19138.8353822859
+          ],
+          "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              241.5798612434159,
+              1.7658050885182386e-05,
+              7.374401844623495e-14
+            ],
+            "crlb_relative_pct_h_half": [
+              null,
+              null,
+              19138.835108729258
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 3.466208727181187e-07,
+            "rank_h_half": 2,
+            "max_rel_diff_crlb_h_vs_half_h": 1.4293275210742404e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.197836740690785e-09,
+            "max_rel_diff_h_vs_half_h": 3.466208727181187e-07
+          }
+        },
+        "multi_depth": {
+          "I_eff": [
+            [
+              644.1241603216323,
+              398.1713660951557,
+              556.9473132817924
+            ],
+            [
+              398.1713660951557,
+              246.1921448493104,
+              344.282181044408
+            ],
+            [
+              556.9473132817924,
+              344.282181044408,
+              481.56951872950435
+            ]
+          ],
+          "eigenvalues_descending": [
+            1371.8373222081705,
+            0.04827787353728494,
+            0.00022381873958029949
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6852227857362855,
+              0.31928143859542796,
+              -0.654621338543313
+            ],
+            [
+              -0.4235950190019866,
+              -0.9058502946767852,
+              0.0015822486177500261
+            ],
+            [
+              -0.5924837498062807,
+              0.2783785311449425,
+              0.7559552894272739
+            ]
+          ],
+          "rank": 3,
+          "rank_tolerance": 1.3718373222081706e-06,
+          "condition_number": 6129233.525220511,
+          "condition_number_full": 6129233.525220511,
+          "crlb": [
+            87561.12194166656,
+            156.71497095250444,
+            2.527285967264113
+          ],
+          "crlb_relative_pct": [
+            4378.056097083328,
+            412.4078182960643,
+            5054.571934528225
+          ],
+          "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              1371.8373171981614,
+              0.048277872803432535,
+              0.0002238187269328771
+            ],
+            "crlb_relative_pct_h_half": [
+              4378.056220486446,
+              412.40782218087935,
+              5054.572077379994
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 5.650743281196413e-08,
+            "rank_h_half": 3,
+            "max_rel_diff_crlb_h_vs_half_h": 2.8261891759580144e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.364959465241392e-09,
+            "max_rel_diff_h_vs_half_h": 5.650743281196413e-08
+          }
+        }
+      },
+      "hypothetical_Fz": {
+        "single_depth": {
+          "I_eff": [
+            [
+              116.82448203266432,
+              70.9799478732109,
+              101.01351771206875
+            ],
+            [
+              70.9799478732109,
+              43.1258321237415,
+              61.37355883750105
+            ],
+            [
+              101.01351771206875,
+              61.37355883750105,
+              87.3424283367998
+            ]
+          ],
+          "eigenvalues_descending": [
+            247.29272483515336,
+            1.7658052263195907e-05,
+            -2.7447371410941215e-15
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              0.687323596058222,
+              -0.5079036295516153,
+              0.5192496291668293
+            ],
+            [
+              0.4176024765647989,
+              -0.30859090873976897,
+              -0.8546226199967507
+            ],
+            [
+              0.5943016455206405,
+              0.8042422235442873,
+              4.5111214763693397e-10
+            ]
+          ],
+          "rank": 2,
+          "rank_tolerance": 2.472927248351534e-07,
+          "condition_number": 14004530.123097291,
+          "condition_number_full": Infinity,
+          "crlb": [
+            null,
+            null,
+            9.569417092179501
+          ],
+          "crlb_relative_pct": [
+            null,
+            null,
+            19138.834184359002
+          ],
+          "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              247.29272395605128,
+              1.7658052717903928e-05,
+              1.1505446352056129e-14
+            ],
+            "crlb_relative_pct_h_half": [
+              null,
+              null,
+              19138.83391935333
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 5.762475828049327e-08,
+            "rank_h_half": 2,
+            "max_rel_diff_crlb_h_vs_half_h": 1.3846489888397544e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.197836740690785e-09,
+            "max_rel_diff_h_vs_half_h": 5.762475828049327e-08
+          }
+        },
+        "multi_depth": {
+          "I_eff": [
+            [
+              690.358617454789,
+              426.99177713652045,
+              596.9244497711562
+            ],
+            [
+              426.99177713652045,
+              264.1588373017473,
+              369.20206929126397
+            ],
+            [
+              596.9244497711562,
+              369.20206929126397,
+              516.1361934778735
+            ]
+          ],
+          "eigenvalues_descending": [
+            1470.6030628934855,
+            0.0503615146880624,
+            0.00022382623601364382
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6851536805892378,
+              0.3194814372940064,
+              -0.6545960931746969
+            ],
+            [
+              -0.42379016417688553,
+              -0.9057591390334826,
+              0.0015095708835038968
+            ],
+            [
+              -0.5924241138930356,
+              0.278445673842996,
+              0.7559772985984243
+            ]
+          ],
+          "rank": 3,
+          "rank_tolerance": 1.4706030628934855e-06,
+          "condition_number": 6570289.0290477015,
+          "condition_number_full": 6570289.0290477015,
+          "crlb": [
+            87554.34606462544,
+            153.42079460744,
+            2.527284715505339
+          ],
+          "crlb_relative_pct": [
+            4377.717303231272,
+            403.73893317747365,
+            5054.569431010677
+          ],
+          "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              1470.6030575180766,
+              0.0503615139235358,
+              0.00022382622351589337
+            ],
+            "crlb_relative_pct_h_half": [
+              4377.717425156375,
+              403.73893697629546,
+              5054.569572179098
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 5.5836843213604165e-08,
+            "rank_h_half": 3,
+            "max_rel_diff_crlb_h_vs_half_h": 2.7928870827240715e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.364959465241392e-09,
+            "max_rel_diff_h_vs_half_h": 5.5836843213604165e-08
+          }
+        }
+      }
+    },
+    "dwell_3s": {
+      "nominal_response_30mm_12rad_s": {
+        "dtype_P": "torch.float64",
+        "dtype_column_T": "torch.float64",
+        "dtype_y": "torch.float64",
+        "beta_star_deg": 30.96,
+        "n_beta": 2001,
+        "surface_rise_K": 6.467239804844752,
+        "thermocouple_rise_K": 3.1598464021409853,
+        "lag_attenuation": 0.48859273778187023,
+        "q_W_m2": 2772.1958831917573,
+        "torque_Nm": 21.74271280934712,
+        "cohesion_Pa": 3044.877973136232,
+        "melt_exceeded": false
+      },
+      "installed": {
+        "single_depth": {
+          "I_eff": [
+            [
+              136.6100891500123,
+              83.0012411411302,
+              113.47521828555301
+            ],
+            [
+              83.0012411411302,
+              50.42970159695136,
+              68.94500995905106
+            ],
+            [
+              113.47521828555301,
+              68.94500995905106,
+              95.06030618376805
+            ]
+          ],
+          "eigenvalues_descending": [
+            281.5672928104474,
+            0.5328041202843348,
+            -1.0067069935976717e-14
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6962129962808443,
+              -0.49564835180313394,
+              -0.5192496270239261
+            ],
+            [
+              -0.4230034776381313,
+              -0.3011448705698522,
+              0.8546226212987305
+            ],
+            [
+              -0.5799616553839541,
+              0.8146437738572018,
+              -3.8442895533563615e-09
+            ]
+          ],
+          "rank": 2,
+          "rank_tolerance": 2.815672928104474e-07,
+          "condition_number": 528.4630544151704,
+          "condition_number_full": Infinity,
+          "crlb": [
+            null,
+            null,
+            0.05582929174079729
+          ],
+          "crlb_relative_pct": [
+            null,
+            null,
+            111.65858348159456
+          ],
+          "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              281.5672920871586,
+              0.5328041311523909,
+              7.939810572066426e-14
+            ],
+            "crlb_relative_pct_h_half": [
+              null,
+              null,
+              111.65858226089117
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 3.1773994331390405e-07,
+            "rank_h_half": 2,
+            "max_rel_diff_crlb_h_vs_half_h": 1.0932463569577029e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.197836740690785e-09,
+            "max_rel_diff_h_vs_half_h": 3.1773994331390405e-07
+          }
+        },
+        "multi_depth": {
+          "I_eff": [
+            [
+              705.171390581161,
+              435.9636410146673,
+              598.6154109578824
+            ],
+            [
+              435.9636410146673,
+              269.63506277631274,
+              370.0696914437135
+            ],
+            [
+              598.6154109578824,
+              370.0696914437135,
+              510.0115856649047
+            ]
+          ],
+          "eigenvalues_descending": [
+            1483.506861310041,
+            1.235948266115133,
+            0.07522944622200353
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6892995285444187,
+              -0.4801469925614158,
+              -0.5425173043163413
+            ],
+            [
+              -0.4261747429203645,
+              -0.33683736334284997,
+              0.8395925673521639
+            ],
+            [
+              -0.5858679445448466,
+              0.8099379335421106,
+              0.027555314629523986
+            ]
+          ],
+          "rank": 3,
+          "rank_tolerance": 1.483506861310041e-06,
+          "condition_number": 19719.763148756723,
+          "condition_number_full": 19719.763148756723,
+          "crlb": [
+            4049.3034862402706,
+            116.89019591175666,
+            0.0367794285054271
+          ],
+          "crlb_relative_pct": [
+            202.46517431201352,
+            307.6057787151491,
+            73.5588570108542
+          ],
+          "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              1483.5068563581278,
+              1.2359482770925725,
+              0.07522944478110628
+            ],
+            "crlb_relative_pct_h_half": [
+              202.46517677910168,
+              307.6057810933459,
+              73.5588570928349
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 1.9153367744949963e-08,
+            "rank_h_half": 3,
+            "max_rel_diff_crlb_h_vs_half_h": 1.2185246890383372e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.364959465241392e-09,
+            "max_rel_diff_h_vs_half_h": 1.9153367744949963e-08
+          }
+        }
+      },
+      "hypothetical_Fz": {
+        "single_depth": {
+          "I_eff": [
+            [
+              139.32973780669676,
+              84.65363896498629,
+              115.82463978889871
+            ],
+            [
+              84.65363896498629,
+              51.43366163479428,
+              70.37246602765292
+            ],
+            [
+              115.82463978889871,
+              70.37246602765292,
+              97.08989974425108
+            ]
+          ],
+          "eigenvalues_descending": [
+            287.31881218700835,
+            0.5344869987337582,
+            -1.4243565937001606e-14
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6960411898133724,
+              -0.4958895914603359,
+              -0.519249627023926
+            ],
+            [
+              -0.4228990918649932,
+              -0.3012914424012909,
+              0.854622621298731
+            ],
+            [
+              -0.5802439316209601,
+              0.8144427418898463,
+              -3.844296658783719e-09
+            ]
+          ],
+          "rank": 2,
+          "rank_tolerance": 2.8731881218700834e-07,
+          "condition_number": 537.5599647282147,
+          "condition_number_full": Infinity,
+          "crlb": [
+            null,
+            null,
+            0.055727162060229665
+          ],
+          "crlb_relative_pct": [
+            null,
+            null,
+            111.45432412045932
+          ],
+          "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              287.3188114431538,
+              0.5344870096469078,
+              6.747383683954173e-15
+            ],
+            "crlb_relative_pct_h_half": [
+              null,
+              null,
+              111.45432290039415
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 7.305804120926588e-08,
+            "rank_h_half": 2,
+            "max_rel_diff_crlb_h_vs_half_h": 1.0946772878263142e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.197836740690785e-09,
+            "max_rel_diff_h_vs_half_h": 7.305804120926588e-08
+          }
+        },
+        "multi_depth": {
+          "I_eff": [
+            [
+              752.8865716115613,
+              465.7044874796503,
+              639.7377695701556
+            ],
+            [
+              465.7044874796503,
+              288.1738993651759,
+              395.7011288407375
+            ],
+            [
+              639.7377695701556,
+              395.7011288407375,
+              545.4520625163823
+            ]
+          ],
+          "eigenvalues_descending": [
+            1585.196432986865,
+            1.2389785603264187,
+            0.07712194592805835
+          ],
+          "eigenvectors_columns_c_phi_wi": [
+            [
+              -0.6890234866233819,
+              -0.4809233424703939,
+              -0.5421802039437283
+            ],
+            [
+              -0.426225315888924,
+              -0.33615609922776146,
+              0.8398398996519288
+            ],
+            [
+              -0.5861557941168418,
+              0.8097603445582401,
+              0.026637743976827055
+            ]
+          ],
+          "rank": 3,
+          "rank_tolerance": 1.585196432986865e-06,
+          "condition_number": 20554.41436171208,
+          "condition_number_full": 20554.41436171208,
+          "crlb": [
+            3999.296408852659,
+            115.49111516220101,
+            0.036696497203495014
+          ],
+          "crlb_relative_pct": [
+            199.96482044263294,
+            303.92398726895004,
+            73.39299440699003
+          ],
+          "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+          "practically_identifiable": [
+            false,
+            false,
+            false
+          ],
+          "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+          "numerics": {
+            "dtype": "torch.float64",
+            "fd_scheme": "central",
+            "h_relative": 0.0001,
+            "beta_grid_size": 2001,
+            "h_half": 5e-05,
+            "eigenvalues_descending_h_half": [
+              1585.1964276544636,
+              1.2389785713200723,
+              0.07712194446957595
+            ],
+            "crlb_relative_pct_h_half": [
+              199.9648228530953,
+              303.92398958595584,
+              73.39299446245634
+            ],
+            "max_rel_diff_eigenvalues_h_vs_half_h": 1.891137972132383e-08,
+            "rank_h_half": 3,
+            "max_rel_diff_crlb_h_vs_half_h": 1.2054432062271381e-08,
+            "max_rel_diff_jacobian_h_vs_half_h": 6.364959465241392e-09,
+            "max_rel_diff_h_vs_half_h": 1.891137972132383e-08
+          }
+        }
+      }
+    }
+  },
+  "full_telemetry_60hz": {
+    "definition": "all samples of the 3 s dwell at 60 Hz per depth (180 per channel), torque with the cohesion at the instantaneous contact temperature as in the benchmark plant; dwells of a design are consecutive in time for the correlated noise models",
+    "sampling_Hz": 60.0,
+    "dwell_s": 3.0,
+    "tau_tc_cases_s": [
+      0.0,
+      2.0
+    ],
+    "noise_models": {
+      "parameters": {
+        "white": {
+          "torque_Nm": {
+            "sigma": 2.0,
+            "walk": 0.0,
+            "offset": 0.0
+          },
+          "thermocouple_K": {
+            "sigma": 0.5,
+            "walk": 0.0,
+            "offset": 0.0
+          }
+        },
+        "installed_drift": {
+          "torque_Nm": {
+            "sigma": 2.0,
+            "walk": 0.01,
+            "offset": 0.0
+          },
+          "thermocouple_K": {
+            "sigma": 0.5,
+            "walk": 0.0,
+            "offset": 0.0
+          }
+        },
+        "bias_drift": {
+          "torque_Nm": {
+            "sigma": 2.0,
+            "walk": 0.01,
+            "offset": 2.0
+          },
+          "thermocouple_K": {
+            "sigma": 0.5,
+            "walk": 0.0025,
+            "offset": 0.5
+          }
+        }
+      },
+      "white": "R = sigma^2 I",
+      "installed_drift": "exactly NoisySensorModel: white + torque bias random walk 0.01 N m per sample",
+      "bias_drift": "ASSUMED conservative model: white + random walk on both channels + unknown constant offset per channel with a prior of one white sigma"
+    },
+    "cases": {
+      "full_60hz": {
+        "tau_tc_0s": {
+          "single_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  20113.75046044853,
+                  12222.924902734158,
+                  17345.421521219236
+                ],
+                [
+                  12222.924902734158,
+                  7427.749256872803,
+                  10540.639383124038
+                ],
+                [
+                  17345.421521219236,
+                  10540.639383124038,
+                  14960.238063694833
+                ]
+              ],
+              "eigenvalues_descending": [
+                42500.35737130555,
+                1.3803422818898123,
+                6.742871741062661e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6879334168237976,
+                  -0.5070682757484051,
+                  -0.5192584883722886
+                ],
+                [
+                  -0.4180502589359134,
+                  -0.30799897435763735,
+                  0.8546172317466217
+                ],
+                [
+                  -0.5932803679717966,
+                  0.8049958978306551,
+                  -9.72371667332661e-05
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 4.250035737130555e-05,
+              "condition_number": 630300545.5744824,
+              "condition_number_full": 630300545.5744824,
+              "crlb": [
+                126474.00360479031,
+                3954.8878292574723,
+                0.03426407052658337
+              ],
+              "crlb_relative_pct": [
+                6323.700180239515,
+                10407.599550677558,
+                68.52814105316673
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.001194271517932045,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            },
+            "installed_drift": {
+              "I_eff": [
+                [
+                  16102.459289021424,
+                  9785.18970193099,
+                  13884.184684244708
+                ],
+                [
+                  9785.18970193099,
+                  5946.29287146101,
+                  8437.182287915008
+                ],
+                [
+                  13884.184684244708,
+                  8437.182287915008,
+                  11973.628533333274
+                ]
+              ],
+              "eigenvalues_descending": [
+                34021.000955814416,
+                1.3796753992595538,
+                6.260202769851938e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6879672718958688,
+                  -0.5070089118053066,
+                  -0.5192716015248229
+                ],
+                [
+                  -0.41806597477619856,
+                  -0.30799974302810895,
+                  0.854609266875246
+                ],
+                [
+                  -0.5932300342485898,
+                  0.8050329941341642,
+                  -6.943197842845805e-05
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 3.402100095581442e-05,
+              "condition_number": 543448865.9002184,
+              "condition_number_full": 543448865.9002184,
+              "crlb": [
+                131262.22485476334,
+                4104.481230712744,
+                0.034271696342580475
+              ],
+              "crlb_relative_pct": [
+                6563.111242738167,
+                10801.266396612486,
+                68.54339268516094
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011944946601725607,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            },
+            "bias_drift": {
+              "I_eff": [
+                [
+                  162.5078083120311,
+                  98.75018393856033,
+                  130.17792785137613
+                ],
+                [
+                  98.75018393856033,
+                  60.00703875177612,
+                  79.1042144289342
+                ],
+                [
+                  130.17792785137613,
+                  79.1042144289342,
+                  105.75928665357833
+                ]
+              ],
+              "eigenvalues_descending": [
+                327.26806146095873,
+                1.006011523788192,
+                6.0732638636559516e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.7041577767704837,
+                  -0.4841329602511473,
+                  -0.519400714489411
+                ],
+                [
+                  -0.42789116412213846,
+                  -0.29442534083760263,
+                  0.8545307895792066
+                ],
+                [
+                  -0.5666312531795712,
+                  0.8239714773407648,
+                  0.00016567747733753357
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 3.2726806146095877e-07,
+              "condition_number": 5388668.577688828,
+              "condition_number_full": 5388668.577688828,
+              "crlb": [
+                133300.85233847148,
+                4166.791822869275,
+                0.04111888299967138
+              ],
+              "crlb_relative_pct": [
+                6665.042616923574,
+                10965.241639129672,
+                82.23776599934276
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011932171633891612,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            }
+          },
+          "multi_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  84889.68826291151,
+                  52316.350720520226,
+                  73178.18287871318
+                ],
+                [
+                  52316.350720520226,
+                  32263.071042547614,
+                  45096.9459469183
+                ],
+                [
+                  73178.18287871318,
+                  45096.9459469183,
+                  63084.70508039968
+                ]
+              ],
+              "eigenvalues_descending": [
+                180217.66745874475,
+                18.647354184242523,
+                1.1495729298075688
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6863162937863835,
+                  0.2555086960487152,
+                  -0.6809443818160248
+                ],
+                [
+                  -0.4230113385965746,
+                  -0.90184584672155,
+                  0.08795155581241931
+                ],
+                [
+                  -0.5916344752480678,
+                  0.34840978027973935,
+                  0.7270345746272093
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 0.00018021766745874475,
+              "condition_number": 156769.23384835798,
+              "condition_number_full": 156769.23384835798,
+              "crlb": [
+                1275.7084120864843,
+                8.526420153704244,
+                0.03414368848193919
+              ],
+              "crlb_relative_pct": [
+                63.785420604324216,
+                22.437947772905904,
+                68.28737696387837
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                true,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0010963248775074082,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            },
+            "installed_drift": {
+              "I_eff": [
+                [
+                  27044.418154425948,
+                  16805.012324139752,
+                  23295.142772663654
+                ],
+                [
+                  16805.012324139752,
+                  10461.362789164697,
+                  14473.737140309495
+                ],
+                [
+                  23295.142772663654,
+                  14473.737140309495,
+                  20067.909554814207
+                ]
+              ],
+              "eigenvalues_descending": [
+                57555.91843238809,
+                16.62358375709854,
+                1.1484822596525317
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6854578564542062,
+                  0.2565677420339359,
+                  -0.6814106843694282
+                ],
+                [
+                  -0.42605838512782157,
+                  -0.9002453475771495,
+                  0.08962458718437427
+                ],
+                [
+                  -0.5904420204283206,
+                  0.35175461320827683,
+                  0.7263930840799748
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 5.755591843238809e-05,
+              "condition_number": 50114.764898328845,
+              "condition_number_full": 50114.764898328845,
+              "crlb": [
+                1277.9022916267213,
+                8.972326305588657,
+                0.03416426940667931
+              ],
+              "crlb_relative_pct": [
+                63.89511458133607,
+                23.611385014706993,
+                68.32853881335862
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                true,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.001104836728668518,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            },
+            "bias_drift": {
+              "I_eff": [
+                [
+                  13473.325005683982,
+                  8588.12650096204,
+                  11583.170643896116
+                ],
+                [
+                  8588.12650096204,
+                  5483.083498552533,
+                  7382.703129713831
+                ],
+                [
+                  11583.170643896116,
+                  7382.703129713831,
+                  9960.360734679129
+                ]
+              ],
+              "eigenvalues_descending": [
+                28907.845721775862,
+                7.790760764696989,
+                1.132756375092113
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6826743821289052,
+                  0.23987219945436544,
+                  -0.6902296834488085
+                ],
+                [
+                  -0.43526943113576655,
+                  -0.8922077457193789,
+                  0.12044027896468557
+                ],
+                [
+                  -0.5869379952803052,
+                  0.38265737469343253,
+                  0.713496407341387
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 2.8907845721775864e-05,
+              "condition_number": 25519.914394147767,
+              "condition_number_full": 25519.914394147767,
+              "crlb": [
+                1308.4092452757147,
+                12.885817258424803,
+                0.034213349543490985
+              ],
+              "crlb_relative_pct": [
+                65.42046226378574,
+                33.91004541690737,
+                68.42669908698197
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011251928146568256,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            }
+          }
+        },
+        "tau_tc_2s": {
+          "single_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  20063.75987237499,
+                  12192.540518371216,
+                  17303.92851154213
+                ],
+                [
+                  12192.540518371216,
+                  7409.281560407493,
+                  10515.419847265264
+                ],
+                [
+                  17303.92851154213,
+                  10515.419847265264,
+                  14925.798182103434
+                ]
+              ],
+              "eigenvalues_descending": [
+                42397.49337633423,
+                1.3461744548160872,
+                6.40968699851645e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6879111087587247,
+                  -0.5071496603059238,
+                  -0.5192085597309891
+                ],
+                [
+                  -0.4180365129476591,
+                  -0.30793348858112696,
+                  0.8546475533533215
+                ],
+                [
+                  -0.5933159194635715,
+                  0.804969681827734,
+                  -0.0001762079830930352
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 4.239749337633423e-05,
+              "condition_number": 661459652.9619513,
+              "condition_number_full": 661459652.9619513,
+              "crlb": [
+                129706.96370678376,
+                4056.5196256221657,
+                0.034707314985322424
+              ],
+              "crlb_relative_pct": [
+                6485.348185339189,
+                10675.05164637412,
+                69.41462997064485
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011923436978723868,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            },
+            "installed_drift": {
+              "I_eff": [
+                [
+                  16069.126577120736,
+                  9764.929394496936,
+                  13856.764299583616
+                ],
+                [
+                  9764.929394496936,
+                  5933.978236288502,
+                  8420.515616965204
+                ],
+                [
+                  13856.764299583616,
+                  8420.515616965204,
+                  11951.071786393199
+                ]
+              ],
+              "eigenvalues_descending": [
+                33952.83101704368,
+                1.3455234811816834,
+                5.927756489614533e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6879445970246606,
+                  -0.5070904518969476,
+                  -0.5192220190049017
+                ],
+                [
+                  -0.4180520024343032,
+                  -0.3079351395079373,
+                  0.8546393819131531
+                ],
+                [
+                  -0.593266175241136,
+                  0.8050063499446304,
+                  -0.00014786337231431634
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 3.395283101704368e-05,
+              "condition_number": 572777088.2040998,
+              "condition_number_full": 572777088.2040998,
+              "crlb": [
+                134879.84093254452,
+                4218.155275659966,
+                0.03471319363638542
+              ],
+              "crlb_relative_pct": [
+                6743.992046627225,
+                11100.408620157805,
+                69.42638727277084
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011923369310547175,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            },
+            "bias_drift": {
+              "I_eff": [
+                [
+                  159.63005223240668,
+                  96.99958403781616,
+                  128.28067016563787
+                ],
+                [
+                  96.99958403781616,
+                  58.94211084028194,
+                  77.95007263483345
+                ],
+                [
+                  128.28067016563787,
+                  77.95007263483345,
+                  104.50845554184573
+                ]
+              ],
+              "eigenvalues_descending": [
+                322.11665761000853,
+                0.9639018542792043,
+                5.915024674426477e-05
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.703463794042072,
+                  -0.4852474935869054,
+                  -0.5193010306552057
+                ],
+                [
+                  -0.42746159668893247,
+                  -0.2948730978875468,
+                  0.8545913874468599
+                ],
+                [
+                  -0.5678162324450414,
+                  0.8231553474951293,
+                  7.879802951915593e-06
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 3.2211665761000854e-07,
+              "condition_number": 5445736.498829417,
+              "condition_number_full": 5445736.498829417,
+              "crlb": [
+                135046.27445962545,
+                4222.458836335413,
+                0.04195122959537676
+              ],
+              "crlb_relative_pct": [
+                6752.313722981272,
+                11111.733779830036,
+                83.90245919075352
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011924421724114208,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 180
+            }
+          },
+          "multi_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  83988.19960012309,
+                  51842.299943650476,
+                  72395.04522501456
+                ],
+                [
+                  51842.299943650476,
+                  32012.241969371302,
+                  44685.329753542
+                ],
+                [
+                  72395.04522501456,
+                  44685.329753542,
+                  62404.355091462756
+                ]
+              ],
+              "eigenvalues_descending": [
+                178392.81203816444,
+                10.849359192215559,
+                1.1352636004813657
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6861474645967164,
+                  0.23977328648829,
+                  -0.6868117849266292
+                ],
+                [
+                  -0.4235549445669493,
+                  -0.8992641443295729,
+                  0.1092025991269876
+                ],
+                [
+                  -0.5914413460017708,
+                  0.36583161401087994,
+                  0.7185849737016552
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 0.00017839281203816445,
+              "condition_number": 157137.78893511932,
+              "condition_number_full": 157137.78893511932,
+              "crlb": [
+                1297.3959822651254,
+                11.081552510987112,
+                0.034175226699610255
+              ],
+              "crlb_relative_pct": [
+                64.86979911325628,
+                29.16198029207135,
+                68.3504533992205
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                true,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011154549483946919,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            },
+            "installed_drift": {
+              "I_eff": [
+                [
+                  26901.91471414843,
+                  16749.670464226034,
+                  23169.911097637858
+                ],
+                [
+                  16749.670464226034,
+                  10438.471532620959,
+                  14425.287034985022
+                ],
+                [
+                  23169.911097637858,
+                  14425.287034985022,
+                  19957.831923897713
+                ]
+              ],
+              "eigenvalues_descending": [
+                57288.393025128215,
+                8.694604829562733,
+                1.1305407093338635
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.685251624208482,
+                  0.23463983937026953,
+                  -0.6894739714448482
+                ],
+                [
+                  -0.4267164435098032,
+                  -0.8965220295468657,
+                  0.11900137551942125
+                ],
+                [
+                  -0.5902061405627549,
+                  0.3757557668452519,
+                  0.7144678546474672
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 5.728839302512822e-05,
+              "condition_number": 50673.44550457068,
+              "condition_number_full": 50673.44550457068,
+              "crlb": [
+                1306.6360644276276,
+                12.311760628847855,
+                0.034196762968581956
+              ],
+              "crlb_relative_pct": [
+                65.33180322138138,
+                32.39937007591541,
+                68.39352593716391
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011195263730753018,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            },
+            "bias_drift": {
+              "I_eff": [
+                [
+                  13414.006667523168,
+                  8565.149146602304,
+                  11531.295138576774
+                ],
+                [
+                  8565.149146602304,
+                  5471.752419861679,
+                  7362.925662304826
+                ],
+                [
+                  11531.295138576774,
+                  7362.925662304826,
+                  9914.95281359964
+                ]
+              ],
+              "eigenvalues_descending": [
+                28797.089688372114,
+                2.5877763511119807,
+                1.0344362612643665
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6824892810768375,
+                  0.0843075197756716,
+                  -0.7260169580144092
+                ],
+                [
+                  -0.43582456302522987,
+                  -0.8443540693562221,
+                  0.3116458820928899
+                ],
+                [
+                  -0.5867412815535392,
+                  0.5291109974956696,
+                  0.613005889735203
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 2.8797089688372115e-05,
+              "condition_number": 27838.437965403617,
+              "condition_number_full": 27838.437965403617,
+              "crlb": [
+                1431.5255454938585,
+                23.095657183653373,
+                0.03433160266806732
+              ],
+              "crlb_relative_pct": [
+                71.57627727469293,
+                60.778045220140456,
+                68.66320533613464
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.001047085153878646,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 720
+            }
+          }
+        }
+      },
+      "one_sample_per_depth": {
+        "tau_tc_0s": {
+          "single_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  150.52616740975353,
+                  91.486086008253,
+                  122.14075540845208
+                ],
+                [
+                  91.486086008253,
+                  55.60298339521128,
+                  74.23480041995994
+                ],
+                [
+                  122.14075540845208,
+                  74.23480041995994,
+                  100.34861504642163
+                ]
+              ],
+              "eigenvalues_descending": [
+                305.64147512005144,
+                0.8362907313350277,
+                -4.4706891078572525e-14
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.7013126948076158,
+                  -0.488564155664848,
+                  -0.5191007319405111
+                ],
+                [
+                  -0.4262417776159413,
+                  -0.2962831886317582,
+                  0.8547129454670739
+                ],
+                [
+                  -0.5713829286183502,
+                  0.8206834578165277,
+                  -0.0004592927444848627
+                ]
+              ],
+              "rank": 2,
+              "rank_tolerance": 3.0564147512005144e-07,
+              "condition_number": 365.47275208005135,
+              "condition_number_full": Infinity,
+              "crlb": [
+                null,
+                null,
+                0.04490088054725405
+              ],
+              "crlb_relative_pct": [
+                null,
+                null,
+                89.8017610945081
+              ],
+              "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0009982162359669295,
+                "rank_h_half": 2
+              },
+              "samples_per_channel": 1
+            }
+          },
+          "multi_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  679.7690031032835,
+                  420.63932070317924,
+                  576.032486420541
+                ],
+                [
+                  420.63932070317924,
+                  260.54978940771286,
+                  356.41930329641406
+                ],
+                [
+                  576.032486420541,
+                  356.41930329641406,
+                  490.08503858763197
+                ]
+              ],
+              "eigenvalues_descending": [
+                1428.8893556347077,
+                1.3336556658091954,
+                0.18081979811171664
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6895637459541498,
+                  -0.45617843343028847,
+                  -0.5624971796718347
+                ],
+                [
+                  -0.4267661961480711,
+                  -0.3715647689711549,
+                  0.8245060559418096
+                ],
+                [
+                  -0.585126015565012,
+                  0.8086042662096832,
+                  0.06153605915650795
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 1.4288893556347079e-06,
+              "condition_number": 7902.2837684615215,
+              "condition_number_full": 7902.2837684615215,
+              "crlb": [
+                2761.3000807945427,
+                74.68956213223797,
+                0.03575763908173422
+              ],
+              "crlb_relative_pct": [
+                138.06500403972714,
+                196.55147929536307,
+                71.51527816346844
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.00114922473238923,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 4
+            }
+          }
+        },
+        "tau_tc_2s": {
+          "single_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  132.87190394558723,
+                  80.7570295848991,
+                  110.45037558840565
+                ],
+                [
+                  80.7570295848991,
+                  49.08259520516513,
+                  67.13018542966213
+                ],
+                [
+                  110.45037558840565,
+                  67.13018542966213,
+                  92.60742660297623
+                ]
+              ],
+              "eigenvalues_descending": [
+                274.0342884617674,
+                0.5276372919611386,
+                2.4057433884707737e-14
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6959879385857837,
+                  -0.4961980929558845,
+                  -0.519026243931899
+                ],
+                [
+                  -0.42300943933368307,
+                  -0.3007517064918098,
+                  0.8547581092197183
+                ],
+                [
+                  -0.580227372309955,
+                  0.8144543348704134,
+                  -0.0005769168723195328
+                ]
+              ],
+              "rank": 2,
+              "rank_tolerance": 2.7403428846176744e-07,
+              "condition_number": 519.36110778529,
+              "condition_number_full": 1.1390836187061458e+16,
+              "crlb": [
+                null,
+                null,
+                0.05608943944449207
+              ],
+              "crlb_relative_pct": [
+                null,
+                null,
+                112.17887888898414
+              ],
+              "crlb_note": "rank-deficient: null = unbounded (parameter axis has a null-space component > 0.01)",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011286786505218746,
+                "rank_h_half": 2
+              },
+              "samples_per_channel": 1
+            }
+          },
+          "multi_depth": {
+            "white": {
+              "I_eff": [
+                [
+                  673.1761703707477,
+                  416.6145031028899,
+                  571.2972762870514
+                ],
+                [
+                  416.6145031028899,
+                  257.94105667917927,
+                  353.5511729222627
+                ],
+                [
+                  571.2972762870514,
+                  353.5511729222627,
+                  486.6806588625652
+                ]
+              ],
+              "eigenvalues_descending": [
+                1416.4920045720391,
+                1.22958349953728,
+                0.07629784091571913
+              ],
+              "eigenvectors_columns_c_phi_wi": [
+                [
+                  -0.6892206849915962,
+                  -0.48096389358120184,
+                  -0.5418935139406317
+                ],
+                [
+                  -0.4265711562830684,
+                  -0.33519275876549237,
+                  0.8400493218249175
+                ],
+                [
+                  -0.5856721745200476,
+                  0.8101355118388459,
+                  0.025856458585235553
+                ]
+              ],
+              "rank": 3,
+              "rank_tolerance": 1.4164920045720392e-06,
+              "condition_number": 18565.2960499464,
+              "condition_number_full": 18565.2960499464,
+              "crlb": [
+                4018.548668907698,
+                116.13684330783389,
+                0.036836750849480356
+              ],
+              "crlb_relative_pct": [
+                200.9274334453849,
+                305.62327186272074,
+                73.6735016989607
+              ],
+              "crlb_note": "full rank: CRLB = sqrt(diag(I_eff^-1)) x nominal",
+              "practically_identifiable": [
+                false,
+                false,
+                false
+              ],
+              "practical_identifiability_rule": "crlb_relative_pct <= 30 % of the nominal value",
+              "numerics": {
+                "dtype": "torch.float64",
+                "h_relative": 0.0001,
+                "beta_grid_size": 2001,
+                "max_rel_diff_h_vs_half_h": 0.0011765281793107863,
+                "rank_h_half": 3
+              },
+              "samples_per_channel": 4
+            }
+          }
+        }
+      }
+    },
+    "nominal_response": {
+      "single_depth": [
+        {
+          "depth_m": 0.03,
+          "omega_rad_s": 12.0,
+          "torque_first_Nm": 21.74271280934712,
+          "torque_last_Nm": 21.5406467843054,
+          "surface_rise_end_K": 6.437140603257376,
+          "thermocouple_rise_end_K": {
+            "0": 6.437140603257376,
+            "2": 3.1212738647739826
+          }
+        }
+      ],
+      "multi_depth": [
+        {
+          "depth_m": 0.015,
+          "omega_rad_s": 8.0,
+          "torque_first_Nm": 10.778073117167636,
+          "torque_last_Nm": 10.74458099450899,
+          "surface_rise_end_K": 2.1339286951354666,
+          "thermocouple_rise_end_K": {
+            "0": 2.1339286951354666,
+            "2": 1.033879687038322
+          }
+        },
+        {
+          "depth_m": 0.035,
+          "omega_rad_s": 14.0,
+          "torque_first_Nm": 25.439051945631807,
+          "torque_last_Nm": 25.117799051251104,
+          "surface_rise_end_K": 8.771944597870231,
+          "thermocouple_rise_end_K": {
+            "0": 8.771944597870231,
+            "2": 4.255234787954976
+          }
+        },
+        {
+          "depth_m": 0.055,
+          "omega_rad_s": 20.0,
+          "torque_first_Nm": 40.43160480891083,
+          "torque_last_Nm": 39.29434430684415,
+          "surface_rise_end_K": 19.760261136216627,
+          "thermocouple_rise_end_K": {
+            "0": 19.760261136216627,
+            "2": 9.60516040332999
+          }
+        },
+        {
+          "depth_m": 0.025,
+          "omega_rad_s": 24.0,
+          "torque_first_Nm": 18.067103292508204,
+          "torque_last_Nm": 17.788122075455515,
+          "surface_rise_end_K": 10.664693667263222,
+          "thermocouple_rise_end_K": {
+            "0": 10.664693667263222,
+            "2": 5.175301699870587
+          }
+        }
+      ]
+    },
+    "max_rel_diff_h_vs_half_h": 0.0011944946601725607,
+    "frozen_cohesion_multi_depth_one_sample": {
+      "eigenvalues_descending": [
+        1483.8107310047385,
+        1.2342123002911256,
+        0.07467725506174258
+      ],
+      "rank": 3,
+      "condition_number": 19869.647455278522,
+      "crlb_relative_pct": [
+        203.15372578810695,
+        308.754421636154,
+        73.60656122673771
+      ],
+      "max_rel_diff_crlb_vs_canonical_multi_depth": 0.003720247680723155
+    }
+  },
+  "runtime_s": 280.10209941864014
+}

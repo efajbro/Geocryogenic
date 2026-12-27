@@ -1,0 +1,171 @@
+{
+  "label": "forward prediction, no parameters fitted to the force data (out-of-sample for our solver)",
+  "depths_m": [
+    0.03,
+    0.05,
+    0.07
+  ],
+  "predicted_N": [
+    13.388165747070312,
+    23.878671154785156,
+    36.413715332031245
+  ],
+  "measured_mean_N": [
+    31.59,
+    67.67,
+    192.69
+  ],
+  "relative_error_pct": [
+    -57.61897515963813,
+    -64.71306168939685,
+    -81.10243638381273
+  ],
+  "RMSE_N": 94.28903153217217,
+  "bias_N": -72.75648258870443,
+  "R2": -0.8657767632387907,
+  "source": "Long-Fox et al. (2024), Acta Astronautica 225:16-26, Table 1 (medium relative density JSC-1A)",
+  "inputs": {
+    "0.03": {
+      "cohesion_Pa": 819.46,
+      "phi_deg": 44.42,
+      "rho_kg_m3": 1775.0,
+      "delta_deg": 29.761400000000002
+    },
+    "0.05": {
+      "cohesion_Pa": 755.03,
+      "phi_deg": 43.67,
+      "rho_kg_m3": 1756.0,
+      "delta_deg": 29.258900000000004
+    },
+    "0.07": {
+      "cohesion_Pa": 713.88,
+      "phi_deg": 43.16,
+      "rho_kg_m3": 1743.0,
+      "delta_deg": 28.9172
+    }
+  },
+  "rake_deg": 70.0,
+  "delta_over_phi": 0.67,
+  "gravity_m_s2": 9.81,
+  "surcharge_Pa": 0.0,
+  "adhesion_Pa": 0.0,
+  "blade_width_m": 0.0508,
+  "blade_width_status": "Surveyor III SMSS scoop width 2.0 in (Green et al. 2013, as stated by the author)",
+  "force_per_unit_width_N_m": [
+    263.54656982421875,
+    470.0525817871094,
+    716.805419921875
+  ],
+  "beta_star_deg": [
+    17.440000121035457,
+    17.8399999044935,
+    18.03999808867523
+  ],
+  "blade_width_required_to_match_m": [
+    0.11986496360423136,
+    0.1439626174219128,
+    0.26881772185958275
+  ],
+  "n_beta": 2001,
+  "measured_force_provenance": "Digitized steady-state mean horizontal excavation forces of the static (non-percussive) JSC-1A tests of Green et al. (2013), J. Aerosp. Eng. 26(1), as plotted in Long-Fox et al. (2024), Acta Astronautica 225, Figs. 2-4 (30, 50, 70 mm). Provenance as stated by the author; the values are digitized from figures, not tabulated in either paper.",
+  "fixed_beta": {
+    "label": "fixed beta = Long-Fox Table 1 angles (no fitting)",
+    "depths_m": [
+      0.03,
+      0.05,
+      0.07
+    ],
+    "predicted_N": [
+      48.34594458325332,
+      120.10708502721285,
+      411.2131288816665
+    ],
+    "measured_mean_N": [
+      31.59,
+      67.67,
+      192.69
+    ],
+    "relative_error_pct": [
+      53.04192650602507,
+      77.48941189184697,
+      113.40657474786781
+    ],
+    "RMSE_N": 130.10606880703352,
+    "bias_N": 95.90538616404422,
+    "R2": -2.552486526325575,
+    "beta_deg": [
+      33.0,
+      35.0,
+      37.0
+    ],
+    "denominator_D": [
+      0.050383577041820116,
+      0.03685793275625274,
+      0.016345665909598128
+    ],
+    "force_at_beta_minus1_plus1_N": [
+      [
+        36.686785551612886,
+        72.95242180031894
+      ],
+      [
+        83.13498782500514,
+        226.44064363694162
+      ],
+      [
+        202.30630828614503,
+        null
+      ]
+    ],
+    "sensitivity_note": "None = D <= 0 at that angle (FEE pole crossed; no physical solution)"
+  },
+  "beta_star_minimized": {
+    "label": "forward prediction, no parameters fitted to the force data (out-of-sample for our solver)",
+    "predicted_N": [
+      13.388165747070312,
+      23.878671154785156,
+      36.413715332031245
+    ],
+    "relative_error_pct": [
+      -57.61897515963813,
+      -64.71306168939685,
+      -81.10243638381273
+    ],
+    "RMSE_N": 94.28903153217217,
+    "bias_N": -72.75648258870443,
+    "R2": -0.8657767632387907,
+    "beta_star_deg": [
+      17.440000121035457,
+      17.8399999044935,
+      18.03999808867523
+    ]
+  },
+  "nc_identity_max_rel_diff": 4.1140365617488533e-16,
+  "fixed_beta_rake20_convention_check": {
+    "label": "fixed beta, rake 20 deg (complementary convention), no fitting",
+    "depths_m": [
+      0.03,
+      0.05,
+      0.07
+    ],
+    "predicted_N": [
+      4.146160957885282,
+      8.744040404583702,
+      14.969058555965493
+    ],
+    "measured_mean_N": [
+      31.59,
+      67.67,
+      192.69
+    ],
+    "relative_error_pct": [
+      -86.87508402062272,
+      -87.07840933266779,
+      -92.23153326277155
+    ],
+    "RMSE_N": 109.25530657343236,
+    "bias_N": -88.03024669385518,
+    "R2": -1.5050846740831685
+  },
+  "explanation": "Both runs use the same FEE (N_c = (1 + cot b cot(b+phi))/D, algebraically identical to cos(phi)/(sin b sin(b+phi) D), verified numerically). beta* is the failure plane that minimizes P (passive failure); it lies near 17-18 deg here. The prescribed Table 1 angles 33/35/37 deg lie close to the pole of the FEE, where D = cos(rho+delta) + sin(rho+delta) cot(beta+phi) -> 0 because rho+delta is about 99 deg; there the force is far above the minimum and changes by tens of percent per degree of beta. Neither variant reproduces the measured means with these inputs: beta* under-predicts, fixed beta over-predicts."
+}

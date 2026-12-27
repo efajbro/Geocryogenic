@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "GeoCryo-Dig: a conservation-verified benchmark of deterministic controllers for the excavation of cryogenic lunar regolith"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/efajbro/Geocryogenic"
+url: "https://github.com/efajbro/Geocryogenic"
+authors:
+  - family-names: Hossain
+    given-names: Efaj
+    email: u2207004@student.cuet.ac.bd
+    affiliation: "Department of Petroleum and Mining Engineering, Chittagong University of Engineering and Technology (CUET), Chattogram, Bangladesh"
+abstract: >-
+  Batched, conservation-verified testbed for the excavation of cryogenic icy regolith by a RASSOR-class rover:
+  planar-wedge cutting with down-cutting drums, a 16-cell enthalpy column with sublimation, drum payload and planar
+  rover dynamics with sub-stepped cutting loads. Nine deterministic controllers, from a fixed shallow schedule to a
+  receding-horizon MPC, and a closed-loop reference governor are compared in two thermal regimes, with a
+  Fisher-information analysis, a cohesion-scale sweep, a 6-DOF MuJoCo cross-check and a zero-fit experimental
+  force envelope.
+keywords:
+  - lunar regolith
+  - excavation
+  - terramechanics
+  - icy regolith thermodynamics
+  - safety-critical control
+  - control barrier functions
+  - identifiability

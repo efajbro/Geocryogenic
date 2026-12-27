@@ -1,0 +1,176 @@
+{
+ "substep": {
+  "definition": "(a) max |hold model - sub-step model| with one sub-step and constant boom depth over 40 steps of 6 environments (theta, rates, speed, travel, axle loads, powers, wrench, drum torque/speed), float64; (b) max pitch error over 3 s (60 Regime 2 steps, 40 mm cut ramp, 9 kPa) against 0.25 ms sub-steps",
+  "equivalence_max_abs_diff_one_substep": {
+   "regime1_dt": 0.0,
+   "regime2_dt": 0.0
+  },
+  "pitch_error_vs_0p25ms_rad": {
+   "2ms": 3.4253566007053874e-06,
+   "1ms": 1.4556453470881113e-06
+  },
+  "production_max_substep_s": 0.002,
+  "generated_utc": "2026-12-24T12:08:19.871350+00:00",
+  "section_runtime_s": 46.74132323265076
+ },
+ "option_b_phase": "4",
+ "mpc": {
+  "rate_limit_gamma_T_0p5": {
+   "fallback_frac": 0.006666666828095913,
+   "T_s_max_K": 207.84242248535156,
+   "solver_failure_steps": 0,
+   "n_steps": 600,
+   "success": false,
+   "regolith_rate_g_s": 498.0904235839844,
+   "runtime_s": 111.25593757629395
+  },
+  "previous_bound_T_next_le_T_safe": {
+   "fallback_frac": 0.37833333015441895,
+   "T_s_max_K": 211.0382080078125,
+   "solver_failure_steps": 0,
+   "n_steps": 600,
+   "success": false,
+   "regolith_rate_g_s": 939.5401611328125,
+   "runtime_s": 99.94943690299988
+  },
+  "scenario": {
+   "regime": 2,
+   "index": 32,
+   "noise_seed": 7
+  },
+  "generated_utc": "2026-12-24T12:11:55.707216+00:00",
+  "section_runtime_s": 212.60961771011353
+ },
+ "conservation": {
+  "R2_32_pid_baseline": {
+   "terrain_removed_kg": 20.021917366239155,
+   "payload_plus_spill_kg": 20.021912574768066,
+   "terrain_mass_relative_residual": 2.3931135801568143e-07,
+   "column_mass_residual_kg_m2": 1.4779288903810084e-12,
+   "column_energy_residual_pct": 4.201833800208377e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.02294921875,
+   "Q_cut_J": 6604.462890625,
+   "regolith_rate_g_s": 667.3971557617188,
+   "runtime_s": 130.80586504936218
+  },
+  "R2_32_mhe_qpcbf": {
+   "terrain_removed_kg": 16.62732033855638,
+   "payload_plus_spill_kg": 16.627321243286133,
+   "terrain_mass_relative_residual": 5.441223749822275e-08,
+   "column_mass_residual_kg_m2": 7.105427357601002e-14,
+   "column_energy_residual_pct": 5.474409641831425e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.00146484375,
+   "Q_cut_J": 2498.676025390625,
+   "regolith_rate_g_s": 554.2440185546875,
+   "runtime_s": 97.16894483566284
+  },
+  "R2_32_fixed_conservative": {
+   "terrain_removed_kg": 26.803865806424156,
+   "payload_plus_spill_kg": 26.80386257171631,
+   "terrain_mass_relative_residual": 1.2068066080775262e-07,
+   "column_mass_residual_kg_m2": 4.973799150320701e-14,
+   "column_energy_residual_pct": 1.437452852342712e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.0087890625,
+   "Q_cut_J": 13690.57421875,
+   "regolith_rate_g_s": 893.461669921875,
+   "runtime_s": 88.15929818153381
+  },
+  "R1_26_mhe_qpcbf": {
+   "terrain_removed_kg": 31.221166955838104,
+   "payload_plus_spill_kg": 31.221170974731447,
+   "terrain_mass_relative_residual": 1.2872333794955245e-07,
+   "column_mass_residual_kg_m2": 0.0,
+   "column_energy_residual_pct": 1.7836081344664487e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.001708984375,
+   "Q_cut_J": 2621.363525390625,
+   "regolith_rate_g_s": 5986.5595703125,
+   "runtime_s": 24.791343927383423
+  },
+  "summary": {
+   "terrain_mass_relative_residual_range": [
+    5.441223749822275e-08,
+    2.3931135801568143e-07
+   ],
+   "column_mass_residual_kg_m2_max": 1.4779288903810084e-12,
+   "column_energy_residual_pct_max": 5.474409641831425e-08,
+   "note": "the terrain height map is float32: its residual is round-off of the height sums"
+  },
+  "generated_utc": "2026-12-24T12:17:50.731332+00:00",
+  "section_runtime_s": 341.9906358718872
+ },
+ "estimator": {
+  "R1_fixed_conservative": {
+   "scenario_seed": 9001,
+   "n_envs": 50,
+   "n_steps": 300,
+   "window_samples": 180,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.39139670427833284,
+   "lag_inversion_N30_rmse_K": 8.563854342665268,
+   "runtime_s": 20.330244302749634
+  },
+  "R1_mhe_p_cobble_guard": {
+   "scenario_seed": 9001,
+   "n_envs": 50,
+   "n_steps": 300,
+   "window_samples": 180,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.9343064688022265,
+   "lag_inversion_N30_rmse_K": 8.564524129739834,
+   "runtime_s": 29.390761613845825
+  },
+  "R1_mhe_qpcbf": {
+   "scenario_seed": 9001,
+   "n_envs": 50,
+   "n_steps": 300,
+   "window_samples": 180,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.8450789317155627,
+   "lag_inversion_N30_rmse_K": 8.564385464695302,
+   "runtime_s": 32.307488203048706
+  },
+  "R2_fixed_conservative": {
+   "scenario_seed": 9002,
+   "n_envs": 50,
+   "n_steps": 600,
+   "window_samples": 60,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.6471736896963253,
+   "lag_inversion_N30_rmse_K": 2.9157039381902563,
+   "runtime_s": 99.0878791809082
+  },
+  "R2_mhe_p_cobble_guard": {
+   "scenario_seed": 9002,
+   "n_envs": 50,
+   "n_steps": 600,
+   "window_samples": 60,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.7788668192812963,
+   "lag_inversion_N30_rmse_K": 2.9162818021226866,
+   "runtime_s": 85.3963873386383
+  },
+  "R2_mhe_qpcbf": {
+   "scenario_seed": 9002,
+   "n_envs": 50,
+   "n_steps": 600,
+   "window_samples": 60,
+   "window_s": 3.0,
+   "affine_3s_rmse_K": 0.7644309410252369,
+   "lag_inversion_N30_rmse_K": 2.916048134196395,
+   "runtime_s": 97.34800481796265
+  },
+  "summary": {
+   "affine_3s_rmse_K_range": [
+    0.39139670427833284,
+    0.9343064688022265
+   ],
+   "lag_inversion_N30_rmse_K_range": [
+    2.9157039381902563,
+    8.564524129739834
+   ],
+   "thermocouple": "first-order lag 2.0 s, Gaussian noise 0.5 K (NoisySensorModel, A9)"
+  },
+  "generated_utc": "2026-12-24T12:24:06.834583+00:00",
+  "section_runtime_s": 365.00047159194946
+ }
+}

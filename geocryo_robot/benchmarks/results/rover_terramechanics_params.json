@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-12-24T08:41:27.147107+00:00",
+  "option_b_phase": "4",
+  "wheel": {
+    "radius_m": 0.2,
+    "width_m": 0.15,
+    "count": 4,
+    "wheelbase_m": 0.7,
+    "track_half_width_m": 0.38
+  },
+  "bekker": {
+    "k_c_N_m_np1": 1400.0,
+    "k_phi_N_m_np2": 820000.0,
+    "n": 1.0,
+    "K_bekker_k_c_plus_b_k_phi_N_m2": 124400.0,
+    "load_sinkage": "N = (2/3) (k_c + b k_phi) sqrt(2 r) z^1.5  (rigid wheel, n = 1)",
+    "source": "Bekker (1969) / Wong (2008) lunar soil simulant values"
+  },
+  "wheel_soil_shear": {
+    "c_wheel_Pa": 170.0,
+    "phi_wheel_deg": 35.0,
+    "K_shear_m": 0.015,
+    "traction": "Janosi-Hanamoto integrated over l = sqrt(2 r z): T = (b l c + N tan phi) [1 - (1 - e^{-|s| l / K}) / (|s| l / K)] sign(s)"
+  },
+  "compaction_resistance": {
+    "formula": "R = (k_c + b k_phi) z^2 / 2 per wheel (Bekker compaction resistance, n = 1)",
+    "direction_regularisation": "R tanh(v_x / 0.01) (same in MuJoCo)"
+  },
+  "slip_definition": "s = (v_w - v_x) / max(v_w, v_x, 1e-3) in [-1, 1]",
+  "contact_damping": {
+    "pitch_damping_ratio": 0.2,
+    "note": "stiffness-proportional damping, same time constant in the batched model and MuJoCo"
+  },
+  "static_reference": {
+    "beta0": 0.21276607008470788,
+    "N_f": 87.48,
+    "N_r": 87.48,
+    "z_f": 0.008859579464495044,
+    "z_r": 0.008859579464495044,
+    "k_f": 14811.086748063717,
+    "k_r": 14811.086748063717,
+    "x_e": 0.0,
+    "z_e": -0.19114042053550498,
+    "z_sink_mean": 0.008859579464495044,
+    "k_theta": 3628.71625327561,
+    "rest_pitch_rad": 0.0
+  },
+  "cutting_soil_model": {
+    "alpha_deg": 60.0,
+    "delta_deg": 20.0,
+    "phi_deg": 38.0,
+    "drum_radius_m": 0.225,
+    "drum_width_m": 0.35,
+    "fee_rotation_sense": "down_cutting_mirror_pair"
+  },
+  "used_by": [
+    "physics/rover_dynamics.py (batched model)",
+    "scripts/multibody_crosscheck.py (MuJoCo replay)"
+  ]
+}

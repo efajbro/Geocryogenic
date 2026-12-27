@@ -1,0 +1,283 @@
+{
+ "generated_utc": "2026-12-24T11:40:39.225310+00:00",
+ "regime": 2,
+ "noise_seed": 7,
+ "n_scenarios": 50,
+ "controller": "mhe_qpcbf",
+ "success_definition": "stall_steps == 0 AND wheel_liftoff_steps == 0 AND melt_exceeded == False AND overtemp_steps == 0 (unchanged)",
+ "closed_form": {
+  "a0_N": 87.48,
+  "a0_rear_N": 87.48,
+  "a_f1_N_per_Nm": -1.5796559770837177,
+  "a_f2_N_per_Nm": 0.9266535268959046,
+  "a_r1_N_per_Nm": 0.9266535268959046,
+  "a_r2_N_per_Nm": -1.5796559770837177,
+  "evaluated_at_depth_m": 0.045,
+  "k_c_Nm_per_Pa_m": 0.23403748869895935,
+  "k_g_Nm_per_kg_m3_m2": 0.25607100427150725,
+  "rho_nominal_kg_m3": 1650.0,
+  "tau_g_Nm": 0.8555972430221735,
+  "torque_split": "tau = tau_c + tau_g, tau_c = k_c c d, tau_g = k_g rho d^2 (planar-wedge FEE, exact)",
+  "cobble_scaling": "tau_cobble = k tau_c + tau_g (cohesion scaling)",
+  "by_cobble_factor": {
+   "2.5": {
+    "candidates": [
+     {
+      "axle": "front",
+      "cobble_drum": 1,
+      "bounded": true,
+      "tau_c_max_Nm": 28.758207960561155,
+      "tau0_max_Nm": 29.61380520358333,
+      "cobble_torque_Nm": 72.75111714442507,
+      "required_pre_cobble_axle_load_N": 68.14211264267549
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 1,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "front",
+      "cobble_drum": 2,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 2,
+      "bounded": true,
+      "tau_c_max_Nm": 28.758207960561155,
+      "tau0_max_Nm": 29.61380520358333,
+      "cobble_torque_Nm": 72.75111714442507,
+      "required_pre_cobble_axle_load_N": 68.14211264267549
+     }
+    ],
+    "critical": {
+     "axle": "front",
+     "cobble_drum": 1,
+     "bounded": true,
+     "tau_c_max_Nm": 28.758207960561155,
+     "tau0_max_Nm": 29.61380520358333,
+     "cobble_torque_Nm": 72.75111714442507,
+     "required_pre_cobble_axle_load_N": 68.14211264267549
+    },
+    "tau0_max_Nm": 29.61380520358333,
+    "cobble_torque_Nm": 72.75111714442507,
+    "below_stall_torque": true,
+    "required_pre_cobble_axle_load_N": 68.14211264267549,
+    "reserve_fraction_of_W_per_axle_pair": 0.7789450462125684
+   },
+   "2.95": {
+    "candidates": [
+     {
+      "axle": "front",
+      "cobble_drum": 1,
+      "bounded": true,
+      "tau_c_max_Nm": 23.282499946121604,
+      "tau0_max_Nm": 24.138097189143778,
+      "cobble_torque_Nm": 69.53897208408091,
+      "required_pre_cobble_axle_load_N": 71.71776339261756
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 1,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "front",
+      "cobble_drum": 2,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 2,
+      "bounded": true,
+      "tau_c_max_Nm": 23.282499946121604,
+      "tau0_max_Nm": 24.138097189143778,
+      "cobble_torque_Nm": 69.53897208408091,
+      "required_pre_cobble_axle_load_N": 71.71776339261756
+     }
+    ],
+    "critical": {
+     "axle": "front",
+     "cobble_drum": 1,
+     "bounded": true,
+     "tau_c_max_Nm": 23.282499946121604,
+     "tau0_max_Nm": 24.138097189143778,
+     "cobble_torque_Nm": 69.53897208408091,
+     "required_pre_cobble_axle_load_N": 71.71776339261756
+    },
+    "tau0_max_Nm": 24.138097189143778,
+    "cobble_torque_Nm": 69.53897208408091,
+    "below_stall_torque": true,
+    "required_pre_cobble_axle_load_N": 71.71776339261756,
+    "reserve_fraction_of_W_per_axle_pair": 0.8198189688227887
+   },
+   "3.0": {
+    "candidates": [
+     {
+      "axle": "front",
+      "cobble_drum": 1,
+      "bounded": true,
+      "tau_c_max_Nm": 22.800137576437116,
+      "tau0_max_Nm": 23.65573481945929,
+      "cobble_torque_Nm": 69.25600997233352,
+      "required_pre_cobble_axle_load_N": 72.03274720189992
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 1,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "front",
+      "cobble_drum": 2,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 2,
+      "bounded": true,
+      "tau_c_max_Nm": 22.800137576437116,
+      "tau0_max_Nm": 23.65573481945929,
+      "cobble_torque_Nm": 69.25600997233352,
+      "required_pre_cobble_axle_load_N": 72.03274720189992
+     }
+    ],
+    "critical": {
+     "axle": "front",
+     "cobble_drum": 1,
+     "bounded": true,
+     "tau_c_max_Nm": 22.800137576437116,
+     "tau0_max_Nm": 23.65573481945929,
+     "cobble_torque_Nm": 69.25600997233352,
+     "required_pre_cobble_axle_load_N": 72.03274720189992
+    },
+    "tau0_max_Nm": 23.65573481945929,
+    "cobble_torque_Nm": 69.25600997233352,
+    "below_stall_torque": true,
+    "required_pre_cobble_axle_load_N": 72.03274720189992,
+    "reserve_fraction_of_W_per_axle_pair": 0.8234196067889794
+   },
+   "3.5": {
+    "candidates": [
+     {
+      "axle": "front",
+      "cobble_drum": 1,
+      "bounded": true,
+      "tau_c_max_Nm": 18.887136790483904,
+      "tau0_max_Nm": 19.74273403350608,
+      "cobble_torque_Nm": 66.96057600971584,
+      "required_pre_cobble_axle_load_N": 74.58794630271422
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 1,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "front",
+      "cobble_drum": 2,
+      "bounded": false,
+      "note": "k a_ij + a_io >= 0: this axle is not unloaded by the cobble"
+     },
+     {
+      "axle": "rear",
+      "cobble_drum": 2,
+      "bounded": true,
+      "tau_c_max_Nm": 18.887136790483904,
+      "tau0_max_Nm": 19.74273403350608,
+      "cobble_torque_Nm": 66.96057600971584,
+      "required_pre_cobble_axle_load_N": 74.58794630271422
+     }
+    ],
+    "critical": {
+     "axle": "front",
+     "cobble_drum": 1,
+     "bounded": true,
+     "tau_c_max_Nm": 18.887136790483904,
+     "tau0_max_Nm": 19.74273403350608,
+     "cobble_torque_Nm": 66.96057600971584,
+     "required_pre_cobble_axle_load_N": 74.58794630271422
+    },
+    "tau0_max_Nm": 19.74273403350608,
+    "cobble_torque_Nm": 66.96057600971584,
+    "below_stall_torque": true,
+    "required_pre_cobble_axle_load_N": 74.58794630271422,
+    "reserve_fraction_of_W_per_axle_pair": 0.8526285585586901
+   }
+  },
+  "legacy_k_tau0": {
+   "2.5": {
+    "tau0_max_Nm": 28.943058120067025,
+    "formula": "tau0 < a0 / (-a_f1 k - a_f2) (front axle, front cobble, tau_1 = k tau0)"
+   },
+   "2.95": {
+    "tau0_max_Nm": 23.43215370182982,
+    "formula": "tau0 < a0 / (-a_f1 k - a_f2) (front axle, front cobble, tau_1 = k tau0)"
+   },
+   "3.0": {
+    "tau0_max_Nm": 22.946690834329264,
+    "formula": "tau0 < a0 / (-a_f1 k - a_f2) (front axle, front cobble, tau_1 = k tau0)"
+   },
+   "3.5": {
+    "tau0_max_Nm": 19.008538313594038,
+    "formula": "tau0 < a0 / (-a_f1 k - a_f2) (front axle, front cobble, tau_1 = k tau0)"
+   }
+  }
+ },
+ "runs": {
+  "17.5": {
+   "N_axle_min_N": 17.5,
+   "N_margin_N": 35.0,
+   "Fz_sum_bound_N": 139.96,
+   "success_rate_pct": 6.0,
+   "liftoff_free_pct": 90.0,
+   "mean_liftoff_steps": 0.12,
+   "stall_free_pct": 6.0,
+   "melt_free_pct": 100.0,
+   "overtemp_free_pct": 100.0,
+   "throughput_g_s": 102.56211818695068,
+   "P_elec_mean_W": 721.3879852294922,
+   "min_axle_load_N_median": 24.135475158691406,
+   "drum1_cobble_episodes": 50,
+   "runtime_s": 89.77837824821472
+  },
+  "72.0": {
+   "N_axle_min_N": 72.0,
+   "N_margin_N": 144.0,
+   "Fz_sum_bound_N": 30.960000000000008,
+   "success_rate_pct": 6.0,
+   "liftoff_free_pct": 100.0,
+   "mean_liftoff_steps": 0.0,
+   "stall_free_pct": 6.0,
+   "melt_free_pct": 100.0,
+   "overtemp_free_pct": 100.0,
+   "throughput_g_s": 103.2032893371582,
+   "P_elec_mean_W": 831.5282791137695,
+   "min_axle_load_N_median": 46.17223358154297,
+   "drum1_cobble_episodes": 50,
+   "runtime_s": 95.52287077903748
+  }
+ },
+ "bounds_N": [
+  17.5,
+  72.0
+ ],
+ "bound_source": "N_axle_min = 17.5 N (benchmark) and the cohesion-scaling closed-form pre-cobble axle load for k = 3 (critical axle / cobble-drum pair)",
+ "comparison_closed_form_bound_vs_17p5": {
+  "success_rate_pct_change": 0.0,
+  "mean_liftoff_steps_change": -0.12,
+  "liftoff_free_pct_change": 10.0,
+  "throughput_penalty_pct": -0.6251539667294859,
+  "cobble_impact_liftoff_eliminated": true
+ },
+ "method_note": "N_axle_min overridden in-process via run_optionb_benchmark.N_AXLE_MIN_N; benchmark script and benchmark JSONs unchanged",
+ "runtime_s": 185.31655192375183
+}

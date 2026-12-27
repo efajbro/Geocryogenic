@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# editors, OS, logs, local notes
+*.log
+*.bak
+*.tmp
+*.swp
+.DS_Store
+*:Zone.Identifier
+.vscode/
+.idea/
+.cursor*/
+AGENTS.md
+scratchpad/
+tmp_refs/
+
+# manuscript sources and build products
+geocryo_robot/paper/
+*.pdf
+*.zip
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.spl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# benchmark intermediates (per-seed and per-part files); the merged result JSONs are tracked
+.optionb_parts*
+# ...except the 4-RG evaluation chunks and development runs: tests/test_reference_governor_and_anchor.py re-merges
+# optionb_reference_governor.json from these chunks and re-applies the threshold selection rule to these runs
+!geocryo_robot/benchmarks/results/.optionb_parts_rg/
+geocryo_robot/benchmarks/results/.optionb_parts_rg/*.json
+!geocryo_robot/benchmarks/results/.optionb_parts_rg_dev/
+geocryo_robot/benchmarks/results/.optionb_scale_parts/
+
+# model weights, archives and local renders
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.tgz
+*.png

@@ -1,0 +1,1983 @@
+{
+ "generated_utc": "2026-12-26T21:28:31.101694+00:00",
+ "option_b_phase": "5A",
+ "zero_parameter_fitting": true,
+ "part_a_proctor_2021_blade_force_envelope": {
+  "source": {
+   "citation": "Proctor et al. (2021)",
+   "ntrs": "20200003063",
+   "doi": "10.1061/9780784483374.020",
+   "soil": "GRC-3B",
+   "depth_m": 0.1,
+   "speed_m_s": 0.05,
+   "bucket_width_m": [
+    0.216,
+    0.254
+   ],
+   "gravity_m_s2": 9.81,
+   "measured": {
+    "10": {
+     "F_x_mean_N": 157.0,
+     "F_x_sd_N": 37.2,
+     "F_z_mean_N": -73.0,
+     "F_z_sd_N": 56.0
+    },
+    "20": {
+     "F_x_mean_N": 198.0,
+     "F_x_sd_N": 34.4,
+     "F_z_mean_N": -60.0,
+     "F_z_sd_N": 57.8
+    },
+    "30": {
+     "F_x_mean_N": 208.0,
+     "F_x_sd_N": 33.4,
+     "F_z_mean_N": -39.0,
+     "F_z_sd_N": 58.4
+    }
+   }
+  },
+  "bounds": {
+   "citation": "He et al. (2013), J. Aerosp. Eng. 26(3):528-534; ASCE (2018)",
+   "doi": "10.1061/(ASCE)AS.1943-5525.0000848",
+   "bulk_density_kg_m3": [
+    1520.0,
+    1940.0
+   ],
+   "phi_deg": [
+    37.8,
+    47.8
+   ],
+   "phi_critical_state_deg": 38.5,
+   "cohesion_full_triaxial_Pa": [
+    0.0,
+    7200.0
+   ],
+   "cohesion_dry_low_sub_envelope_Pa": [
+    0.0,
+    1000.0
+   ],
+   "cohesion_note": "low triaxial cohesion of dry GRC-3 is near-zero / uncertain: both the dry low-cohesion sub-envelope c in [0, 1.0] kPa and the full published triaxial range c in [0, 7.2] kPa are evaluated",
+   "delta_over_phi": [
+    0.5,
+    0.75
+   ],
+   "delta_note": "soil-blade interface friction delta in [0.5 phi, 0.75 phi]: unmeasured in Proctor (2021)"
+  },
+  "measured_trend": {
+   "F_x_rising_with_rake": true,
+   "abs_F_z_falling_with_rake": true
+  },
+  "grid": {
+   "points_per_dimension": 9,
+   "dimensions": [
+    "bulk_density",
+    "phi",
+    "cohesion",
+    "delta_over_phi"
+   ],
+   "spacing": "linspace over each published bound, endpoints included",
+   "points_per_envelope_width_rake": 6561,
+   "depth_m": 0.1,
+   "gravity_m_s2": 9.81,
+   "surcharge_Pa": 0.0,
+   "fee_function": "geocryo_robot.physics.terramechanics.compute_cutting_force_vectorized (unchanged, n_beta = 64 failure planes on [5, 85] deg)",
+   "speed_note": "the FEE model is quasi-static: the 0.05 m/s test speed enters no term"
+  },
+  "sign_convention": "force on the tool: F_x = P sin(alpha + delta) opposing the travel (positive), F_z = -P cos(alpha + delta) (upward positive, so a negative F_z pulls the blade down into the soil for alpha + delta < 90 deg); the measured F_z are compared on this up-positive axis. The FEE function returns +P cos(alpha + delta) as its vertical magnitude; only the sign is applied here.",
+  "zero_fitting": true,
+  "model_scope_note": "planar 2-D wedge (no side-wall, bucket-fill or rate terms), uncalibrated: the envelope spans the published parameter bounds, nothing is fitted to the measured forces",
+  "conventions": {
+   "primary_alpha_equals_rake": {
+    "definition": "FEE blade angle alpha = the reported rake angle (alpha is the 'blade rake angle' of compute_cutting_force_vectorized, measured from the horizontal as in Reece / McKyes)",
+    "envelopes": {
+     "dry_low_cohesion_c_0_to_1p0kPa": {
+      "cohesion_range_Pa": [
+       0.0,
+       1000.0
+      ],
+      "by_width": {
+       "0.216": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 53.71076971112621,
+          "p25": 81.06132940723163,
+          "median": 91.19123385151728,
+          "p75": 102.8135535162797,
+          "max": 152.88533274888286
+         },
+         "F_z_N": {
+          "min": -157.96047998874687,
+          "p25": -132.4516189003735,
+          "median": -123.33750493557662,
+          "p75": -114.39263263861899,
+          "max": -89.48271742221942
+         },
+         "abs_F_z_N": {
+          "min": 89.48271742221942,
+          "p25": 114.39263263861899,
+          "median": 123.33750493557662,
+          "p75": 132.4516189003735,
+          "max": 157.96047998874687
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.05974698978814205,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.6636183508611492,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 43.410464092917614,
+          "p25": 68.23459040943168,
+          "median": 77.56922866179717,
+          "p75": 88.32686221044189,
+          "max": 136.13988705650272
+         },
+         "F_z_N": {
+          "min": -99.22787593056167,
+          "p25": -80.36168431168963,
+          "median": -73.5790727514517,
+          "p75": -66.70330581131165,
+          "max": -49.45432875271281
+         },
+         "abs_F_z_N": {
+          "min": 49.45432875271281,
+          "p25": 66.70330581131165,
+          "median": 73.5790727514517,
+          "p75": 80.36168431168963,
+          "max": 99.22787593056167
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 92.01341258954427
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 43.05004208434226,
+          "p25": 70.85497182303983,
+          "median": 81.89553695447715,
+          "p75": 94.44283864182074,
+          "max": 151.32215428975414
+         },
+         "F_z_N": {
+          "min": -77.05982332108763,
+          "p25": -60.12619930997612,
+          "median": -53.945654276032485,
+          "p75": -47.71729169975796,
+          "max": -33.56341093835601
+         },
+         "abs_F_z_N": {
+          "min": 33.56341093835601,
+          "p25": 47.71729169975796,
+          "median": 53.945654276032485,
+          "p75": 60.12619930997612,
+          "max": 77.05982332108763
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 97.4851394604481
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "0.254": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 63.15988660475027,
+          "p25": 95.32211883998534,
+          "median": 107.23413610317311,
+          "p75": 120.90112311636594,
+          "max": 179.78182647322333
+         },
+         "F_z_N": {
+          "min": -185.74982369047086,
+          "p25": -155.7532925958096,
+          "median": -145.0357696927614,
+          "p75": -134.51726245467233,
+          "max": -105.22504733909136
+         },
+         "abs_F_z_N": {
+          "min": 105.22504733909136,
+          "p25": 134.51726245467233,
+          "median": 145.0357696927614,
+          "p75": 155.7532925958096,
+          "max": 185.74982369047086
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.26825179088553575,
+          "measured_mean_percentile_in_envelope": 98.90260631001372
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.15256820606614846,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 51.047490183338304,
+          "p25": 80.23882390738726,
+          "median": 91.21566703748373,
+          "p75": 103.86584722894555,
+          "max": 160.09042274236893
+         },
+         "F_z_N": {
+          "min": -116.6846318813086,
+          "p25": -94.49938803319058,
+          "median": -86.52353925402191,
+          "p75": -78.43814664848685,
+          "max": -58.15462732957895
+         },
+         "abs_F_z_N": {
+          "min": 58.15462732957895,
+          "p25": 78.43814664848685,
+          "median": 86.52353925402191,
+          "p75": 94.49938803319058,
+          "max": 116.6846318813086
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 99.8933089468069
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 50.62366059918025,
+          "p25": 83.32019834746352,
+          "median": 96.30308512239444,
+          "p75": 111.05778247695585,
+          "max": 177.94364439628495
+         },
+         "F_z_N": {
+          "min": -90.61664409053824,
+          "p25": -70.70395659599046,
+          "median": -63.43609345422338,
+          "p75": -56.11200042471538,
+          "max": -39.46808508491865
+         },
+         "abs_F_z_N": {
+          "min": 39.46808508491865,
+          "p25": 56.11200042471538,
+          "median": 63.43609345422338,
+          "p75": 70.70395659599046,
+          "max": 90.61664409053824
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.00015241579027587258,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "union": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 53.71076971112621,
+          "p25": 86.83513868593036,
+          "median": 99.0035452449153,
+          "p75": 112.98972911152094,
+          "max": 179.78182647322333
+         },
+         "F_z_N": {
+          "min": -185.74982369047086,
+          "p25": -146.30238009239844,
+          "median": -133.40732923501238,
+          "p75": -121.37410570573556,
+          "max": -89.48271742221942
+         },
+         "abs_F_z_N": {
+          "min": 89.48271742221942,
+          "p25": 121.37410570573556,
+          "median": 133.40732923501238,
+          "p75": 146.30238009239844,
+          "max": 185.74982369047086
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.16399939033683889,
+          "measured_mean_percentile_in_envelope": 99.45130315500685
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.40809327846364885,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 43.410464092917614,
+          "p25": 73.15047523977148,
+          "median": 84.19468623293976,
+          "p75": 96.81645195541047,
+          "max": 160.09042274236893
+         },
+         "F_z_N": {
+          "min": -116.6846318813086,
+          "p25": -88.36716382606426,
+          "median": -79.46801615779727,
+          "p75": -71.22288583596767,
+          "max": -49.45432875271281
+         },
+         "abs_F_z_N": {
+          "min": 49.45432875271281,
+          "p25": 71.22288583596767,
+          "median": 79.46801615779727,
+          "p75": 88.36716382606426,
+          "max": 116.6846318813086
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 95.95336076817559
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 43.05004208434226,
+          "p25": 76.0066319778079,
+          "median": 88.76460809017713,
+          "p75": 103.30870227947517,
+          "max": 177.94364439628495
+         },
+         "F_z_N": {
+          "min": -90.61664409053824,
+          "p25": -65.69149884363856,
+          "median": -58.25754364008846,
+          "p75": -51.198688721189654,
+          "max": -33.56341093835601
+         },
+         "abs_F_z_N": {
+          "min": 33.56341093835601,
+          "p25": 51.198688721189654,
+          "median": 58.25754364008846,
+          "p75": 65.69149884363856,
+          "max": 90.61664409053824
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 7.620789513793629e-05,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 1.0,
+          "measured_mean_percentile_in_envelope": 98.74256973022405
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       }
+      },
+      "trend": {
+       "F_x_rising_frac_of_grid_points": 0.0,
+       "abs_F_z_falling_frac_of_grid_points": 1.0,
+       "both_trends_frac_of_grid_points": 0.0,
+       "F_x_rising_holds_across_grid": false,
+       "abs_F_z_falling_holds_across_grid": true,
+       "median_F_x_N_by_rake": [
+        99.0035452449153,
+        84.19468623293976,
+        88.76460809017713
+       ],
+       "median_abs_F_z_N_by_rake": [
+        133.40732923501238,
+        79.46801615779727,
+        58.25754364008846
+       ],
+       "median_F_x_rising": false,
+       "median_abs_F_z_falling": true,
+       "n_points_per_rake": 13122
+      },
+      "summary": {
+       "measured_mean_inside_envelope": 3,
+       "measured_1sd_band_overlaps_envelope": 5,
+       "measured_1sd_band_contained_in_envelope": 0,
+       "n_comparisons": 6,
+       "scope": "union of both bucket widths; 3 rake angles x (F_x, F_z)"
+      }
+     },
+     "full_triaxial_c_0_to_7p2kPa": {
+      "cohesion_range_Pa": [
+       0.0,
+       7200.0
+      ],
+      "by_width": {
+       "0.216": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 53.71076971112621,
+          "p25": 109.84775636004993,
+          "median": 144.2417631186671,
+          "p75": 179.10919455801863,
+          "max": 299.6549034979581
+         },
+         "F_z_N": {
+          "min": -294.7448196635362,
+          "p25": -241.81517045387892,
+          "median": -196.3535861351921,
+          "p75": -149.05590988471639,
+          "max": -89.48271742221942
+         },
+         "abs_F_z_N": {
+          "min": 89.48271742221942,
+          "p25": 149.05590988471639,
+          "median": 196.3535861351921,
+          "p75": 241.81517045387892,
+          "max": 294.7448196635362
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.5140984606005182,
+          "measured_mean_percentile_in_envelope": 59.640298734948935
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.14784331656759642,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 43.410464092917614,
+          "p25": 102.97374421013411,
+          "median": 149.82193509837458,
+          "p75": 196.43180757892057,
+          "max": 334.7817769177385
+         },
+         "F_z_N": {
+          "min": -234.6192629369512,
+          "p25": -185.5839138353759,
+          "median": -142.12593723269705,
+          "p75": -98.46341753085194,
+          "max": -49.45432875271281
+         },
+         "abs_F_z_N": {
+          "min": 49.45432875271281,
+          "p25": 98.46341753085194,
+          "median": 142.12593723269705,
+          "p75": 185.5839138353759,
+          "max": 234.6192629369512
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.32388355433622923,
+          "measured_mean_percentile_in_envelope": 75.79637250419144
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.3586343545191282,
+          "measured_mean_percentile_in_envelope": 95.50373418686175
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 43.05004208434226,
+          "p25": 116.76848054627145,
+          "median": 180.94995460488357,
+          "p75": 245.08054830487524,
+          "max": 427.74945642175805
+         },
+         "F_z_N": {
+          "min": -210.8173919641265,
+          "p25": -160.69378973181742,
+          "median": -118.97717607942081,
+          "p75": -78.06678322838,
+          "max": -33.56341093835601
+         },
+         "abs_F_z_N": {
+          "min": 33.56341093835601,
+          "p25": 78.06678322838,
+          "median": 118.97717607942081,
+          "p75": 160.69378973181742,
+          "max": 210.8173919641265
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.26078341716201797,
+          "measured_mean_percentile_in_envelope": 60.61575979271453
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.3651882335009907,
+          "measured_mean_percentile_in_envelope": 97.95762841030331
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "0.254": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 63.15988660475027,
+          "p25": 129.1728246085772,
+          "median": 169.6176288525067,
+          "p75": 210.61914545248484,
+          "max": 352.37196985408036
+         },
+         "F_z_N": {
+          "min": -346.5980749747139,
+          "p25": -284.3567282189132,
+          "median": -230.89727258490183,
+          "p75": -175.2787088459165,
+          "max": -105.22504733909136
+         },
+         "abs_F_z_N": {
+          "min": 105.22504733909136,
+          "p25": 175.2787088459165,
+          "median": 230.89727258490183,
+          "p75": 284.3567282189132,
+          "max": 346.5980749747139
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.4606005182136869,
+          "measured_mean_percentile_in_envelope": 42.02103337905807
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.055784179240969366,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 51.047490183338304,
+          "p25": 121.08949550636142,
+          "median": 176.1794977545701,
+          "p75": 230.98925520854547,
+          "max": 393.6785710051185
+         },
+         "F_z_N": {
+          "min": -275.8948740091926,
+          "p25": -218.2329357138217,
+          "median": -167.12957433844932,
+          "p75": -115.78568542979812,
+          "max": -58.15462732957895
+         },
+         "abs_F_z_N": {
+          "min": 58.15462732957895,
+          "p25": 115.78568542979812,
+          "median": 167.12957433844932,
+          "p75": 218.2329357138217,
+          "max": 275.8948740091926
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.3130620332266423,
+          "measured_mean_percentile_in_envelope": 60.03657978966621
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.26093583295229383,
+          "measured_mean_percentile_in_envelope": 99.8933089468069
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 50.62366059918025,
+          "p25": 137.31108360533773,
+          "median": 212.783742915002,
+          "p75": 288.196570691844,
+          "max": 503.0016756070674
+         },
+         "F_z_N": {
+          "min": -247.9056368467043,
+          "p25": -188.96399348093345,
+          "median": -139.90834594524486,
+          "p75": -91.8007543518913,
+          "max": -39.46808508491865
+         },
+         "abs_F_z_N": {
+          "min": 39.46808508491865,
+          "p25": 91.8007543518913,
+          "median": 139.90834594524486,
+          "p75": 188.96399348093345,
+          "max": 247.9056368467043
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.22115531169029112,
+          "measured_mean_percentile_in_envelope": 48.42249657064472
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.2903520804755373,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "union": {
+        "10": {
+         "alpha_deg": 10.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 53.71076971112621,
+          "p25": 118.59758835942137,
+          "median": 155.8027557738076,
+          "p75": 195.09587431697028,
+          "max": 352.37196985408036
+         },
+         "F_z_N": {
+          "min": -346.5980749747139,
+          "p25": -261.35107580719017,
+          "median": -212.21945992190368,
+          "p75": -162.83063380157554,
+          "max": -89.48271742221942
+         },
+         "abs_F_z_N": {
+          "min": 89.48271742221942,
+          "p25": 162.83063380157554,
+          "median": 212.21945992190368,
+          "p75": 261.35107580719017,
+          "max": 346.5980749747139
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.4873494894071026,
+          "measured_mean_percentile_in_envelope": 50.830666057003505
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.10181374790428288,
+          "measured_mean_percentile_in_envelope": 100.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 20.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 43.410464092917614,
+          "p25": 111.3530633388486,
+          "median": 161.91312654854983,
+          "p75": 213.30605267203669,
+          "max": 393.6785710051185
+         },
+         "F_z_N": {
+          "min": -275.8948740091926,
+          "p25": -201.1091978989062,
+          "median": -153.8712425650454,
+          "p75": -105.09178857659074,
+          "max": -49.45432875271281
+         },
+         "abs_F_z_N": {
+          "min": 49.45432875271281,
+          "p25": 105.09178857659074,
+          "median": 153.8712425650454,
+          "p75": 201.1091978989062,
+          "max": 275.8948740091926
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.3184727937814358,
+          "measured_mean_percentile_in_envelope": 67.91647614692882
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.309785093735711,
+          "measured_mean_percentile_in_envelope": 97.69852156683433
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 30.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 43.05004208434226,
+          "p25": 125.89107526943621,
+          "median": 195.4709106610729,
+          "p75": 265.80078030572304,
+          "max": 503.0016756070674
+         },
+         "F_z_N": {
+          "min": -247.9056368467043,
+          "p25": -174.47499467404458,
+          "median": -128.8411341240564,
+          "p75": -82.07733481019125,
+          "max": -33.56341093835601
+         },
+         "abs_F_z_N": {
+          "min": 33.56341093835601,
+          "p25": 82.07733481019125,
+          "median": 128.8411341240564,
+          "p75": 174.47499467404458,
+          "max": 247.9056368467043
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.24096936442615455,
+          "measured_mean_percentile_in_envelope": 54.51912818167962
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.327770156988264,
+          "measured_mean_percentile_in_envelope": 98.97881420515165
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       }
+      },
+      "trend": {
+       "F_x_rising_frac_of_grid_points": 0.5973174820911447,
+       "abs_F_z_falling_frac_of_grid_points": 1.0,
+       "both_trends_frac_of_grid_points": 0.5973174820911447,
+       "F_x_rising_holds_across_grid": false,
+       "abs_F_z_falling_holds_across_grid": true,
+       "median_F_x_N_by_rake": [
+        155.8027557738076,
+        161.91312654854983,
+        195.4709106610729
+       ],
+       "median_abs_F_z_N_by_rake": [
+        212.21945992190368,
+        153.8712425650454,
+        128.8411341240564
+       ],
+       "median_F_x_rising": true,
+       "median_abs_F_z_falling": true,
+       "n_points_per_rake": 13122
+      },
+      "summary": {
+       "measured_mean_inside_envelope": 5,
+       "measured_1sd_band_overlaps_envelope": 6,
+       "measured_1sd_band_contained_in_envelope": 3,
+       "n_comparisons": 6,
+       "scope": "union of both bucket widths; 3 rake angles x (F_x, F_z)"
+      }
+     }
+    }
+   },
+   "secondary_alpha_equals_90_minus_rake": {
+    "definition": "sensitivity only: rake measured from the vertical, alpha = 90 deg - rake",
+    "envelopes": {
+     "dry_low_cohesion_c_0_to_1p0kPa": {
+      "cohesion_range_Pa": [
+       0.0,
+       1000.0
+      ],
+      "by_width": {
+       "0.216": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 99.53921919532903,
+          "p25": 240.7792788864497,
+          "median": 323.6093439871834,
+          "p75": 449.5986298409574,
+          "max": 1417.7465530347351
+         },
+         "F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 60.1048778348584,
+          "median": 94.36498004233972,
+          "p75": 153.1684451871623,
+          "max": 686.89245408574
+         },
+         "abs_F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 60.1048778348584,
+          "median": 94.36498004233972,
+          "p75": 153.1684451871623,
+          "max": 686.89245408574
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.11400701112635268,
+          "measured_mean_percentile_in_envelope": 4.084743179393385
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 75.67928968357347,
+          "p25": 162.92275729583352,
+          "median": 207.5979004906415,
+          "p75": 266.95091115483314,
+          "max": 619.1119169963504
+         },
+         "F_z_N": {
+          "min": -3.491544549711452,
+          "p25": 10.87043934768761,
+          "median": 22.966080569380434,
+          "p75": 42.37699915863322,
+          "max": 175.77469659981983
+         },
+         "abs_F_z_N": {
+          "min": 0.11145016906595168,
+          "p25": 10.87043934768761,
+          "median": 22.966080569380434,
+          "p75": 42.37699915863322,
+          "max": 175.77469659981983
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.36610272824264595,
+          "measured_mean_percentile_in_envelope": 44.70355128791343
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.008078036884621246,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 61.31284126498979,
+          "p25": 120.75585519521597,
+          "median": 149.10802070131115,
+          "p75": 183.65077738466672,
+          "max": 364.2547016617677
+         },
+         "F_z_N": {
+          "min": -27.38870695060183,
+          "p25": -14.282868854685846,
+          "median": -8.36732058907707,
+          "p75": -0.7336789518703846,
+          "max": 37.32082379733602
+         },
+         "abs_F_z_N": {
+          "min": 0.23308013447243187,
+          "p25": 5.216317509914083,
+          "median": 10.356440377340169,
+          "p75": 15.34676658078871,
+          "max": 37.32082379733602
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.24538942234415487,
+          "measured_mean_percentile_in_envelope": 85.96250571559213
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.9745465630239293,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "0.254": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 117.050748498211,
+          "p25": 283.13859646832515,
+          "median": 380.54061746641014,
+          "p75": 528.6946850907555,
+          "max": 1667.164928105661
+         },
+         "F_z_N": {
+          "min": 18.329658060246658,
+          "p25": 70.67888412062054,
+          "median": 110.96622653126987,
+          "p75": 180.11474572934827,
+          "max": 807.7346450823055
+         },
+         "abs_F_z_N": {
+          "min": 18.329658060246658,
+          "p25": 70.67888412062054,
+          "median": 110.96622653126987,
+          "p75": 180.11474572934827,
+          "max": 807.7346450823055
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.05486968449931413,
+          "measured_mean_percentile_in_envelope": 1.249809480262155
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 88.9932387945725,
+          "p25": 191.58509422750797,
+          "median": 244.11975335473585,
+          "p75": 313.9144973765168,
+          "max": 728.0297542457083
+         },
+         "F_z_N": {
+          "min": -4.10579775753106,
+          "p25": 12.78283145515117,
+          "median": 27.006409558438104,
+          "p75": 49.832211973577955,
+          "max": 206.69802285349186
+         },
+         "abs_F_z_N": {
+          "min": 0.13105714325348022,
+          "p25": 12.78283145515117,
+          "median": 27.006409558438104,
+          "p75": 49.832211973577955,
+          "max": 206.69802285349186
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.31153787532388355,
+          "measured_mean_percentile_in_envelope": 28.044505410760557
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.010059442158207591,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 72.09935963568245,
+          "p25": 141.99994083141138,
+          "median": 175.33998730617142,
+          "p75": 215.95971044308033,
+          "max": 428.3365473244861
+         },
+         "F_z_N": {
+          "min": -32.2070905808003,
+          "p25": -16.795595782825025,
+          "median": -9.839349211229518,
+          "p75": -0.8627521008105449,
+          "max": 43.88652428020069
+         },
+         "abs_F_z_N": {
+          "min": 0.27408497294443374,
+          "p25": 6.134002997769338,
+          "median": 12.178406740020383,
+          "p75": 18.04666070148302,
+          "max": 43.88652428020069
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.3563481176649901,
+          "measured_mean_percentile_in_envelope": 70.99527511050144
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.9623532998018595,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "union": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 99.53921919532903,
+          "p25": 259.87681264514487,
+          "median": 351.0688244833064,
+          "p75": 489.5397096450207,
+          "max": 1667.164928105661
+         },
+         "F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 65.03872756983449,
+          "median": 102.43778425184553,
+          "p75": 166.83978021771065,
+          "max": 807.7346450823055
+         },
+         "abs_F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 65.03872756983449,
+          "median": 102.43778425184553,
+          "p75": 166.83978021771065,
+          "max": 807.7346450823055
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.08443834781283341,
+          "measured_mean_percentile_in_envelope": 2.66727632982777
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 75.67928968357347,
+          "p25": 175.45069843164913,
+          "median": 225.4236941405238,
+          "p75": 291.2703352499168,
+          "max": 728.0297542457083
+         },
+         "F_z_N": {
+          "min": -4.10579775753106,
+          "p25": 11.750368647129214,
+          "median": 24.83939302784334,
+          "p75": 46.09612905409004,
+          "max": 206.69802285349186
+         },
+         "abs_F_z_N": {
+          "min": 0.11145016906595168,
+          "p25": 11.750368647129214,
+          "median": 24.83939302784334,
+          "p75": 46.09612905409004,
+          "max": 206.69802285349186
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.3388203017832647,
+          "measured_mean_percentile_in_envelope": 36.37402834933699
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.009068739521414418,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 61.31284126498979,
+          "p25": 130.02739087630357,
+          "median": 161.73516697936722,
+          "p75": 200.54441397480343,
+          "max": 428.3365473244861
+         },
+         "F_z_N": {
+          "min": -32.2070905808003,
+          "p25": -15.490885660524427,
+          "median": -9.02508976177186,
+          "p75": -0.7917456191633787,
+          "max": 43.88652428020069
+         },
+         "abs_F_z_N": {
+          "min": 0.23308013447243187,
+          "p25": 5.652132076339957,
+          "median": 11.162987589744068,
+          "p75": 16.672584353649466,
+          "max": 43.88652428020069
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.30086877000457246,
+          "measured_mean_percentile_in_envelope": 78.47889041304678
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.9684499314128944,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       }
+      },
+      "trend": {
+       "F_x_rising_frac_of_grid_points": 0.0,
+       "abs_F_z_falling_frac_of_grid_points": 0.691358024691358,
+       "both_trends_frac_of_grid_points": 0.0,
+       "F_x_rising_holds_across_grid": false,
+       "abs_F_z_falling_holds_across_grid": false,
+       "median_F_x_N_by_rake": [
+        351.0688244833064,
+        225.4236941405238,
+        161.73516697936722
+       ],
+       "median_abs_F_z_N_by_rake": [
+        102.43778425184553,
+        24.83939302784334,
+        11.162987589744068
+       ],
+       "median_F_x_rising": false,
+       "median_abs_F_z_falling": true,
+       "n_points_per_rake": 13122
+      },
+      "summary": {
+       "measured_mean_inside_envelope": 3,
+       "measured_1sd_band_overlaps_envelope": 5,
+       "measured_1sd_band_contained_in_envelope": 3,
+       "n_comparisons": 6,
+       "scope": "union of both bucket widths; 3 rake angles x (F_x, F_z)"
+      }
+     },
+     "full_triaxial_c_0_to_7p2kPa": {
+      "cohesion_range_Pa": [
+       0.0,
+       7200.0
+      ],
+      "by_width": {
+       "0.216": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 99.53921919532903,
+          "p25": 552.9566533124766,
+          "median": 991.3983477417819,
+          "p75": 1505.7864149839513,
+          "max": 5445.97971504461
+         },
+         "F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 145.14165171210456,
+          "median": 270.1209110168454,
+          "p75": 483.67408478796347,
+          "max": 2638.555081203221
+         },
+         "abs_F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 145.14165171210456,
+          "median": 270.1209110168454,
+          "p75": 483.67408478796347,
+          "max": 2638.555081203221
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.04237158969669258,
+          "measured_mean_percentile_in_envelope": 2.377686328303612
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 75.67928968357347,
+          "p25": 347.96395166468375,
+          "median": 612.3968001401395,
+          "p75": 888.8867163142353,
+          "max": 2287.8955346467355
+         },
+         "F_z_N": {
+          "min": -13.595467532006156,
+          "p25": 23.545777017382477,
+          "median": 58.92748217886447,
+          "p75": 122.29526270363226,
+          "max": 649.566148565968
+         },
+         "abs_F_z_N": {
+          "min": 0.11145016906595168,
+          "p25": 23.545777017382477,
+          "median": 58.92748217886447,
+          "p75": 122.29526270363226,
+          "max": 649.566148565968
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.06706294772138394,
+          "measured_mean_percentile_in_envelope": 10.791037951531779
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.019204389574759947,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 61.31284126498979,
+          "p25": 242.79309991697448,
+          "median": 417.92765383552006,
+          "p75": 596.0110412174756,
+          "max": 1284.7766600396205
+         },
+         "F_z_N": {
+          "min": -101.45689608188052,
+          "p25": -39.599024648679645,
+          "median": -17.287449035982625,
+          "p75": -1.7475750903637308,
+          "max": 131.6357019676633
+         },
+         "abs_F_z_N": {
+          "min": 0.23308013447243187,
+          "p25": 10.753818423462128,
+          "median": 23.682979837800172,
+          "p75": 44.473437553618346,
+          "max": 131.6357019676633
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.09358329522938577,
+          "measured_mean_percentile_in_envelope": 20.10364273738759
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.8986434994665448,
+          "measured_mean_percentile_in_envelope": 25.438195397043135
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "0.254": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 117.050748498211,
+          "p25": 650.2360645433754,
+          "median": 1165.811020029688,
+          "p75": 1770.6932842866838,
+          "max": 6404.068738987644
+         },
+         "F_z_N": {
+          "min": 18.329658060246658,
+          "p25": 170.67583117997484,
+          "median": 317.6421823994386,
+          "p75": 568.7648960006608,
+          "max": 3102.7453269704542
+         },
+         "abs_F_z_N": {
+          "min": 18.329658060246658,
+          "p25": 170.67583117997484,
+          "median": 317.6421823994386,
+          "p75": 568.7648960006608,
+          "max": 3102.7453269704542
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.02895900015241579,
+          "measured_mean_percentile_in_envelope": 0.9754610577655846
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 88.9932387945725,
+          "p25": 409.17983205013735,
+          "median": 720.1332742388677,
+          "p75": 1045.264934925073,
+          "max": 2690.3956750012544
+         },
+         "F_z_N": {
+          "min": -15.9872627459702,
+          "p25": 27.68808964081088,
+          "median": 69.29435404366471,
+          "p75": 143.81017003112314,
+          "max": 763.8416747025735
+         },
+         "abs_F_z_N": {
+          "min": 0.13105714325348022,
+          "p25": 27.68808964081088,
+          "median": 69.29435404366471,
+          "p75": 143.81017003112314,
+          "max": 763.8416747025735
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.05456485291876238,
+          "measured_mean_percentile_in_envelope": 7.864654778235025
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0205761316872428,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 6561,
+         "F_x_N": {
+          "min": 72.09935963568245,
+          "p25": 285.5067008282941,
+          "median": 491.4519633065838,
+          "p75": 700.8648355057353,
+          "max": 1510.8021835651093
+         },
+         "F_z_N": {
+          "min": -119.30579446665578,
+          "p25": -46.56551972576218,
+          "median": -20.32875951453513,
+          "p75": -2.055018856261054,
+          "max": 154.79383472123368
+         },
+         "abs_F_z_N": {
+          "min": 0.27408497294443374,
+          "p25": 12.645693886848987,
+          "median": 27.849429994450205,
+          "p75": 52.297468234347505,
+          "max": 154.79383472123368
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.08062795305593659,
+          "measured_mean_percentile_in_envelope": 15.744551135497636
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.8649596098155768,
+          "measured_mean_percentile_in_envelope": 31.06233805822283
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       },
+       "union": {
+        "10": {
+         "alpha_deg": 80.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 99.53921919532903,
+          "p25": 597.8424670118286,
+          "median": 1070.2768864819025,
+          "p75": 1631.8686318382402,
+          "max": 6404.068738987644
+         },
+         "F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 156.5381686704812,
+          "median": 296.54940986617015,
+          "p75": 522.9034109393267,
+          "max": 3102.7453269704542
+         },
+         "abs_F_z_N": {
+          "min": 15.587425752020778,
+          "p25": 156.5381686704812,
+          "median": 296.54940986617015,
+          "p75": 522.9034109393267,
+          "max": 3102.7453269704542
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.03566529492455418,
+          "measured_mean_percentile_in_envelope": 1.6765736930345985
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": false,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.0,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "20": {
+         "alpha_deg": 70.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 75.67928968357347,
+          "p25": 376.3778087543462,
+          "median": 661.2855320556262,
+          "p75": 967.082149325792,
+          "max": 2690.3956750012544
+         },
+         "F_z_N": {
+          "min": -15.9872627459702,
+          "p25": 25.418612454870967,
+          "median": 63.13523287552657,
+          "p75": 133.9352591026847,
+          "max": 763.8416747025735
+         },
+         "abs_F_z_N": {
+          "min": 0.11145016906595168,
+          "p25": 25.418612454870967,
+          "median": 63.13523287552657,
+          "p75": 133.9352591026847,
+          "max": 763.8416747025735
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.06081390032007316,
+          "measured_mean_percentile_in_envelope": 9.327846364883403
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": false,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": false,
+          "envelope_fraction_inside_measured_1sd_band": 0.019890260631001373,
+          "measured_mean_percentile_in_envelope": 0.0
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        },
+        "30": {
+         "alpha_deg": 60.0,
+         "n_points": 13122,
+         "F_x_N": {
+          "min": 61.31284126498979,
+          "p25": 262.12369390070995,
+          "median": 451.6727319271124,
+          "p75": 647.3916053273033,
+          "max": 1510.8021835651093
+         },
+         "F_z_N": {
+          "min": -119.30579446665578,
+          "p25": -43.04613037442297,
+          "median": -18.8421366258048,
+          "p75": -1.9007986897888607,
+          "max": 154.79383472123368
+         },
+         "abs_F_z_N": {
+          "min": 0.23308013447243187,
+          "p25": 11.47056111008168,
+          "median": 25.583055939457388,
+          "p75": 48.601147461742215,
+          "max": 154.79383472123368
+         },
+         "F_x_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.08710562414266118,
+          "measured_mean_percentile_in_envelope": 17.924096936442616
+         },
+         "F_z_check": {
+          "measured_mean_inside_envelope": true,
+          "measured_1sd_band_overlaps_envelope": true,
+          "measured_1sd_band_contained_in_envelope": true,
+          "envelope_fraction_inside_measured_1sd_band": 0.8818015546410608,
+          "measured_mean_percentile_in_envelope": 28.250266727632983
+         },
+         "beta_star_at_grid_boundary_frac": 0.0
+        }
+       }
+      },
+      "trend": {
+       "F_x_rising_frac_of_grid_points": 0.0,
+       "abs_F_z_falling_frac_of_grid_points": 0.7018747142203933,
+       "both_trends_frac_of_grid_points": 0.0,
+       "F_x_rising_holds_across_grid": false,
+       "abs_F_z_falling_holds_across_grid": false,
+       "median_F_x_N_by_rake": [
+        1070.2768864819025,
+        661.2855320556262,
+        451.6727319271124
+       ],
+       "median_abs_F_z_N_by_rake": [
+        296.54940986617015,
+        63.13523287552657,
+        25.583055939457388
+       ],
+       "median_F_x_rising": false,
+       "median_abs_F_z_falling": true,
+       "n_points_per_rake": 13122
+      },
+      "summary": {
+       "measured_mean_inside_envelope": 4,
+       "measured_1sd_band_overlaps_envelope": 5,
+       "measured_1sd_band_contained_in_envelope": 4,
+       "n_comparisons": 6,
+       "scope": "union of both bucket widths; 3 rake angles x (F_x, F_z)"
+      }
+     }
+    }
+   }
+  }
+ },
+ "part_b_ice_morphology_validity_boundary": {
+  "geocryo_dig_simulated": {
+   "definition": "start-of-episode effective cohesion c_eff = c_dry BTS(T0, w0) / BTS(77.2 K, 0.03) (the plant's formula, env/excavation_interface.py) and its value at the cobble (x cobble_intensity), on the primary and Draw-2 scenario draws; during an episode it follows BTS(T_surf, w_i) of the surface cell",
+   "strength_model": "benchmarks/validate_empirical.CryogenicStrengthModel (bilinear BTS(T, w_i), phi = 38 deg)",
+   "ucs_equivalent": "Mohr-Coulomb q_u = 2 c cos(phi) / (1 - sin(phi)), phi = 38 deg (inverse of the strength model's c = q_u (1 - sin phi) / (2 cos phi))",
+   "per_regime_draw": {
+    "R1_primary": {
+     "scenario_seed": 2026,
+     "n_scenarios": 50,
+     "c_eff_start_Pa": {
+      "min": 1385.5482177734375,
+      "p25": 3664.6871337890625,
+      "median": 5163.794189453125,
+      "p75": 6473.479248046875,
+      "max": 9266.5048828125
+     },
+     "c_eff_at_cobble_Pa": {
+      "min": 3500.31436216383,
+      "p25": 11573.35858926554,
+      "median": 16373.564535950136,
+      "p75": 20047.719009995257,
+      "max": 27315.656547575025
+     },
+     "ice_wt_pct": [
+      3.2892681658267975,
+      17.79193878173828
+     ],
+     "ambient_K": [
+      77.32608795166016,
+      114.1168212890625
+     ],
+     "ucs_equivalent_start_kPa": [
+      5.681589667188452,
+      37.998301118487554
+     ],
+     "ucs_equivalent_at_cobble_kPa": [
+      14.35341596695937,
+      112.01079110950745
+     ]
+    },
+    "R1_draw2": {
+     "scenario_seed": 3026,
+     "n_scenarios": 50,
+     "c_eff_start_Pa": {
+      "min": 1572.6500244140625,
+      "p25": 3743.7930297851562,
+      "median": 5287.99951171875,
+      "p75": 6742.004150390625,
+      "max": 9359.62890625
+     },
+     "c_eff_at_cobble_Pa": {
+      "min": 5023.134608790249,
+      "p25": 10460.59709192175,
+      "median": 15987.885474557115,
+      "p75": 21063.98712003106,
+      "max": 31319.286101027392
+     },
+     "ice_wt_pct": [
+      3.1091049313545227,
+      17.801234126091003
+     ],
+     "ambient_K": [
+      77.3066177368164,
+      114.84581756591797
+     ],
+     "ucs_equivalent_start_kPa": [
+      6.448820773031851,
+      38.380166204482
+     ],
+     "ucs_equivalent_at_cobble_kPa": [
+      20.597904370345123,
+      128.42810521691504
+     ]
+    },
+    "R2_primary": {
+     "scenario_seed": 2027,
+     "n_scenarios": 50,
+     "c_eff_start_Pa": {
+      "min": 5150.04052734375,
+      "p25": 9175.611328125,
+      "median": 11943.80859375,
+      "p75": 15415.570556640625,
+      "max": 17998.732421875
+     },
+     "c_eff_at_cobble_Pa": {
+      "min": 15557.051037898054,
+      "p25": 24595.548716521764,
+      "median": 36307.34810230136,
+      "p75": 42127.10846248688,
+      "max": 61668.57715790719
+     },
+     "ice_wt_pct": [
+      3.0360158532857895,
+      17.920762300491333
+     ],
+     "ambient_K": [
+      175.4017791748047,
+      204.98240661621094
+     ],
+     "ucs_equivalent_start_kPa": [
+      21.11829575500391,
+      73.80574045625627
+     ],
+     "ucs_equivalent_at_cobble_kPa": [
+      63.793363013295114,
+      252.87864130317266
+     ]
+    },
+    "R2_draw2": {
+     "scenario_seed": 3027,
+     "n_scenarios": 50,
+     "c_eff_start_Pa": {
+      "min": 5305.6708984375,
+      "p25": 8406.888427734375,
+      "median": 11564.66015625,
+      "p75": 15510.87646484375,
+      "max": 17926.279296875
+     },
+     "c_eff_at_cobble_Pa": {
+      "min": 15558.022136515006,
+      "p25": 26211.92487924319,
+      "median": 34447.04327208421,
+      "p75": 44986.837373263494,
+      "max": 61136.503667507786
+     },
+     "ice_wt_pct": [
+      3.0758950859308243,
+      17.582210898399353
+     ],
+     "ambient_K": [
+      175.408447265625,
+      204.77760314941406
+     ],
+     "ucs_equivalent_start_kPa": [
+      21.756474850443762,
+      73.50863861521243
+     ],
+     "ucs_equivalent_at_cobble_kPa": [
+      63.79734510774489,
+      250.69681666043587
+     ]
+    }
+   },
+   "pooled": {
+    "c_eff_start_Pa": [
+     1385.5482177734375,
+     17998.732421875
+    ],
+    "c_eff_at_cobble_max_Pa": 61668.57715790719,
+    "ucs_equivalent_max_at_cobble_MPa": 0.25287864130317267,
+    "ice_wt_pct": [
+     3.0360158532857895,
+     17.920762300491333
+    ],
+    "ambient_K_R1": [
+     77.3066177368164,
+     114.84581756591797
+    ],
+    "ambient_K_R2": [
+     175.4017791748047,
+     204.98240661621094
+    ]
+   }
+  },
+  "literature": {
+   "ricardo_2026": {
+    "citation": "Ricardo et al. (2026), Space and Planetary Resources 2(9)",
+    "doi": "10.1007/s44461-026-00015-w",
+    "simulant": "LHS-1",
+    "temperature_K": {
+     "mean": 93.0,
+     "pm": 5.0
+    },
+    "ice_wt_pct": 1.0,
+    "max_cone_index_kPa": {
+     "unsintered_granular_frost": {
+      "mean": 58.45,
+      "sd": 14.9
+     },
+     "pressure_sintered_0p35_J_g": {
+      "mean": 430.35,
+      "sd": 80.47
+     },
+     "ice_cemented_2p74_J_g": {
+      "mean": 2077.64,
+      "sd": 380.33
+     }
+    },
+    "flag": "cone index is a penetration resistance, not the Mohr-Coulomb cohesion c: not directly comparable"
+   },
+   "gertsch_2006_2008": {
+    "citation": "Gertsch et al. (2006/2008), AIP Conf. Proc. 813",
+    "doi": "10.1063/1.2169290",
+    "simulant": "JSC-1",
+    "temperature_K": 77.0,
+    "indentation_kN_per_mm": {
+     "dry": [
+      0.8,
+      1.2
+     ],
+     "ice_10_to_11_wt_pct": [
+      46.0,
+      47.0
+     ],
+     "reload": 64.0
+    },
+    "ice_wt_pct_indentation": [
+     10.0,
+     11.0
+    ],
+    "saturated_UCS_MPa": [
+     102.0,
+     104.0
+    ],
+    "ice_wt_pct_saturated": 12.7,
+    "flag": "indentation stiffness (kN/mm) has no counterpart in the plant; the saturated UCS is compared with the Mohr-Coulomb UCS equivalent of the simulated cohesion"
+   },
+   "schuler_2022_2023": {
+    "citation": "Schuler et al. (2022/2023)",
+    "ntrs": "20210025846",
+    "doi": "10.1061/9780784484470.037",
+    "simulant": "BP-1",
+    "testbed": "RASSOR drum testbed",
+    "shear_vane_kPa": [
+     27.0,
+     32.0
+    ],
+    "penetrometer_kPa": [
+     206.0,
+     226.0
+    ],
+    "drum_forces_published_as_plots_only": true,
+    "open_access_full_six_input_bed_dataset_exists": false,
+    "flag": "shear-vane strength is a total shear strength at the vane depth and the penetrometer value a penetration resistance, neither is c; drum forces are published as plots only, so no open-access bed dataset with all six model inputs exists (Phase 5A specification)"
+   }
+  },
+  "cross_comparison": {
+   "ricardo_2026": {
+    "comparable_quantity": false,
+    "flag": "cone index is a penetration resistance, not the Mohr-Coulomb cohesion c: not directly comparable",
+    "temperature_overlaps_R1": true,
+    "temperature_overlaps_R2": false,
+    "ice_1wt_pct_inside_simulated_ice_range": false,
+    "simulated_c_eff_start_kPa": [
+     1.3855482177734375,
+     17.998732421875
+    ],
+    "cone_index_ratio_sintered_over_unsintered": 7.362703165098375,
+    "cone_index_ratio_ice_cemented_over_unsintered": 35.54559452523524,
+    "note": "at the same 1 wt% ice the bed resistance changes by the cone-index ratios above with the sintering energy (thermal / pressure history); the plant's BTS(T, w_i) law has no sintering-energy or thermal-history state, so the sintered and ice-cemented morphologies lie outside its validity domain"
+   },
+   "gertsch_2006_2008": {
+    "comparable_quantity": "saturated UCS only (indentation stiffness has no counterpart)",
+    "ice_10_to_11_wt_pct_inside_simulated_ice_range": true,
+    "ice_12p7_wt_pct_inside_simulated_ice_range": true,
+    "simulated_ucs_equivalent_max_MPa": 0.25287864130317267,
+    "saturated_ucs_over_simulated_max": 403.35553637253855,
+    "log10_saturated_ucs_over_simulated_max": 2.605688022353836,
+    "indentation_stiffening_dry_to_ice": [
+     38.333333333333336,
+     58.75
+    ],
+    "note": "the saturated UCS of ice-cemented JSC-1 at 77 K exceeds the largest simulated UCS equivalent (at a cobble) by saturated_ucs_over_simulated_max: the pore-filling, ice-cemented morphology is outside the plant's validity domain although its ice mass fraction lies inside the simulated range"
+   },
+   "schuler_2022_2023": {
+    "comparable_quantity": false,
+    "flag": "shear-vane strength is a total shear strength at the vane depth and the penetrometer value a penetration resistance, neither is c; drum forces are published as plots only, so no open-access bed dataset with all six model inputs exists (Phase 5A specification)",
+    "simulated_c_eff_start_kPa": [
+     1.3855482177734375,
+     17.998732421875
+    ],
+    "simulated_range_overlaps_shear_vane_range_indicative_only": false,
+    "note": "dry BP-1 testbed, no ice, no cryogenic temperature; drum forces plot-only -> no quantitative drum-force validation dataset with all six model inputs is available"
+   }
+  },
+  "validity_boundary": "GeoCryo-Dig's strength law covers granular / frost-bearing regolith whose cohesion follows BTS(T, w_i) at the simulated ice fractions; pressure-sintered and ice-cemented morphologies (Ricardo 2026) and ice-saturated cemented regolith (Gertsch 2006/2008) lie outside it, and no open-access drum-force dataset with all six model inputs exists (Schuler 2022/2023)"
+ }
+}

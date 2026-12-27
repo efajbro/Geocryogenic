@@ -1,0 +1,27 @@
+{
+  "probe_1_usd_open": {
+    "script": "scripts/probes/probe_isaaclab_usd.py",
+    "command": "timeout 60 ~/IsaacLab/isaaclab.sh -p scripts/probes/probe_isaaclab_usd.py",
+    "result": "PASS",
+    "wall_time": "0m16.807s",
+    "detail": "Kit app booted headless and pxr opened usd/geocryo_rover.usd (no physics, no renderer)"
+  },
+  "probe_2_physx_step_and_camera": {
+    "script": "scripts/probes/probe_isaaclab_physx_camera.py",
+    "command": "timeout 180 ~/IsaacLab/isaaclab.sh -p scripts/probes/probe_isaaclab_physx_camera.py",
+    "result": "FAIL",
+    "wall_time": "0m12.588s",
+    "errors": [
+      "2026-12-12T08:23:04Z [2,857ms] [Error] [omni.rtx] No device could be created. Some known system issues:",
+      "2026-12-12T08:23:04Z [2,886ms] [Error] [omni.rtx] No device could be created. Some known system issues:",
+      "2026-12-12T08:23:04Z [2,887ms] [Error] [omni.gpu_foundation_factory.plugin] Failed to create any GPU devices, including an attempt with compatibility mode.",
+      "2026-12-12T08:23:07Z [5,536ms] [Error] [omni.kit.renderer.plugin] GPU Foundation is not initialized!",
+      "2026-12-12T08:23:07Z [5,714ms] [Error] [omni.kit.imgui_renderer.plugin] _prepareDefaultWindow: invalid device attached to the default window!",
+      "AttributeError: 'NoneType' object has no attribute 'updates_enabled'"
+    ],
+    "detail": "omni.rtx could not create a GPU device under WSL2; SimulationContext construction crashed (no active viewport), so PhysX never stepped and no camera image was produced"
+  },
+  "isaac_sim_version": "6.1.0-rc.26",
+  "isaaclab_version": "0.54.4",
+  "decision": "Isaac Lab / PhysX 5 is NOT usable headless on this WSL2 install (WSL2 Vulkan/RTX device error); the locked 3D multibody engine is MuJoCo with MUJOCO_GL=egl."
+}

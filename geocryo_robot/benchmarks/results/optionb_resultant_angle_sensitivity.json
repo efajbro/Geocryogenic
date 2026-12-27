@@ -1,0 +1,926 @@
+{
+  "generated_utc": "2026-12-24T08:41:27.147107+00:00",
+  "option_b_phase": "4",
+  "benchmark_rotation_sense": "down_cutting_mirror_pair",
+  "rotation_senses": {
+    "down_cutting_mirror_pair": "front drum bottom moves rearward, buckets sweep down the face and under: F_x = +P sin(alpha+delta+psi_m) (front), F_z = -P cos(alpha+delta+psi_m)",
+    "up_cutting_mirror_pair": "front drum bottom moves forward, buckets rise up the face: F_x = -P sin(alpha+delta-psi_m) (front), F_z = -P cos(alpha+delta-psi_m)",
+    "rear_drum": "mirror image of the front drum (F_x -> -F_x, F_z unchanged)",
+    "pre_phase3a": "F_x = -P sin(alpha+delta) (front), F_z = +P cos(alpha+delta): horizontal sign of the up-cutting sense with an upward vertical reaction -- no single rotation sense produces it"
+  },
+  "alpha_deg": 60.0,
+  "delta0_deg": 20.0,
+  "deltas_deg": [
+    15.0,
+    20.0,
+    25.0
+  ],
+  "depths_m": [
+    0.01,
+    0.02,
+    0.03,
+    0.045,
+    0.06
+  ],
+  "phi_deg": 38.0,
+  "rho_kg_m3": 1650.0,
+  "beta_grid_size": 2001,
+  "cohesions_Pa": {
+    "regime1_representative": 9250.0,
+    "regime2_representative": 27000.0
+  },
+  "geometry": {
+    "x_d_m": 1.0258647781223238,
+    "k_theta_Nm_rad": 3628.71625327561
+  },
+  "sensitivity": {
+    "regime1_representative": {
+      "delta_15_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 83.91362795330386,
+          "dP_dd_N_per_m": 8408.14433594076,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9937154854576036,
+            "Fz_over_P": -0.11193540084244723,
+            "Fx_N_front_drum": 83.38627153812608,
+            "Fz_N": -9.392905581097052,
+            "resultant_angle_from_horizontal_deg": -6.426895000554113,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -657.9885795701242,
+            "destabilising_ratio_to_k_theta": 0.18132819808552508
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9165505549614942,
+            "Fz_over_P": -0.39991884201644834,
+            "Fx_N_front_drum": -76.91108226943301,
+            "Fz_N": -33.55864092048435,
+            "resultant_angle_from_horizontal_deg": -156.42689500055414,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -8297.787844984336,
+            "destabilising_ratio_to_k_theta": 2.2867006582545537
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 168.16288671881637,
+          "dP_dd_N_per_m": 8441.707417161695,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9987807013813153,
+            "Fz_over_P": -0.04936709985656336,
+            "Fx_N_front_drum": 167.95784594332608,
+            "Fz_N": -8.30171402081576,
+            "resultant_angle_from_horizontal_deg": -2.8296766356990766,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 1028.8839143514801,
+            "destabilising_ratio_to_k_theta": -0.2835393683434784
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8896530101341401,
+            "Fz_over_P": -0.4566371881037106,
+            "Fx_N_front_drum": -149.6066183622414,
+            "Fz_N": -76.78942773468313,
+            "resultant_angle_from_horizontal_deg": -152.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -9811.35384102431,
+            "destabilising_ratio_to_k_theta": 2.703808497610605
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 252.74777629653747,
+          "dP_dd_N_per_m": 8475.270498382628,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9999997939328396,
+            "Fz_over_P": -0.0006419768520282713,
+            "Fx_N_front_drum": 252.74772421352088,
+            "Fz_N": -0.16225822178399685,
+            "resultant_angle_from_horizontal_deg": -0.03678256669287423,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 2358.1901902778063,
+            "destabilising_ratio_to_k_theta": -0.6498689965491484
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8663462137510569,
+            "Fz_over_P": -0.4994439287039217,
+            "Fx_N_front_drum": -218.96707902850437,
+            "Fz_N": -126.2333423647226,
+            "resultant_angle_from_horizontal_deg": -150.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -10962.37413398633,
+            "destabilising_ratio_to_k_theta": 3.0210061544742417
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 380.2544184360104,
+          "dP_dd_N_per_m": 8525.615120213955,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9982034669914623,
+            "Fz_over_P": 0.05991526087921621,
+            "Fx_N_front_drum": 379.5712788216478,
+            "Fz_N": 22.783042681068206,
+            "resultant_angle_from_horizontal_deg": 3.434948822922008,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 4034.1273478121416,
+            "destabilising_ratio_to_k_theta": -1.1117230078738094
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8345119301206997,
+            "Fz_over_P": -0.5509898714915044,
+            "Fx_N_front_drum": -317.3268486659592,
+            "Fz_N": -209.5163331481341,
+            "resultant_angle_from_horizontal_deg": -146.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -12361.079688764143,
+            "destabilising_ratio_to_k_theta": 3.4064608048661578
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 508.5162299029528,
+          "dP_dd_N_per_m": 8575.959742045143,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9937353597281591,
+            "Fz_over_P": 0.11175882437618215,
+            "Fx_N_front_drum": 505.330558650218,
+            "Fz_N": 56.83117603016236,
+            "resultant_angle_from_horizontal_deg": 6.416714033033624,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 5493.86621488204,
+            "destabilising_ratio_to_k_theta": -1.5139971911341306
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8047206539753623,
+            "Fz_over_P": -0.5936536608709369,
+            "Fx_N_front_drum": -409.21351308458986,
+            "Fz_N": -301.8825214941749,
+            "resultant_angle_from_horizontal_deg": -143.5832859669664,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -13531.122970040295,
+            "destabilising_ratio_to_k_theta": 3.7289008083301827
+          }
+        }
+      ],
+      "delta_20_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 31.0,
+          "P_N": 96.36530331666282,
+          "dP_dd_N_per_m": 9655.537319255174,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.99968991102471,
+            "Fz_over_P": -0.024901441633113194,
+            "Fx_N_front_drum": 96.33542149850385,
+            "Fz_N": -2.3996349759971283,
+            "resultant_angle_from_horizontal_deg": -1.4268950005541197,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 1022.3580477643027,
+            "destabilising_ratio_to_k_theta": -0.2817409729519163
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9479180271004144,
+            "Fz_over_P": -0.31851438570032903,
+            "Fx_N_front_drum": -91.34640820086403,
+            "Fz_N": -30.693735388732737,
+            "resultant_angle_from_horizontal_deg": -161.4268950005541,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -7922.42642560289,
+            "destabilising_ratio_to_k_theta": 2.183258726402591
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 31.0,
+          "P_N": 193.11074638510595,
+          "dP_dd_N_per_m": 9693.551294433291,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9992826655277178,
+            "Fz_over_P": 0.03787023073364122,
+            "Fx_N_front_drum": 192.9722213897558,
+            "Fz_N": 7.313148522749635,
+            "resultant_angle_from_horizontal_deg": 2.1703233643009177,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 2962.579030656437,
+            "destabilising_ratio_to_k_theta": -0.8164262025122916
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9260661651323733,
+            "Fz_over_P": -0.3773611768545089,
+            "Fx_N_front_drum": -178.8333283507054,
+            "Fz_N": -72.87249851913617,
+            "resultant_angle_from_horizontal_deg": -157.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -9728.74624490941,
+            "destabilising_ratio_to_k_theta": 2.681043533268096
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 31.0,
+          "P_N": 290.2363292053295,
+          "dP_dd_N_per_m": 9731.565269611337,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9962504447780981,
+            "Fz_over_P": 0.08651619085143344,
+            "Fx_N_front_drum": 289.14807206157207,
+            "Fz_N": 25.110141649547757,
+            "resultant_angle_from_horizontal_deg": 4.963217433307119,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 4483.023199397354,
+            "destabilising_ratio_to_k_theta": -1.2354295256209598
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9065789114176597,
+            "Fz_over_P": -0.42203634603286383,
+            "Fx_N_front_drum": -263.1221353848251,
+            "Fz_N": -122.49027986380864,
+            "resultant_angle_from_horizontal_deg": -155.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -11111.466079326041,
+            "destabilising_ratio_to_k_theta": 3.0620928460018937
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 30.96,
+          "P_N": 436.63728128607363,
+          "dP_dd_N_per_m": 9788.56037546052,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9891830423698458,
+            "Fz_over_P": 0.14668642980158725,
+            "Fx_N_front_drum": 431.9141943146564,
+            "Fz_N": 64.04876391012554,
+            "resultant_angle_from_horizontal_deg": 8.434948822922001,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 6389.179137138061,
+            "destabilising_ratio_to_k_theta": -1.7607271252941328
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.879358291776829,
+            "Fz_over_P": -0.4761606815806375,
+            "Fx_N_front_drum": -383.9606137978005,
+            "Fz_N": -207.90950546069337,
+            "resultant_angle_from_horizontal_deg": -151.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -12803.490902172734,
+            "destabilising_ratio_to_k_theta": 3.5283802889286635
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 30.96,
+          "P_N": 583.8932353190401,
+          "dP_dd_N_per_m": 9845.56682893583,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9802134733203743,
+            "Fz_over_P": 0.19794329168023805,
+            "Fx_N_front_drum": 572.3400162403469,
+            "Fz_N": 115.57774898887462,
+            "resultant_angle_from_horizontal_deg": 11.416714033033616,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 8039.517428909181,
+            "destabilising_ratio_to_k_theta": -2.2155266126559163
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8533987746832509,
+            "Fz_over_P": -0.5212586031607785,
+            "Fx_N_front_drum": -498.29377156710785,
+            "Fz_N": -304.3593722374306,
+            "resultant_angle_from_horizontal_deg": -148.5832859669664,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -14230.135635157047,
+            "destabilising_ratio_to_k_theta": 3.9215344055384955
+          }
+        }
+      ],
+      "delta_25_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 28.48,
+          "P_N": 112.26860856236601,
+          "dP_dd_N_per_m": 11248.605875654363,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9980560927396463,
+            "Fz_over_P": 0.06232203258295062,
+            "Fx_N_front_drum": 112.05036879907183,
+            "Fz_N": 6.996807880866303,
+            "resultant_angle_from_horizontal_deg": 3.5731049994458877,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 3253.296110308729,
+            "destabilising_ratio_to_k_theta": -0.8965418851286615
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9720712706845467,
+            "Fz_over_P": -0.23468584258478556,
+            "Fx_N_front_drum": -109.13308898320511,
+            "Fz_N": -26.347852996280338,
+            "resultant_angle_from_horizontal_deg": -166.4268950005541,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -7287.9032234806,
+            "destabilising_ratio_to_k_theta": 2.008397106525448
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 28.48,
+          "P_N": 224.9721175130889,
+          "dP_dd_N_per_m": 11292.095914490119,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9921794852060839,
+            "Fz_over_P": 0.1248193460012925,
+            "Fx_N_front_drum": 223.21271973985915,
+            "Fz_N": 28.08087257650968,
+            "resultant_angle_from_horizontal_deg": 7.170323364300925,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 5499.746484488249,
+            "destabilising_ratio_to_k_theta": -1.5156176731988003
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9554313974399103,
+            "Fz_over_P": -0.2952132191925357,
+            "Fx_N_front_drum": -214.94542462054625,
+            "Fz_N": -66.41474303960041,
+            "resultant_angle_from_horizontal_deg": -162.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -9455.775101199628,
+            "destabilising_ratio_to_k_theta": 2.6058182677314554
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 28.48,
+          "P_N": 338.1105268521687,
+          "dP_dd_N_per_m": 11335.585953326017,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9849190281861299,
+            "Fz_over_P": 0.17301591810261166,
+            "Fx_N_front_drum": 333.0114915267383,
+            "Fz_N": 58.4985032234857,
+            "resultant_angle_from_horizontal_deg": 9.963217433307127,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 7250.162792930495,
+            "destabilising_ratio_to_k_theta": -1.9979966155760558
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9399119961610608,
+            "Fz_over_P": -0.34141681193598256,
+            "Fx_N_front_drum": -317.7941402166898,
+            "Fz_N": -115.43661815986285,
+            "resultant_angle_from_horizontal_deg": -160.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -11125.387502280722,
+            "destabilising_ratio_to_k_theta": 3.0659293055052
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 28.48,
+          "P_N": 508.63357908895756,
+          "dP_dd_N_per_m": 11400.821011579295,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9726343375107432,
+            "Fz_over_P": 0.23234122642148047,
+            "Fx_N_front_drum": 494.71448423290644,
+            "Fz_N": 118.17654956467548,
+            "resultant_angle_from_horizontal_deg": 13.434948822922008,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 9431.927675013083,
+            "destabilising_ratio_to_k_theta": -2.5992464047027553
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.917512205861483,
+            "Fz_over_P": -0.3977076213692614,
+            "Fx_N_front_drum": -466.6775171251305,
+            "Fz_N": -202.2874508880034,
+            "resultant_angle_from_horizontal_deg": -156.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -13181.564855500794,
+            "destabilising_ratio_to_k_theta": 3.632569739670858
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 28.48,
+          "P_N": 680.1351571995494,
+          "dP_dd_N_per_m": 11466.056069833143,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9592315705115441,
+            "Fz_over_P": 0.28262129101318023,
+            "Fx_N_front_drum": 652.4071150006397,
+            "Fz_N": 192.22067619118894,
+            "resultant_angle_from_horizontal_deg": 16.416714033033625,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 11309.099266507172,
+            "destabilising_ratio_to_k_theta": -3.116556511217582
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8955820154195312,
+            "Fz_over_P": -0.4448964527360165,
+            "Fx_N_front_drum": -609.1168148424522,
+            "Fz_N": -302.58971881913254,
+            "resultant_angle_from_horizontal_deg": -153.58328596696637,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -14927.576603549755,
+            "destabilising_ratio_to_k_theta": 4.113734875267462
+          }
+        }
+      ]
+    },
+    "regime2_representative": {
+      "delta_15_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 244.61505203036242,
+          "dP_dd_N_per_m": 24478.286743646575,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9937154854576036,
+            "Fz_over_P": -0.11193540084244723,
+            "Fx_N_front_drum": 243.07776517858855,
+            "Fz_N": -27.381083901114703,
+            "resultant_angle_from_horizontal_deg": -6.426895000554113,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -1910.5184797691377,
+            "destabilising_ratio_to_k_theta": 0.5264998270516549
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9165505549614942,
+            "Fz_over_P": -0.39991884201644834,
+            "Fx_N_front_drum": -224.20206169036345,
+            "Fz_N": -97.8261683477758,
+            "resultant_angle_from_horizontal_deg": -156.42689500055414,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -24161.674499579134,
+            "destabilising_ratio_to_k_theta": 6.658463438073618
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 489.5657348729335,
+          "dP_dd_N_per_m": 24511.84982486751,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9987807013813153,
+            "Fz_over_P": -0.04936709985656336,
+            "Fx_N_front_drum": 488.96880804864753,
+            "Fz_N": -24.168440519823932,
+            "resultant_angle_from_horizontal_deg": -2.8296766356990766,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 3002.0131087428176,
+            "destabilising_ratio_to_k_theta": -0.8272934280912504
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8896530101341401,
+            "Fz_over_P": -0.4566371881037106,
+            "Fx_N_front_drum": -435.5436296882377,
+            "Fz_N": -223.55392056430304,
+            "resultant_angle_from_horizontal_deg": -152.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -28501.73895642499,
+            "destabilising_ratio_to_k_theta": 7.854496457444618
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 734.8520485277132,
+          "dP_dd_N_per_m": 24545.412906088015,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9999997939328396,
+            "Fz_over_P": -0.0006419768520282713,
+            "Fx_N_front_drum": 734.8518970988382,
+            "Fz_N": -0.47175800482034785,
+            "resultant_angle_from_horizontal_deg": -0.03678256669287423,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 6856.454738185084,
+            "destabilising_ratio_to_k_theta": -1.8894987261668155
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8663462137510569,
+            "Fz_over_P": -0.4994439287039217,
+            "Fx_N_front_drum": -636.6362899091923,
+            "Fz_N": -367.01739413280603,
+            "resultant_angle_from_horizontal_deg": -150.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -31771.628116143936,
+            "destabilising_ratio_to_k_theta": 8.755611047698746
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 1103.410826782774,
+          "dP_dd_N_per_m": 24595.75752792034,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9982034669914623,
+            "Fz_over_P": 0.05991526087921621,
+            "Fx_N_front_drum": 1101.428512810481,
+            "Fz_N": 66.11114754364155,
+            "resultant_angle_from_horizontal_deg": 3.434948822922008,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 11687.998005819869,
+            "destabilising_ratio_to_k_theta": -3.2209732561120523
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8345119301206997,
+            "Fz_over_P": -0.5509898714915044,
+            "Fx_N_front_drum": -920.8094987745698,
+            "Fz_N": -607.9681896513752,
+            "resultant_angle_from_horizontal_deg": -146.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -35702.45458602153,
+            "destabilising_ratio_to_k_theta": 9.83886644589343
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 33.480000000000004,
+          "P_N": 1472.724774365304,
+          "dP_dd_N_per_m": 24646.102149752096,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9937353597281591,
+            "Fz_over_P": 0.11175882437618215,
+            "Fx_N_front_drum": 1463.4986834344772,
+            "Fz_N": 164.5899894127445,
+            "resultant_angle_from_horizontal_deg": 6.416714033033624,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 15865.994113795798,
+            "destabilising_ratio_to_k_theta": -4.372343552481874
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8047206539753623,
+            "Fz_over_P": -0.5936536608709369,
+            "Fx_N_front_drum": -1185.1320435529653,
+            "Fz_N": -874.2884537572872,
+            "resultant_angle_from_horizontal_deg": -143.5832859669664,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -38949.21857912052,
+            "destabilising_ratio_to_k_theta": 10.733608213086764
+          }
+        }
+      ],
+      "delta_20_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 31.0,
+          "P_N": 280.91777829760485,
+          "dP_dd_N_per_m": 28110.784817349668,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.99968991102471,
+            "Fz_over_P": -0.024901441633113194,
+            "Fx_N_front_drum": 280.83066879159185,
+            "Fz_N": -6.99525765998164,
+            "resultant_angle_from_horizontal_deg": -1.4268950005541197,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 2982.218633812879,
+            "destabilising_ratio_to_k_theta": -0.8218384755547796
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9479180271004144,
+            "Fz_over_P": -0.31851438570032903,
+            "Fx_N_front_drum": -266.2870261812972,
+            "Fz_N": -89.47635358676283,
+            "resultant_angle_from_horizontal_deg": -161.4268950005541,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -23070.53166399445,
+            "destabilising_ratio_to_k_theta": 6.357766784098615
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 31.0,
+          "P_N": 562.2156963469902,
+          "dP_dd_N_per_m": 28148.798792527712,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9992826655277178,
+            "Fz_over_P": 0.03787023073364122,
+            "Fx_N_front_drum": 561.8123996471423,
+            "Fz_N": 21.29123814273529,
+            "resultant_angle_from_horizontal_deg": 2.1703233643009177,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 8619.35471272243,
+            "destabilising_ratio_to_k_theta": -2.375317911655896
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9260661651323733,
+            "Fz_over_P": -0.3773611768545089,
+            "Fx_N_front_drum": -520.648933893284,
+            "Fz_N": -212.15837681957743,
+            "resultant_angle_from_horizontal_deg": -157.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -28266.21224532086,
+            "destabilising_ratio_to_k_theta": 7.7895901118763975
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 31.0,
+          "P_N": 843.8937541481557,
+          "dP_dd_N_per_m": 28186.81276770519,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9962504447780981,
+            "Fz_over_P": 0.08651619085143344,
+            "Fx_N_front_drum": 840.7295279155591,
+            "Fz_N": 73.0104730922145,
+            "resultant_angle_from_horizontal_deg": 4.963217433307119,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 13015.070881343538,
+            "destabilising_ratio_to_k_theta": -3.58668740483496
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9065789114176597,
+            "Fz_over_P": -0.42203634603286383,
+            "Fx_N_front_drum": -765.0562809877971,
+            "Fz_N": -356.15383644064354,
+            "resultant_angle_from_horizontal_deg": -155.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -32211.17466693208,
+            "destabilising_ratio_to_k_theta": 8.876741089319214
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 31.0,
+          "P_N": 1267.1236028844921,
+          "dP_dd_N_per_m": 28243.833730473398,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9891830423698458,
+            "Fz_over_P": 0.14668642980158725,
+            "Fx_N_front_drum": 1253.4171805599221,
+            "Fz_N": 185.86983742445037,
+            "resultant_angle_from_horizontal_deg": 8.434948822922001,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 18491.222685051813,
+            "destabilising_ratio_to_k_theta": -5.095802866471014
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.879358291776829,
+            "Fz_over_P": -0.4761606815806375,
+            "Fx_N_front_drum": -1114.255646902608,
+            "Fz_N": -603.3544383963929,
+            "resultant_angle_from_horizontal_deg": -151.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -36992.81612191263,
+            "destabilising_ratio_to_k_theta": 10.194463700081135
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 31.0,
+          "P_N": 1691.2087660623345,
+          "dP_dd_N_per_m": 28300.854693239897,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9802134733203743,
+            "Fz_over_P": 0.19794329168023805,
+            "Fx_N_front_drum": 1657.7456186918253,
+            "Fz_N": 334.76343007285215,
+            "resultant_angle_from_horizontal_deg": 11.416714033033616,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 23195.86821452318,
+            "destabilising_ratio_to_k_theta": -6.392306974562829
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8533987746832509,
+            "Fz_over_P": -0.5212586031607785,
+            "Fx_N_front_drum": -1443.275488691169,
+            "Fz_N": -881.5571190509164,
+            "resultant_angle_from_horizontal_deg": -148.5832859669664,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -40979.47158642663,
+            "destabilising_ratio_to_k_theta": 11.293104427615365
+          }
+        }
+      ],
+      "delta_25_deg": [
+        {
+          "depth_m": 0.01,
+          "beta_star_deg": 28.48,
+          "P_N": 327.28569624186105,
+          "dP_dd_N_per_m": 32750.314643603815,
+          "psi_m_deg": 8.573104999445887,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9980560927396463,
+            "Fz_over_P": 0.06232203258295062,
+            "Fx_N_front_drum": 326.6494832007266,
+            "Fz_N": 20.397109825118942,
+            "resultant_angle_from_horizontal_deg": 3.5731049994458877,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 9478.553085438652,
+            "destabilising_ratio_to_k_theta": -2.612095414427195
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9720712706845467,
+            "Fz_over_P": -0.23468584258478556,
+            "Fx_N_front_drum": -318.1450226227024,
+            "Fz_N": -76.80931938846935,
+            "resultant_angle_from_horizontal_deg": -166.4268950005541,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -21225.139847114624,
+            "destabilising_ratio_to_k_theta": 5.84921453363979
+          }
+        },
+        {
+          "depth_m": 0.02,
+          "beta_star_deg": 28.48,
+          "P_N": 655.006292872079,
+          "dP_dd_N_per_m": 32793.80468243971,
+          "psi_m_deg": 12.17032336430092,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9921794852060839,
+            "Fz_over_P": 0.1248193460012925,
+            "Fx_N_front_drum": 649.8838064685648,
+            "Fz_N": 81.75745710302397,
+            "resultant_angle_from_horizontal_deg": 7.170323364300925,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 15990.671043329989,
+            "destabilising_ratio_to_k_theta": -4.406701964887817
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9554313974399103,
+            "Fz_over_P": -0.2952132191925357,
+            "Fx_N_front_drum": -625.8135777307057,
+            "Fz_N": -193.3665163101353,
+            "resultant_angle_from_horizontal_deg": -162.8296766356991,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -27478.833330015208,
+            "destabilising_ratio_to_k_theta": 7.572604583014808
+          }
+        },
+        {
+          "depth_m": 0.03,
+          "beta_star_deg": 28.48,
+          "P_N": 983.1617898906538,
+          "dP_dd_N_per_m": 32837.29472127561,
+          "psi_m_deg": 14.963217433307122,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9849190281861299,
+            "Fz_over_P": 0.17301591810261166,
+            "Fx_N_front_drum": 968.3347546488387,
+            "Fz_N": 170.10263972133845,
+            "resultant_angle_from_horizontal_deg": 9.963217433307127,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 21036.786741289918,
+            "destabilising_ratio_to_k_theta": -5.79730826908833
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.9399119961610608,
+            "Fz_over_P": -0.34141681193598256,
+            "Fx_N_front_drum": -924.085560485406,
+            "Fz_N": -335.6679639217414,
+            "resultant_angle_from_horizontal_deg": -160.0367825666929,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -32261.097526058922,
+            "destabilising_ratio_to_k_theta": 8.890498808480027
+          }
+        },
+        {
+          "depth_m": 0.045,
+          "beta_star_deg": 28.48,
+          "P_N": 1476.2104736466854,
+          "dP_dd_N_per_m": 32902.52977952832,
+          "psi_m_deg": 18.434948822922006,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9726343375107432,
+            "Fz_over_P": 0.23234122642148047,
+            "Fx_N_front_drum": 1435.8129960617644,
+            "Fz_N": 342.9845519033055,
+            "resultant_angle_from_horizontal_deg": 13.434948822922008,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 27283.312723910425,
+            "destabilising_ratio_to_k_theta": -7.518723101946045
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.917512205861483,
+            "Fz_over_P": -0.3977076213692614,
+            "Fx_N_front_drum": -1354.441127991395,
+            "Fz_N": -587.100156114414,
+            "resultant_angle_from_horizontal_deg": -156.565051177078,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -38101.11823517167,
+            "destabilising_ratio_to_k_theta": 10.499889100113057
+          }
+        },
+        {
+          "depth_m": 0.06,
+          "beta_star_deg": 28.48,
+          "P_N": 1970.2376832765194,
+          "dP_dd_N_per_m": 32967.76483778217,
+          "psi_m_deg": 21.416714033033625,
+          "down_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": 0.9592315705115441,
+            "Fz_over_P": 0.28262129101318023,
+            "Fx_N_front_drum": 1889.914187210362,
+            "Fz_N": 556.8311176504272,
+            "resultant_angle_from_horizontal_deg": 16.416714033033625,
+            "vertical_reaction_direction": "up",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": 32613.3511739475,
+            "destabilising_ratio_to_k_theta": -8.987572711012529
+          },
+          "up_cutting_mirror_pair": {
+            "Fx_over_P_front_drum": -0.8955820154195312,
+            "Fz_over_P": -0.4448964527360165,
+            "Fx_N_front_drum": -1764.5094352442932,
+            "Fz_N": -876.5517563365507,
+            "resultant_angle_from_horizontal_deg": -153.58328596696637,
+            "vertical_reaction_direction": "down",
+            "pitch_stiffness_from_vertical_reactions_Nm_rad": -43010.945880644496,
+            "destabilising_ratio_to_k_theta": 11.852937203844167
+          }
+        }
+      ]
+    }
+  },
+  "open_loop_pitch_depth_loop": [
+    {
+      "sense": "down_cutting_mirror_pair",
+      "cohesion_Pa": 9250.0,
+      "boom_depth_m": 0.03,
+      "duration_s": 3.0,
+      "pitch_max_deg": 0.035802701035816384,
+      "pitch_min_deg": -0.00671927738663439,
+      "min_axle_load_N": 64.57170104980469,
+      "liftoff_steps": 0,
+      "max_actual_drum_depth_m": 0.02865510806441307,
+      "diverged": false
+    },
+    {
+      "sense": "up_cutting_mirror_pair",
+      "cohesion_Pa": 9250.0,
+      "boom_depth_m": 0.03,
+      "duration_s": 0.6,
+      "pitch_max_deg": 20.79645411692269,
+      "pitch_min_deg": 0.0,
+      "min_axle_load_N": 0.0,
+      "liftoff_steps": 9,
+      "max_actual_drum_depth_m": 0.6094704866409302,
+      "diverged": true
+    },
+    {
+      "sense": "down_cutting_mirror_pair",
+      "cohesion_Pa": 27000.0,
+      "boom_depth_m": 0.03,
+      "duration_s": 3.0,
+      "pitch_max_deg": 0.027391808323201657,
+      "pitch_min_deg": -0.00509847649813834,
+      "min_axle_load_N": 34.47617721557617,
+      "liftoff_steps": 0,
+      "max_actual_drum_depth_m": 0.02654121071100235,
+      "diverged": false
+    },
+    {
+      "sense": "up_cutting_mirror_pair",
+      "cohesion_Pa": 27000.0,
+      "boom_depth_m": 0.03,
+      "duration_s": 0.2,
+      "pitch_max_deg": 1.7212085185667889e+18,
+      "pitch_min_deg": 0.0,
+      "min_axle_load_N": 0.0,
+      "liftoff_steps": 1,
+      "max_actual_drum_depth_m": 0.9085054993629456,
+      "diverged": true
+    }
+  ],
+  "down_cutting_vertical_sign_change_depth_m": {
+    "delta_15_deg": 0.03014428414850129,
+    "delta_20_deg": 0.013569160323170603,
+    "delta_25_deg": 0.0034182555722531956
+  },
+  "down_cutting_vertical_sign_change_rule": "F_z changes from down to up where alpha + delta + psi_m = 90 deg, i.e. d = r [1 - cos(2 (90 deg - alpha - delta))]",
+  "max_destabilising_ratio_to_k_theta": {
+    "down_cutting_mirror_pair": 0.5264998270516549,
+    "up_cutting_mirror_pair": 11.852937203844167
+  },
+  "conclusion": "over every tabulated delta, depth and cohesion the up-cutting pair's vertical reactions add a destabilising pitch stiffness of 2.0-11.9 k_theta, and 2 of 2 open-loop up-cutting runs nose-dive past 20 deg (after 0.20-0.60 s). The down-cutting pair's reactions are stabilising except at (delta / depth) 15 deg / 10 mm, where they are mildly destabilising (0.18-0.53 k_theta, net-stable while < 1); 0 open-loop down-cutting runs diverged. The direction of the down-cutting vertical reaction depends on delta through the sign-change depth listed above; its magnitude stays <= 0.28 P over the table.",
+  "runtime_s": 12.706627607345581
+}
