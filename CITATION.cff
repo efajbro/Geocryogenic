@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
 title: "GeoCryo-Dig: a conservation-verified benchmark of deterministic controllers for the excavation of cryogenic lunar regolith"
-version: 1.0.0
+version: 1.0.1
 doi: "10.5281/zenodo.25685534"
 license: MIT
 repository-code: "https://github.com/efajbro/Geocryogenic"
@@ -17,8 +17,8 @@ abstract: >-
   planar-wedge cutting with down-cutting drums, a 16-cell enthalpy column with sublimation, drum payload and planar
   rover dynamics with sub-stepped cutting loads. Nine deterministic controllers, from a fixed shallow schedule to a
   receding-horizon MPC, and a closed-loop reference governor are compared in two thermal regimes, with a
-  Fisher-information analysis, a cohesion-scale sweep, a 6-DOF MuJoCo cross-check and a zero-fit experimental
-  force envelope.
+  Fisher-information analysis, a cohesion-scale sweep, a safety versus water-production phase map, a 6-DOF MuJoCo cross-check and a zero-fit experimental
+  force comparison.
 keywords:
   - lunar regolith
   - excavation

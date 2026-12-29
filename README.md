@@ -3,8 +3,8 @@
 A batched, conservation-checked simulation benchmark for the excavation of cryogenic icy regolith by a RASSOR-class
 lunar rover. It is the companion code of
 
-> E. Hossain, *Ground contact, sensor lag and cohesion-scale uncertainty in the excavation of cryogenic lunar
-> regolith: a conservation-verified benchmark of nine deterministic controllers* (submitted to *Acta Astronautica*).
+> E. Hossain, *Ground contact, cohesion-scale uncertainty, and operating-point selection in cryogenic lunar
+> regolith excavation: a simulation benchmark of deterministic controllers* (submitted to *Acta Astronautica*).
 
 The plant couples a planar-wedge cutting model for down-cutting bucket drums, a 16-cell enthalpy column with
 sublimation, drum payload, and the planar dynamics of a 108 kg rover whose cutting loads are re-evaluated at every
@@ -12,11 +12,13 @@ sublimation, drum payload, and the planar dynamics of a 108 kg rover whose cutti
 compared in two thermal regimes on 50 scenarios and five sensor-noise seeds. The repository also contains
 
 - a closed-loop scalar reference governor around controller 4 (controller 4-RG);
+- a phase map of safety against water production over constant cut depths, with cohesion, cobble-strength and
+  governor-threshold sensitivity runs;
 - a 60 Hz Fisher-information analysis of the installed sensors;
 - a 6-DOF MuJoCo cross-check of the batched rover dynamics;
-- a zero-fit comparison of the cutting model with a published GRC-3B blade-force envelope, together with an
+- a zero-fit comparison of the cutting model with published GRC-3B excavation forces, together with an
   ice-morphology validity boundary;
-- thermal, vapor and mass conservation checks.
+- thermal, vapor and mass conservation checks and a rover-level mechanical energy balance.
 
 All results are computational; nothing has been tested on hardware.
 
@@ -60,7 +62,7 @@ CUDA_VISIBLE_DEVICES="" python3 -m pytest -q
 Expected summary on a fresh clone (about 11 minutes on the CPU above):
 
 ```
-74 passed, 20 skipped
+84 passed, 20 skipped
 ```
 
 The command works from the repository root (the root `pytest.ini` points at `geocryo_robot/tests`) and from
@@ -130,11 +132,16 @@ python3 scripts/run_optionb_reference_governor.py --forensics
 python3 scripts/run_optionb_reference_governor.py --conservation
 python3 scripts/run_optionb_reference_governor.py --merge   # optionb_reference_governor.json
 
-# 7. MuJoCo replay of 4-RG and the experimental force envelope
+# 7. MuJoCo replay of 4-RG and the experimental force comparison
 MUJOCO_GL=egl python3 scripts/multibody_crosscheck_rg.py --rg   # multibody_crosscheck_rg.json
 python3 scripts/experimental_envelope_anchor.py             # experimental_envelope_anchor.json
 
-# 8. Digests for the freshness gates (refuses unless every gate holds by modification time)
+# 8. Phase map: constant-depth frontier, cohesion and cobble stress, governor thresholds, contact reserve
+#    (needs steps 1, 3, 4 and 6; the part files are resumable)
+python3 scripts/run_phase_map.py --list | xargs -P 2 -n 1 python3 scripts/run_phase_map.py --batch
+python3 scripts/run_phase_map.py --merge                    # phase_map.json
+
+# 9. Digests for the freshness gates (refuses unless every gate holds by modification time)
 python3 scripts/artifact_hashes.py --record
 ```
 
@@ -150,7 +157,7 @@ Zenodo DOI: [10.5281/zenodo.25685534](https://doi.org/10.5281/zenodo.25685534)
   author  = {Hossain, Efaj},
   title   = {{GeoCryo-Dig}: a conservation-verified benchmark of deterministic controllers for the excavation of
              cryogenic lunar regolith},
-  version = {1.0.0},
+  version = {1.0.1},
   year    = {2026},
   doi     = {10.5281/zenodo.25685534},
   url     = {https://github.com/efajbro/Geocryogenic},

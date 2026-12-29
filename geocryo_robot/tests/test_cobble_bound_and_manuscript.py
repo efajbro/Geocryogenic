@@ -10,7 +10,7 @@ The remaining gates need the manuscript sources in paper/ and skip without them:
   3. paper/main.tex has no learned-policy content and no superseded number (independent of the checker).
   4. Every figure of main.tex is a vector PDF regenerated from the result JSONs (sha256 manifest).
   5. The manuscript states the measured cobble-bound outcome.
-  6. The verification-suite table of main.tex (tab:tests) sums exactly to the collected pytest suite, per file.
+  6. The verification-suite table of supplementary.tex (S:tab:tests) sums exactly to the collected pytest suite, per file.
   7. The Overleaf bundle, built from paper/ into pytest's tmp_path, passes the bundle audit and holds every manuscript
      member byte-identical; so does a local paper/ zip when present.
 """
@@ -41,6 +41,7 @@ FIG_INPUTS = {
     "fig5_cobble_trace.pdf": ["optionb_fig5_trace.json"],
     "fig6_multibody_crossval.pdf": ["multibody_crosscheck.json"],
     "fig7_scale_transfer.pdf": ["optionb_scale_transfer_sensitivity.json"],
+    "fig8_phase_map.pdf": ["phase_map.json"],
 }
 
 
@@ -97,9 +98,9 @@ def test_figures_regenerated_from_result_jsons():
     _require_manuscript()
     import hashlib
     sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
-    body = _body(_tex())
+    body = _body(_tex()) + _body(open(os.path.join(PAPER, "supplementary.tex"), encoding="utf-8").read())
     figs = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{figures/([^}]+)\}", body)
-    assert set(figs) == set(FIG_INPUTS), f"figures in main.tex: {figs}"
+    assert set(figs) == set(FIG_INPUTS), f"figures in the manuscript: {figs}"
     man = json.load(open(os.path.join(PAPER, "figures", "optionb_figures_manifest.json")))
     script = os.path.join(ROOT, "scripts", "generate_optionb_figures.py")
     for fig, inputs in FIG_INPUTS.items():
@@ -188,8 +189,8 @@ def test_table3_test_counts_sum_to_suite_total():
         name = os.path.basename(f)
         a, s = per.get(name, (0, 0))
         per[name] = (a + (not skipped), s + skipped)
-    body = _body(_tex())
-    tab = body[body.index("\\label{tab:tests}"):]
+    body = _body(open(os.path.join(PAPER, "supplementary.tex"), encoding="utf-8").read())
+    tab = body[body.index("\\label{S:tab:tests}"):]
     tab = tab[:tab.index("\\end{tabular}")]
     rows = re.findall(r"\\texttt\{(test\\_[a-z0-9\\_]+)\.py\}[^&]*& (\d+) & (\d+) \\\\", tab)
     got = {r[0].replace("\\_", "_") + ".py": (int(r[1]), int(r[2])) for r in rows}

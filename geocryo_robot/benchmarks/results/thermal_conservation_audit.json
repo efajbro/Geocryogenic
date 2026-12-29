@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-24T08:40:08Z",
-  "generated_unix": 1798101608.2022927,
+  "generated_utc": "2026-12-29T09:26:47Z",
+  "generated_unix": 1798536407.5264173,
   "option_b_phase": "3A",
   "residual_definition": "|M_ice0 + M_vap0 - (M_ice + M_vap + M_escape)| from float64 column totals; kg per m^2 of column, and x contact area 0.08 m^2 = kg per drum footprint",
   "hot_column_gate2": {
@@ -210,5 +210,5 @@
     "energy_residual_pct_max": 1.2335379627378037e-08,
     "cold_operational_escape_kg_per_m2": 0.0
   },
-  "runtime_s": 37.874417543411255
+  "runtime_s": 25.54307222366333
 }

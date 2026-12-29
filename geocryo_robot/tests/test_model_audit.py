@@ -91,7 +91,9 @@ def test_no_zero_heat_dragging_and_zero_omega_stall():
     assert bool(o2["stalled"].all()) and torch.all(o2["tau_drum"] == MOTOR_STALL_TORQUE) and bool(o2["dragged"].all())
     # (c) sliding-friction heat and excavation credit in the closed-loop benchmark (fig5 traces, every controller)
     tc = _load("thermal_constants.json")
-    assert tc["eta_cut"] > 0.0 and tc["eta_slide"] > 0.0 and "eta_slide |F_x,j| v_x" in tc["frictional_heating_formula"]
+    assert tc["eta_cut"] > 0.0 and tc["eta_slide"] > 0.0
+    # Signed work balance; the old |F_x,j| v_x counted the front drum's propulsive work as heat
+    assert "eta max(tau_j omega_j - F_x,j v_x, 0)" in tc["frictional_heating_formula"]
     tr = _load("optionb_fig5_trace.json")
     n_drag_rows, n_heated, n_credit_violation = 0, 0, 0
     for reg, R in tr["regimes"].items():
@@ -101,7 +103,11 @@ def test_no_zero_heat_dragging_and_zero_omega_stall():
             qs = np.asarray(t["q_slide_W"])
             v = np.asarray(t["v_act_m_s"])
             m = np.asarray(t["m_step_g"])
-            moving_drag = (dr1 | dr2) & (v > 1e-3)
+            # q_slide is the SIGNED translational part summed over the drums: while one drum is dragged for
+            # part of a step and the other still turns, the turning drum's propulsion can make the sum negative. The
+            # trace test therefore covers the steps in which both drums stand still for the whole step. Per-drum heating of a dragged
+            # drum: test_energy_and_phase_map.py::test_eq9_signed_work_and_step_energy_balance.
+            moving_drag = dr1 & dr2 & (om1 == 0.0) & (om2 == 0.0) & (v > 1e-3)
             n_drag_rows += int(moving_drag.sum())
             n_heated += int((qs[moving_drag] > 0.0).sum())
             n_credit_violation += int(((om1 <= rd.OMEGA_MIN_EXC) & (om2 <= rd.OMEGA_MIN_EXC) & (m > 0.0)).sum())
@@ -113,9 +119,8 @@ def test_no_zero_heat_dragging_and_zero_omega_stall():
     for reg in ("1", "2"):
         for k in KEYS:
             c = b["regimes"][reg]["controllers"][k]
-            assert c["Q_slide_J"]["mean_over_seeds"] >= 0.0
-            if c["dragged_steps"]["mean_over_seeds"] > 0.0:
-                assert c["Q_slide_J"]["mean_over_seeds"] > 0.0, f"R{reg} {k}: dragged without sliding heat"
+            # Q_slide is signed (propulsion by the front drum counts negative); the deposited heat is the sum
+            assert c["Q_cut_J"]["mean_over_seeds"] + c["Q_slide_J"]["mean_over_seeds"] > 0.0, f"R{reg} {k}: no heat deposited"
     _fresh("optionb_fig5_trace.json", PLANT)
     _fresh("thermal_constants.json", [SRC["audit"], SRC["env"]])
 

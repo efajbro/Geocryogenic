@@ -652,11 +652,27 @@ class RoverDynamics:
             depth -> drum force loop is thus closed at the sub-step instead of once per control step (a 50 ms hold in
             Regime 2 drove a spurious surge / lift-off limit cycle). With one sub-step it reduces to a
             start-of-step evaluation. Additional outputs: step means (sub-step averages) of the drum wrench F_body
-            (impulse-equivalent; the end value is F_body_end), drum shaft power P_drum_mech_d = mean(tau omega), sliding
-            power P_slide_d = mean(|F_x| v_x), drum speed omega_act_mean, motor torque tau_motor_mean, cut depth and
+            (impulse-equivalent; the end value is F_body_end), drum shaft power P_drum_mech_d = mean(tau omega), the
+            mechanical power each drum delivers to the soil P_soil_d (below), drum speed omega_act_mean, motor
+            torque tau_motor_mean, cut depth and
             travel speed; the excavated depth of the step d_exc = mean(d_cut) clip(omega_act_mean r / v_mean, 0, 1),
             credited only if omega_act_mean > OMEGA_MIN_EXC (the per-step rule of the hold model, on step means);
             any-sub-step stall / drag flags; and the end-of-step cut depths, face depths and drum motor state.
+
+            Signed work balance on the soil. F_x,j is the soil force ON drum j (inertial, + forward), so the
+            drum does the work -F_x,j v_x on the soil by translating, in addition to its shaft work:
+                P_soil,j = max(tau_j omega_j - F_x,j v_x, 0).
+            Front (down-cutting) drum, F_x > 0: the soil pushes the rover forward, that share of the shaft work leaves the
+            soil again as propulsive work and is subtracted. Rear drum, F_x < 0: the rover drives the drum into the cut,
+            |F_x| v_x is added. Dragged (stalled / commanded-off) drum: tau omega = 0 and F_x < 0, so P_soil = |F_x| v_x.
+            The form tau omega + |F_x| v_x would count the front drum's propulsive work as heat instead of removing it.
+            v_x is the sub-step midpoint speed, for which the kinetic-energy change of the semi-implicit update is exact;
+            the surge energy balance then closes to round-off:
+                sum_j tau_j omega_j + T v_w = sum_j (tau_j omega_j - F_x,j v_x) + T (v_w - v_x) + R v_x + dE_kin/dt - P_floor
+            (wheel slip loss, rolling loss, kinetic energy, and P_floor = power of the v_x >= 0 constraint, zero at rest).
+            The two drums' vertical / boom work is not part of q (reported separately as P_boom_mech). A negative raw value
+            needs omega r < v_x sin(...), i.e. a drum about to stall that is pushed through the cut faster than it turns;
+            the removed power is returned as P_soil_clip_d.
 
         P_applied:  [B, 2] FEE resultants transmitted by ROTATING drums (N); direction from the cut depth (Eq. 1)
         omega_abs:  [B, 2] actual drum speeds (rad/s, magnitudes)
@@ -775,13 +791,20 @@ class RoverDynamics:
             M = (My + W_LUNAR * (xcg * ct + zcg * st) - W_LUNAR * self.x_cg_ref + M_pay
                  - M_spring - Ap * self.beta_dot * self.theta_dot - Cp * self.beta_dot ** 2 + M_dal)
             theta_dd = M / A
+            v_mid = 0.5 * (self.v_x + v_new)         # exact work of a constant force over the semi-implicit sub-step
             self.v_x = v_new
             self.x = self.x + h * self.v_x
             self.theta_dot = self.theta_dot + h * theta_dd
             self.theta = self.theta + h * self.theta_dot
             beta = beta + h * self.beta_dot
             if sub is not None:
-                self._cut_accumulate(sub, F_body, F_net_s[:, 2], self.v_x)
+                Fx_w = F_body[..., 0] * ct.unsqueeze(-1) + F_body[..., 2] * st.unsqueeze(-1)     # inertial, per drum
+                self._cut_accumulate(sub, F_body, F_net_s[:, 2], self.v_x, Fx_w, v_mid)
+                sub["P_wheel"] += T_s * v_cmd
+                sub["P_slip"] += T_s * (v_cmd - v_mid)
+                sub["P_roll"] += R_s * v_mid
+                sub["P_kin"] += M_eff * a_real * v_mid
+                sub["P_floor"] += M_eff * (a_real - a_x) * v_mid
         self.beta = beta_new
 
         F_net, My, My_h, My_v, Mx, Mz = self.chassis_wrench(F_body, self.theta, self.beta)
@@ -860,7 +883,9 @@ class RoverDynamics:
                 "omega_cmd": om.unsqueeze(-1).expand(self.B, 2) if om.dim() == 1 else om,
                 "stall_torque": cut.get("stall_torque", MOTOR_STALL_TORQUE), "Fz": self.Fz_net.clone(),
                 "F_sum": torch.zeros(self.B, 2, 3, device=self.device, dtype=self.dtype), "P_dm": z2.clone(),
-                "P_sl": z2.clone(), "om": z2.clone(), "tau": z2.clone(), "dcut": z2.clone(),
+                "P_soil": z2.clone(), "P_clip": z2.clone(),
+                **{k: torch.zeros(self.B, device=self.device, dtype=self.dtype)
+                   for k in ("P_wheel", "P_slip", "P_roll", "P_kin", "P_floor")}, "om": z2.clone(), "tau": z2.clone(), "dcut": z2.clone(),
                 "v": torch.zeros(self.B, device=self.device, dtype=self.dtype),
                 "stalled": torch.zeros_like(z2, dtype=torch.bool),
                 "dragged": torch.zeros_like(z2, dtype=torch.bool), "cur": None}
@@ -882,11 +907,14 @@ class RoverDynamics:
         drag_on = m["P_drag"] > 0.0
         return F_cut, F_drag_full, drag_on, bool(drag_on.any())
 
-    def _cut_accumulate(self, sub, F_body, Fz, v):
+    def _cut_accumulate(self, sub, F_body, Fz, v, Fx_w, v_mid):
         d_cut, m = sub["cur"]
         sub["F_sum"] += F_body
-        sub["P_dm"] += (m["tau_motor"] * m["omega_act"]).abs()
-        sub["P_sl"] += F_body[..., 0].abs() * v.unsqueeze(-1)
+        P_shaft = (m["tau_motor"] * m["omega_act"]).abs()
+        P_raw = P_shaft - Fx_w * v_mid.unsqueeze(-1)                      # signed mechanical work rate on the soil
+        sub["P_dm"] += P_shaft
+        sub["P_soil"] += torch.clamp(P_raw, min=0.0)
+        sub["P_clip"] += torch.clamp(-P_raw, min=0.0)
         sub["om"] += m["omega_act"]
         sub["tau"] += m["tau_motor"]
         sub["dcut"] += d_cut
@@ -906,7 +934,9 @@ class RoverDynamics:
         return {"F_body": F_mean, "F_body_end": F_end, "F_x_net_drum_frame": F_mean[..., 0].sum(-1),
                 "d_cut_end": d_cut, "face_depth_end": face, "d_cut_mean": d_mean, "v_mean": v_mean,
                 "d_exc": d_mean * frac, "omega_act_mean": om, "tau_motor_mean": sub["tau"] / n,
-                "P_drum_mech_d": sub["P_dm"] / n, "P_slide_d": sub["P_sl"] / n,
+                "P_drum_mech_d": sub["P_dm"] / n, "P_soil_d": sub["P_soil"] / n, "P_soil_clip_d": sub["P_clip"] / n,
+                "P_wheel_mech_signed": sub["P_wheel"] / n, "P_wheel_slip_loss": sub["P_slip"] / n,
+                "P_rolling_loss": sub["P_roll"] / n, "P_kinetic": sub["P_kin"] / n, "P_v_floor": sub["P_floor"] / n,
                 "P_wedge_end": m["P_wedge"], "tau_motor_end": m["tau_motor"], "omega_act_end": m["omega_act"],
                 "stalled_end": m["stalled"], "stalled_any": sub["stalled"], "dragged_any": sub["dragged"],
                 "n_cut_substeps": n}

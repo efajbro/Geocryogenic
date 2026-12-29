@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T11:40:39.225310+00:00",
+ "generated_utc": "2026-12-29T10:00:50.434925+00:00",
  "regime": 2,
  "noise_seed": 7,
  "n_scenarios": 50,
@@ -239,15 +239,15 @@
    "Fz_sum_bound_N": 139.96,
    "success_rate_pct": 6.0,
    "liftoff_free_pct": 90.0,
-   "mean_liftoff_steps": 0.12,
+   "mean_liftoff_steps": 0.1,
    "stall_free_pct": 6.0,
    "melt_free_pct": 100.0,
    "overtemp_free_pct": 100.0,
-   "throughput_g_s": 102.56211818695068,
-   "P_elec_mean_W": 721.3879852294922,
-   "min_axle_load_N_median": 24.135475158691406,
+   "throughput_g_s": 103.20330219268799,
+   "P_elec_mean_W": 756.8554431152344,
+   "min_axle_load_N_median": 25.89891815185547,
    "drum1_cobble_episodes": 50,
-   "runtime_s": 89.77837824821472
+   "runtime_s": 78.49208927154541
   },
   "72.0": {
    "N_axle_min_N": 72.0,
@@ -259,11 +259,11 @@
    "stall_free_pct": 6.0,
    "melt_free_pct": 100.0,
    "overtemp_free_pct": 100.0,
-   "throughput_g_s": 103.2032893371582,
-   "P_elec_mean_W": 831.5282791137695,
-   "min_axle_load_N_median": 46.17223358154297,
+   "throughput_g_s": 103.20329097747803,
+   "P_elec_mean_W": 866.2523529052735,
+   "min_axle_load_N_median": 46.59678649902344,
    "drum1_cobble_episodes": 50,
-   "runtime_s": 95.52287077903748
+   "runtime_s": 82.29363465309143
   }
  },
  "bounds_N": [
@@ -273,11 +273,11 @@
  "bound_source": "N_axle_min = 17.5 N (benchmark) and the cohesion-scaling closed-form pre-cobble axle load for k = 3 (critical axle / cobble-drum pair)",
  "comparison_closed_form_bound_vs_17p5": {
   "success_rate_pct_change": 0.0,
-  "mean_liftoff_steps_change": -0.12,
+  "mean_liftoff_steps_change": -0.1,
   "liftoff_free_pct_change": 10.0,
-  "throughput_penalty_pct": -0.6251539667294859,
+  "throughput_penalty_pct": 1.0867103783507304e-05,
   "cobble_impact_liftoff_eliminated": true
  },
  "method_note": "N_axle_min overridden in-process via run_optionb_benchmark.N_AXLE_MIN_N; benchmark script and benchmark JSONs unchanged",
- "runtime_s": 185.31655192375183
+ "runtime_s": 160.79221630096436
 }

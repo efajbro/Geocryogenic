@@ -56,6 +56,7 @@ GATES = {
     _RES + "optionb_reference_governor.json": _PLANT + ["brain/reference_governor.py", "scripts/run_optionb_reference_governor.py"],
     _RES + "multibody_crosscheck_rg.json": [_XML] + _PLANT + ["brain/reference_governor.py", "scripts/run_optionb_reference_governor.py",
                                                               "scripts/multibody_crosscheck.py", "scripts/multibody_crosscheck_rg.py"],
+    _RES + "phase_map.json": _PLANT + ["brain/reference_governor.py", "scripts/phase_map_blocks.py", "scripts/run_phase_map.py"],
     _RES + "experimental_envelope_anchor.json": ["scripts/experimental_envelope_anchor.py", "physics/terramechanics.py",
                                                  "benchmarks/validate_empirical.py", "env/excavation_interface.py"],
 }

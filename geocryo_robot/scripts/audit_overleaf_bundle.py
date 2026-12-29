@@ -20,8 +20,8 @@ pending markers). Checks:
   E. Cross-references: every \\ref/\\eqref/\\autoref/\\pageref has a \\label; no duplicate labels.
   F. Escaping: likely unescaped _ or # outside math, comments and verbatim-like arguments, and
      "<digit>%" (a percent sign that silently comments out the rest of the line).
-  G. Pending-marker inventory: lists the [PENDING: ...] markers; any other TODO/TBD/PENDING/FIXME
-     string is an error.
+  G. Pending-marker inventory: no \\pending{...} marker may remain in either document; any
+     TODO/TBD/PENDING/FIXME string is an error.
   H. Class/preamble hygiene for elsarticle 5p,times (Overleaf, pdfLaTeX).
 Exit status 0 only if there are 0 errors.
 """
@@ -38,8 +38,8 @@ DOCS = ("main.tex", "supplementary.tex")            # the top-level documents a 
 if _doc not in DOCS:
     sys.exit(f"--doc must be one of {DOCS}")
 MAIN, BIB = _doc, "geocryo_dig.bib"
-# the two user-only markers live in main.tex; the supplementary material has none
-EXPECTED_MARKERS = {"GITHUB URL", "ZENODO DOI"} if MAIN == "main.tex" else set()
+# no placeholder may remain in either document
+EXPECTED_MARKERS = set()
 DOC_CLASS = {"main.tex": "5p", "supplementary.tex": "3p"}[MAIN]
 MATH_ENVS = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*",
              "eqnarray", "eqnarray*", "displaymath", "math", "flalign", "flalign*", "alignat", "alignat*"}
@@ -426,7 +426,7 @@ names = [n for _, n in found]
 if sorted(names) != sorted(EXPECTED_MARKERS):
     err("G", f"marker set {names} != expected {sorted(EXPECTED_MARKERS)}")
 else:
-    ok(f"exactly the {len(EXPECTED_MARKERS)} user-only markers remain")
+    ok("no pending markers remain")
 stray = 0
 for fname, lines in ((MAIN, nc_lines), (BIB, [l for l in bib.splitlines() if not l.lstrip().startswith("%")])):
     for ln, line in enumerate(lines, 1):

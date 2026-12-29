@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
-Bounded-envelope experimental anchor (zero parameter fitting).
+Literature anchors, zero parameter fitting.
 
-Part A  Proctor et al. (2021) GRC-3B blade forces vs the repo's exact FEE function
-        (physics/terramechanics.compute_cutting_force_vectorized, unchanged), evaluated on a deterministic grid over the
-        published GRC-3 parameter bounds (He et al. 2013 / ASCE 2018) at the measured rake angles, depth, widths and
-        Earth gravity. Nothing is fitted: the grid spans the published bounds, and the measured mean +- 1 SD is
-        compared with the min / max of the uncalibrated envelope.
+Part A  Proctor et al. (2021) GRC-3B excavation forces against the repo's exact FEE blade function
+        (physics/terramechanics.compute_cutting_force_vectorized, unchanged) at the MEASURED GRC-3B strength
+        (c = 0, phi = 46 deg), the single cutting-edge width (0.254 m) and the source's rake definition (angle from the
+        soil surface to the bottom of the bucket = FEE alpha from the horizontal). Only what the source does not report is
+        spanned: soil-tool friction delta and the bulk density of the prepared bed. Nothing is fitted.
+        The published forces are the MAXIMUM forces of each test series and the +- values are
+        root-mean-sum-square INSTRUMENT uncertainties; the 0.216 m body width is not a
+        cutting width; phi, c are GRC-3B's own values instead of GRC-3's c in [0, 7.2] kPa, phi in [37.8, 47.8] deg; the
+        rake angle is not converted to 90 deg - rake.
 Part B  Cryogenic ice-morphology validity boundary: GeoCryo-Dig's simulated cohesion range (the plant's own formula
         c_eff = c_dry BTS(T0, w0) / BTS_ref on the primary and Draw-2 scenario draws) recorded against the cited
         cryogenic strength regimes, with every non-comparable quantity flagged.
 
-Every literature number below is the published value, copied verbatim with its citation.
+Part A source values were read from the NTRS full text (20200003063).
 
 Run:  python3 scripts/experimental_envelope_anchor.py   -> benchmarks/results/experimental_envelope_anchor.json
 """
@@ -32,41 +36,36 @@ import torch                                                                    
 from geocryo_robot.physics.terramechanics import compute_cutting_force_vectorized, EARTH_G   # noqa: E402
 
 OUT_JSON = os.path.join(ROOT, "benchmarks", "results", "experimental_envelope_anchor.json")
-N_GRID = 9                                     # points per parameter dimension (deterministic, endpoints included)
+N_GRID = 41                                    # points per spanned dimension (deterministic, endpoints included)
 
-# --- Part A: literature values, as published ------------------------------------------------------
+# --- Part A: Proctor et al. (2021), read from the NTRS full text ------------------------------------------------------
 PROCTOR = {
     "citation": "Proctor et al. (2021)", "ntrs": "20200003063", "doi": "10.1061/9780784483374.020",
-    "soil": "GRC-3B", "depth_m": 0.100, "speed_m_s": 0.05, "bucket_width_m": [0.216, 0.254], "gravity_m_s2": 9.81,
-    "measured": {"10": {"F_x_mean_N": 157.0, "F_x_sd_N": 37.2, "F_z_mean_N": -73.0, "F_z_sd_N": 56.0},
-                 "20": {"F_x_mean_N": 198.0, "F_x_sd_N": 34.4, "F_z_mean_N": -60.0, "F_z_sd_N": 57.8},
-                 "30": {"F_x_mean_N": 208.0, "F_x_sd_N": 33.4, "F_z_mean_N": -39.0, "F_z_sd_N": 58.4}},
+    "soil": "GRC-3B, lightly compacted", "depth_m": 0.100, "speed_m_s": 0.05, "gravity_m_s2": 9.81,
+    "cutting_edge_width_m": 0.254, "bucket_body_width_m": 0.216, "leading_edge_bevel_deg": 30.0,
+    "bucket_volume_m3": 15600e-6,
+    "rake_definition": "angle from the soil surface to the bottom of the bucket (p. 3, Fig. 3); soil surface horizontal",
+    "force_statistic": "maximum force of the test series at each rake (Table 1); not a mean",
+    "uncertainty_definition": "root mean sum square instrument uncertainty of F_H, F_V (p. 4); not a standard deviation",
+    "sign_convention": "F_V positive upward; the maximum vertical force is the maximum downward force",
+    "n_digs": {"10": 2, "20": 4, "30": 5},
+    "measured": {"10": {"F_x_max_N": 157.0, "F_x_unc_N": 37.2, "F_z_max_N": -73.0, "F_z_unc_N": 56.0},
+                 "20": {"F_x_max_N": 198.0, "F_x_unc_N": 34.4, "F_z_max_N": -60.0, "F_z_unc_N": 57.8},
+                 "30": {"F_x_max_N": 208.0, "F_x_unc_N": 33.4, "F_z_max_N": -39.0, "F_z_unc_N": 58.4}},
 }
-GRC3 = {
-    "citation": "He et al. (2013), J. Aerosp. Eng. 26(3):528-534; ASCE (2018)", "doi": "10.1061/(ASCE)AS.1943-5525.0000848",
-    "bulk_density_kg_m3": [1520.0, 1940.0], "phi_deg": [37.8, 47.8], "phi_critical_state_deg": 38.5,
-    "cohesion_full_triaxial_Pa": [0.0, 7200.0], "cohesion_dry_low_sub_envelope_Pa": [0.0, 1000.0],
-    "cohesion_note": "low triaxial cohesion of dry GRC-3 is near-zero / uncertain: both the dry low-cohesion "
-                     "sub-envelope c in [0, 1.0] kPa and the full published triaxial range c in [0, 7.2] kPa are evaluated",
-    "delta_over_phi": [0.5, 0.75],
-    "delta_note": "soil-blade interface friction delta in [0.5 phi, 0.75 phi]: unmeasured in Proctor (2021)",
+GRC3B = {
+    "source": "Proctor et al. (2021) p. 4, citing Zeng (2018): direct shear, preliminary average",
+    "cohesion_Pa": 0.0, "phi_deg": 46.0, "density_min_max_kg_m3": [1486.0, 1918.0],
+    "delta_over_phi": [0.5, 0.75], "delta_note": "soil-tool friction: not measured by Proctor (2021)",
+    "bulk_density_primary_kg_m3": [1520.0, 1940.0],
+    "bulk_density_note": "primary range (the GRC-3 range of He et al. 2013); the bed density of the "
+                         "tests is not reported. GRC-3B's own minimum / maximum densities are evaluated as a second range",
 }
 RAKES = (10, 20, 30)
-ENVELOPES = {"dry_low_cohesion_c_0_to_1p0kPa": GRC3["cohesion_dry_low_sub_envelope_Pa"],
-             "full_triaxial_c_0_to_7p2kPa": GRC3["cohesion_full_triaxial_Pa"]}
-CONVENTIONS = {
-    "primary_alpha_equals_rake": {
-        "alpha_deg": lambda rake: float(rake),
-        "definition": "FEE blade angle alpha = the reported rake angle (alpha is the 'blade rake angle' of "
-                      "compute_cutting_force_vectorized, measured from the horizontal as in Reece / McKyes)"},
-    "secondary_alpha_equals_90_minus_rake": {
-        "alpha_deg": lambda rake: 90.0 - float(rake),
-        "definition": "sensitivity only: rake measured from the vertical, alpha = 90 deg - rake"},
-}
+DENSITY_RANGES = {"primary_1520_1940": GRC3B["bulk_density_primary_kg_m3"], "grc3b_min_max_1486_1918": GRC3B["density_min_max_kg_m3"]}
 SIGN_CONVENTION = ("force on the tool: F_x = P sin(alpha + delta) opposing the travel (positive), F_z = -P cos(alpha + delta) "
-                   "(upward positive, so a negative F_z pulls the blade down into the soil for alpha + delta < 90 deg); the "
-                   "measured F_z are compared on this up-positive axis. The FEE function returns +P cos(alpha + delta) as "
-                   "its vertical magnitude; only the sign is applied here.")
+                   "(upward positive, so a negative F_z pulls the blade down into the soil for alpha + delta < 90 deg), the "
+                   "source's F_V axis. The FEE function returns +P cos(alpha + delta); only the sign is applied here.")
 
 # --- Part B: literature values, as published ------------------------------------------------------
 RICARDO = {"citation": "Ricardo et al. (2026), Space and Planetary Resources 2(9)", "doi": "10.1007/s44461-026-00015-w",
@@ -97,99 +96,100 @@ def _stats(x):
     return {"min": float(x.min()), "p25": float(p25), "median": float(p50), "p75": float(p75), "max": float(x.max())}
 
 
-def fee_grid(alpha_deg, width, c_range):
-    """FEE resultant on the deterministic grid (rho x phi x c x delta/phi), flattened in that order."""
-    rho = torch.linspace(*GRC3["bulk_density_kg_m3"], N_GRID, dtype=torch.float64)
-    c = torch.linspace(*c_range, N_GRID, dtype=torch.float64)
-    R, C = torch.meshgrid(rho, c, indexing="ij")                     # [rho, c]
-    d = torch.full_like(R, PROCTOR["depth_m"])
-    Fx, Fz, bnd = [], [], []
-    for phi in np.linspace(*GRC3["phi_deg"], N_GRID):
-        for f in np.linspace(*GRC3["delta_over_phi"], N_GRID):
-            delta = float(f * phi)
-            P, fx, fz, beta = compute_cutting_force_vectorized(alpha_deg, delta, float(phi), C, R, d, blade_width=width,
-                                                               surcharge=0.0, gravity=EARTH_G, device=torch.device("cpu"))
-            Fx.append(fx.numpy()); Fz.append(-fz.numpy())             # up-positive force on the tool
-            bdeg = torch.rad2deg(beta).numpy()
-            bnd.append((np.isclose(bdeg, 5.0, atol=1e-6) | np.isclose(bdeg, 85.0, atol=1e-6)))
-    # stack [phi, f, rho, c] -> reorder to [rho, phi, c, f] for a fixed flattening order
-    to = lambda L: np.transpose(np.asarray(L).reshape(N_GRID, N_GRID, N_GRID, N_GRID), (2, 0, 3, 1)).reshape(-1)
-    return to(Fx), to(Fz), to(bnd)
+def fee_grid(alpha_deg, rho_range):
+    """FEE force on the tool (F_x, F_z up-positive) and beta* on the (delta/phi, rho) grid [N_GRID, N_GRID]."""
+    rho = torch.linspace(*rho_range, N_GRID, dtype=torch.float64)
+    c, d = torch.full_like(rho, GRC3B["cohesion_Pa"]), torch.full_like(rho, PROCTOR["depth_m"])
+    rows = [compute_cutting_force_vectorized(alpha_deg, float(f * GRC3B["phi_deg"]), GRC3B["phi_deg"], c, rho, d,
+                                             blade_width=PROCTOR["cutting_edge_width_m"], surcharge=0.0, gravity=EARTH_G,
+                                             device=torch.device("cpu")) for f in np.linspace(*GRC3B["delta_over_phi"], N_GRID)]
+    return (np.array([r[1].numpy() for r in rows]), -np.array([r[2].numpy() for r in rows]),
+            np.array([torch.rad2deg(r[3]).numpy() for r in rows]))
 
 
-def _check(meas_mean, meas_sd, pred):
+def _check(meas, unc, pred):
     lo, hi = float(np.min(pred)), float(np.max(pred))
-    a, b = meas_mean - meas_sd, meas_mean + meas_sd
-    return {"measured_mean_inside_envelope": bool(lo <= meas_mean <= hi),
-            "measured_1sd_band_overlaps_envelope": bool(a <= hi and b >= lo),
-            "measured_1sd_band_contained_in_envelope": bool(lo <= a and b <= hi),
-            "envelope_fraction_inside_measured_1sd_band": float(np.mean((pred >= a) & (pred <= b))),
-            "measured_mean_percentile_in_envelope": float(np.mean(pred <= meas_mean) * 100.0)}
+    return {"published_max_inside_envelope": bool(lo <= meas <= hi),
+            "uncertainty_band_overlaps_envelope": bool(meas - unc <= hi and meas + unc >= lo),
+            "published_over_envelope_max": meas / hi if meas > 0 else None,
+            "gap_to_envelope_N": float(max(lo - meas, meas - hi, 0.0)),
+            "gap_in_uncertainties": float(max(lo - meas, meas - hi, 0.0) / unc)}
 
 
 def part_a():
-    gs = float(EARTH_G)
-    assert gs == PROCTOR["gravity_m_s2"]
-    out = {"source": PROCTOR, "bounds": GRC3,
-           "measured_trend": {"F_x_rising_with_rake": bool(PROCTOR["measured"]["10"]["F_x_mean_N"] < PROCTOR["measured"]["20"]["F_x_mean_N"]
-                                                           < PROCTOR["measured"]["30"]["F_x_mean_N"]),
-                              "abs_F_z_falling_with_rake": bool(abs(PROCTOR["measured"]["10"]["F_z_mean_N"]) > abs(PROCTOR["measured"]["20"]["F_z_mean_N"])
-                                                                > abs(PROCTOR["measured"]["30"]["F_z_mean_N"]))},
-           "grid": {"points_per_dimension": N_GRID, "dimensions": ["bulk_density", "phi", "cohesion", "delta_over_phi"],
-                    "spacing": "linspace over each published bound, endpoints included",
-                    "points_per_envelope_width_rake": N_GRID ** 4, "depth_m": PROCTOR["depth_m"],
-                    "gravity_m_s2": gs, "surcharge_Pa": 0.0,
-                    "fee_function": "geocryo_robot.physics.terramechanics.compute_cutting_force_vectorized (unchanged, "
-                                    "n_beta = 64 failure planes on [5, 85] deg)",
-                    "speed_note": "the FEE model is quasi-static: the 0.05 m/s test speed enters no term"},
-           "sign_convention": SIGN_CONVENTION, "zero_fitting": True,
-           "model_scope_note": "planar 2-D wedge (no side-wall, bucket-fill or rate terms), uncalibrated: the envelope "
-                               "spans the published parameter bounds, nothing is fitted to the measured forces",
-           "conventions": {}}
-    for cname, conv in CONVENTIONS.items():
-        cres = {"definition": conv["definition"], "envelopes": {}}
-        for ename, c_range in ENVELOPES.items():
-            eres = {"cohesion_range_Pa": c_range, "by_width": {}, "trend": {}, "summary": {}}
-            preds = {}
-            for w in PROCTOR["bucket_width_m"]:
-                for rake in RAKES:
-                    preds[(w, rake)] = fee_grid(conv["alpha_deg"](rake), w, c_range)
-            for wkey, ws in (("0.216", [0.216]), ("0.254", [0.254]), ("union", PROCTOR["bucket_width_m"])):
-                wr = {}
-                for rake in RAKES:
-                    fx = np.concatenate([preds[(w, rake)][0] for w in ws])
-                    fz = np.concatenate([preds[(w, rake)][1] for w in ws])
-                    bd = np.concatenate([preds[(w, rake)][2] for w in ws])
-                    m = PROCTOR["measured"][str(rake)]
-                    wr[str(rake)] = {"alpha_deg": conv["alpha_deg"](rake), "n_points": int(fx.size),
-                                     "F_x_N": _stats(fx), "F_z_N": _stats(fz), "abs_F_z_N": _stats(np.abs(fz)),
-                                     "F_x_check": _check(m["F_x_mean_N"], m["F_x_sd_N"], fx),
-                                     "F_z_check": _check(m["F_z_mean_N"], m["F_z_sd_N"], fz),
-                                     "beta_star_at_grid_boundary_frac": float(bd.mean())}
-                eres["by_width"][wkey] = wr
-            # trend per grid point (same soil, same delta/phi, same width) across the three rake angles
-            fx_r = {r: np.concatenate([preds[(w, r)][0] for w in PROCTOR["bucket_width_m"]]) for r in RAKES}
-            az_r = {r: np.abs(np.concatenate([preds[(w, r)][1] for w in PROCTOR["bucket_width_m"]])) for r in RAKES}
-            up = (fx_r[10] < fx_r[20]) & (fx_r[20] < fx_r[30])
-            dn = (az_r[10] > az_r[20]) & (az_r[20] > az_r[30])
-            med_fx = [float(np.median(fx_r[r])) for r in RAKES]
-            med_az = [float(np.median(az_r[r])) for r in RAKES]
-            eres["trend"] = {"F_x_rising_frac_of_grid_points": float(up.mean()),
-                             "abs_F_z_falling_frac_of_grid_points": float(dn.mean()),
-                             "both_trends_frac_of_grid_points": float((up & dn).mean()),
-                             "F_x_rising_holds_across_grid": bool(up.all()), "abs_F_z_falling_holds_across_grid": bool(dn.all()),
-                             "median_F_x_N_by_rake": med_fx, "median_abs_F_z_N_by_rake": med_az,
-                             "median_F_x_rising": bool(med_fx[0] < med_fx[1] < med_fx[2]),
-                             "median_abs_F_z_falling": bool(med_az[0] > med_az[1] > med_az[2]),
-                             "n_points_per_rake": int(up.size)}
-            u = eres["by_width"]["union"]
-            eres["summary"] = {k: int(sum(u[str(r)][f"F_{comp}_check"][k] for r in RAKES for comp in ("x", "z")))
-                               for k in ("measured_mean_inside_envelope", "measured_1sd_band_overlaps_envelope",
-                                         "measured_1sd_band_contained_in_envelope")}
-            eres["summary"]["n_comparisons"] = 2 * len(RAKES)
-            eres["summary"]["scope"] = "union of both bucket widths; 3 rake angles x (F_x, F_z)"
-            cres["envelopes"][ename] = eres
-        out["conventions"][cname] = cres
+    assert float(EARTH_G) == PROCTOR["gravity_m_s2"]
+    M = PROCTOR["measured"]
+    out = {"source": PROCTOR, "grc3b": GRC3B, "sign_convention": SIGN_CONVENTION, "zero_fitting": True,
+           "alpha_definition": "FEE blade angle alpha = the reported rake (both measured from the horizontal soil surface)",
+           "grid": {"points_per_dimension": N_GRID, "dimensions": ["delta_over_phi", "bulk_density"], "surcharge_Pa": 0.0,
+                    "fee_function": "geocryo_robot.physics.terramechanics.compute_cutting_force_vectorized (unchanged)",
+                    "speed_note": "the FEE model is quasi-static: the 0.05 m/s test speed enters no term"}, "density_ranges": {}}
+    for name, rr in DENSITY_RANGES.items():
+        by = {}
+        for rake in RAKES:
+            fx, fz, b = fee_grid(float(rake), rr)
+            m = M[str(rake)]
+            by[str(rake)] = {"alpha_deg": float(rake), "n_points": int(fx.size), "F_x_N": _stats(fx), "F_z_N": _stats(fz),
+                             "abs_Fz_over_Fx": _stats(np.abs(fz) / fx), "beta_star_deg": [float(b.min()), float(b.max())],
+                             "F_x_check": _check(m["F_x_max_N"], m["F_x_unc_N"], fx),
+                             "F_z_check": _check(m["F_z_max_N"], m["F_z_unc_N"], fz)}
+        cnt = {k: int(sum(by[str(r)][f"F_{c}_check"][k] for r in RAKES for c in "xz"))
+               for k in ("published_max_inside_envelope", "uncertainty_band_overlaps_envelope")}
+        out["density_ranges"][name] = {"bulk_density_kg_m3": rr, "by_rake": by, "summary": dict(cnt, n_comparisons=6)}
+    # soil-tool friction: per delta at the primary mid density; the published ratio with its first-order uncertainty
+    mid = float(np.mean(GRC3B["bulk_density_primary_kg_m3"]))
+    ratio = {}
+    for rake in RAKES:
+        m = M[str(rake)]
+        q = abs(m["F_z_max_N"]) / m["F_x_max_N"]
+        uq = math.hypot(m["F_z_unc_N"] / m["F_x_max_N"], q * m["F_x_unc_N"] / m["F_x_max_N"])
+        rows = []
+        for fr in (0.5, 0.625, 0.75):
+            de = fr * GRC3B["phi_deg"]
+            _, x, z, _ = compute_cutting_force_vectorized(
+                float(rake), de, GRC3B["phi_deg"], torch.zeros(1, dtype=torch.float64), torch.tensor([mid], dtype=torch.float64),
+                torch.tensor([PROCTOR["depth_m"]], dtype=torch.float64), blade_width=PROCTOR["cutting_edge_width_m"], gravity=EARTH_G)
+            rows.append({"delta_over_phi": fr, "delta_deg": de, "F_x_N": float(x), "F_z_N": -float(z),
+                         "abs_Fz_over_Fx": abs(float(z)) / float(x)})
+        need = math.degrees(math.atan2(1.0, q)) - rake
+        ratio[str(rake)] = {"published_ratio_of_maxima": q, "published_ratio_uncertainty_first_order": uq, "model": rows,
+                            "delta_that_reproduces_the_published_ratio_deg": need,
+                            "that_delta_over_phi": need / GRC3B["phi_deg"],
+                            "that_delta_is_physical_le_phi": bool(need <= GRC3B["phi_deg"])}
+    out["force_ratio_vs_delta"] = {"bulk_density_kg_m3": mid, "model_ratio": "|F_z|/F_x = cot(alpha + delta), independent of density",
+                                   "by_rake": ratio, "note": "ratio of two separately reported maxima (not simultaneous); the "
+                                   "delta that would reproduce it is a diagnostic, it is not adopted anywhere"}
+    bev = {}
+    for rake in RAKES:
+        fx, fz, b = fee_grid(rake + PROCTOR["leading_edge_bevel_deg"], GRC3B["bulk_density_primary_kg_m3"])
+        m = M[str(rake)]
+        bev[str(rake)] = {"bevel_face_angle_deg": rake + PROCTOR["leading_edge_bevel_deg"], "F_x_N": _stats(fx), "F_z_N": _stats(fz),
+                          "abs_Fz_over_Fx": _stats(np.abs(fz) / fx), "F_x_check": _check(m["F_x_max_N"], m["F_x_unc_N"], fx),
+                          "F_z_check": _check(m["F_z_max_N"], m["F_z_unc_N"], fz)}
+    out["bevel_bound"] = {"by_rake": bev, "counted_in_summary": False,
+                          "note": "the upper front face of the cutting edge is a 30 deg single bevel (Fig. 2), i.e. inclined at "
+                                  "rake + 30 deg. The FEE has one plane face; this bound applies the bevel angle over the full "
+                                  "0.1 m depth although the bevel covers only the edge. It is a limit, not a prediction or fit"}
+    rho = GRC3B["bulk_density_primary_kg_m3"]
+    out["bucket_fill_weight"] = {
+        "full_bucket_weight_N": [r * PROCTOR["bucket_volume_m3"] * PROCTOR["gravity_m_s2"] for r in rho],
+        "note": "the load cell also carries the soil collected in the bucket (p. 9: F_V decreased as the bucket filled); the blade "
+                "FEE has no fill weight, so the F_z comparison is confounded. The fill at the maximum force is not reported"}
+    p = out["density_ranges"]["primary_1520_1940"]
+    out["trend"] = {"published_F_x_rises_with_rake": bool(M["10"]["F_x_max_N"] < M["20"]["F_x_max_N"] < M["30"]["F_x_max_N"]),
+                    "published_abs_F_z_falls_with_rake": bool(M["10"]["F_z_max_N"] < M["20"]["F_z_max_N"] < M["30"]["F_z_max_N"]),
+                    "model_median_F_x_N": [p["by_rake"][str(r)]["F_x_N"]["median"] for r in RAKES],
+                    "model_median_F_z_N": [p["by_rake"][str(r)]["F_z_N"]["median"] for r in RAKES]}
+    x, z = out["trend"]["model_median_F_x_N"], out["trend"]["model_median_F_z_N"]
+    out["trend"].update({"model_F_x_rises_with_rake": bool(x[0] < x[1] < x[2]), "model_abs_F_z_falls_with_rake": bool(z[0] < z[1] < z[2])})
+    n = p["summary"]["published_max_inside_envelope"]
+    under = all(p["by_rake"][str(r)]["F_x_N"]["max"] < M[str(r)]["F_x_max_N"] for r in RAKES)
+    out["finding"] = (f"{n} of 6 published maxima lie inside the unfitted FEE envelope"
+                      + (f"; F_x is underpredicted at every rake (published / envelope maximum "
+                         f"{min(p['by_rake'][str(r)]['F_x_check']['published_over_envelope_max'] for r in RAKES):.2f}-"
+                         f"{max(p['by_rake'][str(r)]['F_x_check']['published_over_envelope_max'] for r in RAKES):.2f})" if under else "")
+                      + ". This is a quantitative discrepancy, not a validation: the plane 2-D wedge has no bevel, side plates, soil "
+                        "accumulating in the bucket, surcharge or rate term, and it is compared with maxima")
     return out
 
 
@@ -278,7 +278,7 @@ def part_b():
 
 
 def build():
-    return {"generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "option_b_phase": "5A",
+    return {"generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "option_b_phase": "6A",
             "zero_parameter_fitting": True, "part_a_proctor_2021_blade_force_envelope": part_a(),
             "part_b_ice_morphology_validity_boundary": part_b()}
 
@@ -289,20 +289,16 @@ def main():
     with open(OUT_JSON, "w") as f:
         json.dump(out, f, indent=1)
     A = out["part_a_proctor_2021_blade_force_envelope"]
-    for cname, c in A["conventions"].items():
-        for ename, e in c["envelopes"].items():
-            print(f"== {cname} | {ename}: summary {e['summary']}")
-            for rake in RAKES:
-                u = e["by_width"]["union"][str(rake)]
-                m = PROCTOR["measured"][str(rake)]
-                print(f"   rake {rake:2d} (alpha {u['alpha_deg']:.0f}): F_x [{u['F_x_N']['min']:.1f}, {u['F_x_N']['p25']:.1f}, "
-                      f"{u['F_x_N']['median']:.1f}, {u['F_x_N']['p75']:.1f}, {u['F_x_N']['max']:.1f}] vs {m['F_x_mean_N']} +- {m['F_x_sd_N']} "
-                      f"in={u['F_x_check']['measured_mean_inside_envelope']} | F_z [{u['F_z_N']['min']:.1f}, {u['F_z_N']['p25']:.1f}, "
-                      f"{u['F_z_N']['median']:.1f}, {u['F_z_N']['p75']:.1f}, {u['F_z_N']['max']:.1f}] vs {m['F_z_mean_N']} +- {m['F_z_sd_N']} "
-                      f"in={u['F_z_check']['measured_mean_inside_envelope']} | beta* at bound {u['beta_star_at_grid_boundary_frac']:.3f}")
-            t = e["trend"]
-            print(f"   trend: F_x rising {t['F_x_rising_frac_of_grid_points']:.3f}, |F_z| falling {t['abs_F_z_falling_frac_of_grid_points']:.3f}, "
-                  f"medians F_x {[round(v, 1) for v in t['median_F_x_N_by_rake']]} |F_z| {[round(v, 1) for v in t['median_abs_F_z_N_by_rake']]}")
+    for name, e in {**A["density_ranges"], "bevel bound": A["bevel_bound"]}.items():
+        print("==", name, e.get("summary", ""))
+        for r, x in e["by_rake"].items():
+            m = PROCTOR["measured"][r]
+            print(f"  rake {r}: F_x [{x['F_x_N']['min']:.1f}, {x['F_x_N']['max']:.1f}] vs {m['F_x_max_N']} +- {m['F_x_unc_N']} "
+                  f"{x['F_x_check']} | F_z [{x['F_z_N']['min']:.1f}, {x['F_z_N']['max']:.1f}] vs {m['F_z_max_N']} +- {m['F_z_unc_N']} "
+                  f"{x['F_z_check']}")
+    for r, x in A["force_ratio_vs_delta"]["by_rake"].items():
+        print("ratio", r, json.dumps(x))
+    print(A["bucket_fill_weight"]["full_bucket_weight_N"], A["trend"], A["finding"])
     B = out["part_b_ice_morphology_validity_boundary"]
     print("Part B pooled:", B["geocryo_dig_simulated"]["pooled"])
     print("Gertsch:", {k: v for k, v in B["cross_comparison"]["gertsch_2006_2008"].items() if k != "note"})

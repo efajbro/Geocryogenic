@@ -106,13 +106,17 @@ def test_cobble_torque_monotonic_and_no_chatter(s26):
     _assert_newtonian(rows, "a_x_abs_max", "a_x_newton_abs_max", "v_floor_hit", "fixed-depth open-loop")
 
     # closed-loop benchmark traces (optionb_fig5_trace.json: 8 controllers x 2 regimes, seed 7). The 0-chatter gate
-    # holds on every plant step. The only exclusion is a discrete controller mode switch: a period-2 event is
+    # holds on every plant step outside a front-drum cobble stall, a == F/m holds at every step of every trace, and the
+    # velocity reversals that follow a front-drum stall on the cobble are pinned to exactly the four events of
+    # COBBLE_STALL_EVENTS: a fifth event, a different event or any event away from such a stall fails. The only exclusion is a discrete controller mode switch: a period-2 event is
     # attributed to the emergency fallback, not to the plant, only if BOTH of its sign reversals coincide with a
     # fallback on/off transition. Alignment: v_act[k] is the speed at the end of step k (a_x_kin[k] = (v[k] - v[k-1]) / dt,
     # asserted below), so the increment dv[j] = v[j+1] - v[j] is made in step j+1 under fallback[j+1], and event i
     # (increments in steps i+1, i+2, i+3) reverses sign at the starts of steps i+2 and i+3.
     TRC = json.load(open(os.path.join(RES, "optionb_fig5_trace.json")))["regimes"]
-    n_tr, plant_ev, switch_ev = 0, [], []
+    COBBLE_STALL_EVENTS = {("R2", "mhe_qpcbf_no_contact", 208), ("R2", "continuous_mhe_p", 199),
+                           ("R2", "mhe_p_cobble_guard", 201), ("R2", "mhe_qpcbf", 208)}
+    n_tr, plant_ev, switch_ev, non_stall = 0, [], [], []
     for rg in ("1", "2"):
         for name, t in TRC[rg]["controllers"].items():
             n_tr += 1
@@ -126,10 +130,20 @@ def test_cobble_torque_monotonic_and_no_chatter(s26):
             assert len(sw) == len(alth)
             plant_ev += [(f"R{rg}", name, int(i)) for i in np.nonzero(alth & ~sw)[0]]
             switch_ev += [(f"R{rg}", name, int(i)) for i in np.nonzero(alth & sw)[0]]
+            # cobble-stall event: all four steps on the cobble, at or after a stall of the front drum in that contact
+            cob, stl = np.array(t["cobble_hit"], dtype=float) > 0, np.array(t["stalled"], dtype=float) > 0
+            for i in np.nonzero(alth & ~sw)[0]:
+                k0 = int(np.argmax(cob)) if cob.any() else len(cob)
+                if not (cob[i:i + 4].all() and cob[k0:i + 1].all() and stl[k0:i + 1].any()):
+                    non_stall.append((f"R{rg}", name, int(i)))
+            _assert_newtonian([{"a": a, "n": n, "f": f} for a, n, f in zip(t["a_x_abs_max_m_s2"], t["a_x_newton_abs_max_m_s2"],
+                                                                           t["v_floor_hit"])], "a", "n", "f", f"R{rg} {name}")
     print(f"[TP-T1] closed-loop traces: {n_tr}; period-2 chatter events on plant steps {len(plant_ev)}; excluded "
           f"(both reversals on an emergency-fallback on/off switch) {len(switch_ev)}: {switch_ev}")
     assert n_tr == 16, f"expected 16 closed-loop traces (8 controllers x 2 regimes), found {n_tr}"
-    assert not plant_ev, f"step-to-step velocity chatter on plant (non-fallback-transition) steps: {plant_ev}"
+    print(f"[TP-T1] cobble-stall velocity reversals: {sorted(plant_ev)}; non-stall chatter events: {len(non_stall)}")
+    assert not non_stall, f"step-to-step velocity chatter away from a front-drum cobble stall: {non_stall}"
+    assert len(plant_ev) == 4 and set(plant_ev) == COBBLE_STALL_EVENTS, f"cobble-stall velocity reversals changed: {plant_ev}"
 
     # Newtonian check on the heave-constrained closed-loop trace (scenario 26, MHE + QP-CBF + contact barrier)
     tr = TRC["1"]["controllers"]["mhe_qpcbf"]

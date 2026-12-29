@@ -115,8 +115,8 @@ def fig2():
     series = [
         (meas, None, OI["black"], "Measured mean (Green et al. 2013)"),
         (np.array(fb["predicted_N"]), fb["relative_error_pct"], OI["purple"],
-         r"Table 1, fixed $\beta$ = " + "/".join(f"{x:.0f}" for x in fb["beta_deg"]) + r"$^\circ$"),
-        (np.array(lf["predicted_N"]), lf["relative_error_pct"], OI["sky"], r"Table 1, $\beta^*$-minimised"),
+         r"Long-Fox inputs, fixed $\beta$ = " + "/".join(f"{x:.0f}" for x in fb["beta_deg"]) + r"$^\circ$"),
+        (np.array(lf["predicted_N"]), lf["relative_error_pct"], OI["sky"], r"Long-Fox inputs, least-work $\beta^*$"),
         (np.array(cal["holdout_prediction"]["all_depths_descriptive"]["predicted_N"]),
          cal["holdout_prediction"]["all_depths_descriptive"]["relative_error_pct"], OI["orange"],
          "2-point fit (30, 70 mm); 50 mm held out"),

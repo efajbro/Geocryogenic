@@ -46,11 +46,11 @@ from geocryo_robot.brain.latent_identifier import NoisySensorModel, Thermocouple
 # ---------------------------------------------------------------------------
 CONTACT_AREA = 0.08          # m^2, thermal-column footprint
 FRICTION_HEAT_FRACTION = 0.85
-# Frictional heating of the cut face
-#   q_j = [eta_cut tau_j omega_j + eta_slide |F_x,j| v_x] / A_contact
-# eta_cut: fraction of the drum's cutting work dissipated into the regolith column (unchanged, = FRICTION_HEAT_FRACTION);
-# eta_slide: fraction of the translational (sliding / ploughing) work |F_x| v_x of the drum on the soil dissipated
-# into the column. Set equal to eta_cut (same interface, same partition assumption; conservative for thermal safety).
+# Frictional heating of the cut face from the signed mechanical work each drum does on the soil
+#   q_j = eta max(tau_j omega_j - F_x,j v_x, 0) / A_contact        (F_x,j = soil force on drum j, + forward)
+# (RoverDynamics.step, P_soil_d). The front drum's forward push (F_x > 0) propels the rover and is not heat; the rear
+# drum and a dragged drum (F_x < 0) add |F_x| v_x. One partition coefficient eta = eta_cut = eta_slide =
+# FRICTION_HEAT_FRACTION.
 ETA_CUT = FRICTION_HEAT_FRACTION
 ETA_SLIDE = FRICTION_HEAT_FRACTION
 # Visual-odometry / chassis-speed measurement v_odo = v_x + N(0, sigma_v^2), drawn from
@@ -308,7 +308,12 @@ class ExcavationPlant:
         self.E_boom_elec = torch.zeros(B, device=device)
         self.E_avionics = torch.zeros(B, device=device)
         self.Q_cut_J = torch.zeros(B, device=device)
-        self.Q_slide_J = torch.zeros(B, device=device)
+        self.Q_slide_J = torch.zeros(B, device=device)          # signed
+        # Rover-level mechanical energy balance (J, float64): deposited heat, work on the soil (before eta) and
+        # the part removed by max(., 0), signed wheel work T v_w, slip / rolling losses, kinetic, boom
+        for k in ("Q_soil_J", "E_soil_J", "E_soil_clip_J", "E_wheel_mech", "E_wheel_slip", "E_rolling", "E_kinetic",
+                  "E_v_floor", "E_boom_mech"):
+            setattr(self, k, torch.zeros(B, device=device, dtype=torch.float64))
         # Drum payload: regolith retained in each drum, capped at PAYLOAD_CAP_KG
         self.payload = torch.zeros(B, 2, device=device)
         self.spilled_g = torch.zeros(B, device=device)
@@ -470,11 +475,21 @@ class ExcavationPlant:
             # exc_depth_d = mean d_cut x clip(mean omega r / mean v_x, 0, 1), credited if mean omega > omega_min
             # (step means over the rover sub-steps; ro["omega_act"] / ro["tau_drum"] are those step means)
             exc_depth_d = ro["d_exc"]
-            # cutting work + sliding / ploughing work of the drum on the soil (closes the omega ~ 0 zero-heat loophole),
-            # both sub-step means of the instantaneous powers (tau omega, |F_x| v_x)
+            # signed work balance on the soil: q_cut = shaft part, q_slide = the SIGNED translational part
+            # (< 0 for a drum that propels the rover); their sum eta P_soil >= 0 is what is deposited
+            q_soil = ETA_CUT * ro["P_soil_d"]
             q_cut = ETA_CUT * ro["P_drum_mech_d"]
-            q_slide = ETA_SLIDE * ro["P_slide_d"]
-            q_surface = ((q_cut + q_slide) / CONTACT_AREA).double()
+            q_slide = q_soil - q_cut
+            q_surface = (q_soil / CONTACT_AREA).double()
+            self.Q_soil_J += q_soil.double().sum(dim=1) * dt
+            self.E_soil_J += ro["P_soil_d"].double().sum(dim=1) * dt
+            self.E_soil_clip_J += ro["P_soil_clip_d"].double().sum(dim=1) * dt
+            self.E_wheel_mech += ro["P_wheel_mech_signed"].double() * dt
+            self.E_wheel_slip += ro["P_wheel_slip_loss"].double() * dt
+            self.E_rolling += ro["P_rolling_loss"].double() * dt
+            self.E_kinetic += ro["P_kinetic"].double() * dt
+            self.E_v_floor += ro["P_v_floor"].double() * dt
+            self.E_boom_mech += ro["P_boom_mech"].double() * dt
             self.Q_cut_J += q_cut.sum(dim=1) * dt
             self.Q_slide_J += q_slide.sum(dim=1) * dt
             self.last_q_slide = q_slide

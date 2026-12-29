@@ -72,7 +72,7 @@ def benchmark_rows(reg):
         c, d = C[k], D[k]
         r = c["regolith_rate_g_s"]
         rows.append(f"{NAMES[k]} & {f(c['success_rate_pct'], 1)} & {f(d['success_rate_pct'], 0)} & "
-                    f"{f(c['p_fail_95_scenario_pct'], 2)} & {f(c['liftoff_free_pct'], 1)} & {f(mean_ep(c, 'liftoff_steps'), 2)} & "
+                    f"{f(c['p_fail_95_scenario_pct'], 2)} & {f(c['liftoff_free_pct'], 1)} & "
                     f"{f(c['stall_free_pct'], 1)} & {f(c['overtemp_free_pct'], 1)} & "
                     f"{f(r['mean_over_seeds'], 1)} ({f(r['sd_over_seeds'], 1)}) & {f(d['regolith_rate_g_s'], 1)} & "
                     f"{f(c['water_rate_g_s']['mean_over_seeds'], 1)} & {f(c['specific_energy_J_g']['mean_over_seeds'], 3)} & "
@@ -95,7 +95,7 @@ def stability_rows():
     """controller ranking, primary draw against draw 2 (noise seed 7 in both)"""
     D = load("optionb_benchmark_draw2.json")["regimes"]
     rows = []
-    for m, lab in (("success_rate_pct", "Strict success"), ("liftoff_steps", "Lift-off steps"), ("stall_steps", "Stall steps"),
+    for m, lab in (("success_rate_pct", "Strict success"), ("stall_steps", "Stall steps"),
                    ("regolith_rate_g_s", "Regolith rate"), ("water_rate_g_s", "Water rate"), ("T_s_max_K", "Peak temperature"),
                    ("specific_energy_J_g", "In-cut specific energy")):
         rows.append(f"{lab} & " + " & ".join(f"{f(D[r]['ranking_stability'][m][q], 3)}" for r in ("1", "2")
@@ -116,6 +116,21 @@ def timing_rows():
     return rows
 
 
+def mcnemar_exact(b, c):
+    """two-sided exact McNemar p-value (binomial, p = 1/2)"""
+    n = b + c
+    return 1.0 if n == 0 else min(1.0, 2.0 * sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2.0 ** n)
+
+
+def liftoff_mcnemar(reg, ref, oth):
+    """lift-off as an occurrence: scenarios (majority of five seeds) in which only the reference / only the other
+    controller stays free of lift-off, with the unadjusted exact McNemar p-value (outside the Holm family)"""
+    C = load("optionb_benchmark.json")["regimes"][reg]["controllers"]
+    a, b = [(np.asarray(C[k]["per_episode"]["liftoff_steps"], dtype=float).reshape(5, 50) == 0).sum(0) >= 3 for k in (ref, oth)]
+    n_b, n_c = int((a & ~b).sum()), int((b & ~a).sum())
+    return n_b, n_c, mcnemar_exact(n_b, n_c)
+
+
 def paired_rows():
     P = load("optionb_paired_stats.json")
     rows = []
@@ -124,12 +139,15 @@ def paired_rows():
         m = d["success_mcnemar_exact_majority"]
         cells = [f"R{reg}", f"{NAMES[ref].split(' ')[0]} vs {NAMES[oth].split(' ')[0]}",
                  f"{m['ref_only_success_b']}/{m['other_only_success_c']}", pfmt(m["p_holm"])]
-        for met, nd in (("regolith_rate_g_s", 1), ("liftoff_steps", 1), ("specific_energy_J_g", 3)):
+        lo_b, lo_c, lo_p = liftoff_mcnemar(reg, ref, oth)
+        for met, nd in (("regolith_rate_g_s", 1), ("specific_energy_J_g", 3)):
             x = d[met]
             lo, hi = x["hodges_lehmann_95ci"]
             cells.append(f"{t(x['hodges_lehmann_estimate'], nd)} [{t(lo, nd)}, {t(hi, nd)}]"
                          + ("\\tn{n}" if x["practically_negligible"] else ""))
             cells.append(pfmt(x["p_holm"]))
+            if met == "regolith_rate_g_s":
+                cells += [f"{lo_b}/{lo_c}", pfmt(lo_p)]
         rows.append(" & ".join(cells) + " \\\\")
     return rows
 
@@ -312,7 +330,7 @@ def scale_rows(reg):
     pts = load("optionb_scale_transfer_sensitivity.json")["regimes"][reg]["points"]
     rows = []
     for k in ORDER:
-        cells = [f(pts[m][k]["summary"][q], nd) for q, nd in (("success_rate_pct", 0), ("liftoff_free_pct", 0), ("liftoff_steps", 1),
+        cells = [f(pts[m][k]["summary"][q], nd) for q, nd in (("success_rate_pct", 0), ("liftoff_free_pct", 0),
                                                               ("regolith_rate_g_s", 0)) for m in ("0.3", "1.0", "3.0")]
         rows.append(f"{NAMES[k]} & " + " & ".join(cells) + " \\\\")
     return rows
@@ -324,7 +342,7 @@ def rank_rows():
     rows = []
     for reg in ("1", "2"):
         A = S["regimes"][reg]["analysis"]
-        for m, lab in (("success_rate_pct", "success"), ("liftoff_steps", "lift-off steps"), ("regolith_rate_g_s", "regolith rate"),
+        for m, lab in (("success_rate_pct", "success"), ("regolith_rate_g_s", "regolith rate"),
                        ("water_rate_g_s", "water rate")):
             rho = A["spearman_controller_ranking"][m]
             cells = [f"R{reg}, {lab}"]
@@ -333,17 +351,6 @@ def rank_rows():
                 cells.append(f"{t(rho[pair]['value'], 3)} [{t(lo, 2)}, {t(hi, 2)}]")
             cells.append(str(A["rank_flips_tie_tolerant"][m]["n_flips"]))
             rows.append(" & ".join(cells) + " \\\\")
-    return rows
-
-
-def cobble_rows():
-    cb = load("optionb_cobble_bound_check.json")
-    rows = []
-    for key in ("17.5", "72.0"):
-        r = cb["runs"][key]
-        rows.append(f"{f(r['N_axle_min_N'], 1)} & {f(r['success_rate_pct'], 1)} & {f(r['liftoff_free_pct'], 1)} & "
-                    f"{f(r['mean_liftoff_steps'], 2)} & {f(r['stall_free_pct'], 1)} & {f(r['overtemp_free_pct'], 1)} & "
-                    f"{f(r['throughput_g_s'], 1)} & {f(r['P_elec_mean_W'], 0)} \\\\")
     return rows
 
 
@@ -477,6 +484,28 @@ def _hl(x, nd):
     return f"{t(x['hodges_lehmann_estimate'], nd)} [{t(lo, nd)}, {t(hi, nd)}]"
 
 
+def scenario_pfail95(success):
+    """one-sided 95 % Clopper-Pearson upper bound (%) on the scenario failure probability; a scenario fails if any of its
+    noise seeds fails (rows: seeds, columns: scenarios)"""
+    from scipy.stats import beta
+    fail = int((np.asarray(success, dtype=float).reshape(-1, 50) < 0.5).any(0).sum())
+    return 100.0 if fail == 50 else 100.0 * float(beta.ppf(0.95, fail + 1, 50 - fail))
+
+
+def rg_side(reg):
+    """p_fail95, regolith rate and in-cut specific energy (mean over episodes) of 4-RG and its comparators, primary draw"""
+    J = load("optionb_reference_governor.json")
+    B = load("optionb_benchmark.json")["regimes"][reg]["controllers"]
+    S = load("optionb_shallow_ref.json")["regimes"][reg]["shallow"]["mhe_qpcbf"]
+    out = {}
+    for k, c in (("fixed_conservative", B["fixed_conservative"]), ("mhe_qpcbf", B["mhe_qpcbf"]), ("mhe_qpcbf_shallow", S)):
+        out[k] = (c["p_fail_95_scenario_pct"], c["regolith_rate_g_s"]["mean_over_seeds"], c["specific_energy_J_g"]["mean_over_seeds"])
+    pe = J["regimes"][reg][RGK]["per_episode"]
+    flat = lambda q: np.asarray(pe[q], dtype=float).reshape(-1)
+    out[RGK] = (scenario_pfail95(pe["success"]), float(flat("regolith_rate_g_s").mean()), float(flat("specific_energy_J_g").mean()))
+    return out
+
+
 def rg_rows(reg):
     """4-RG against controller 1, controller 4 and 4-shallow: primary draw (5 noise seeds) with the draw-2 success and
     water rate; McNemar (majority of five seeds) and Hodges-Lehmann water-rate difference, 4-RG minus comparator,
@@ -484,33 +513,19 @@ def rg_rows(reg):
     J = load("optionb_reference_governor.json")
     rg, comp, pv, mk = _rg_block(J, reg)
     rg2, comp2, _, _ = _rg_block(J, reg, draw2=True)
+    side = rg_side(reg)
     rows = []
     for k in RG_COMP + [RGK]:
         c, d = (rg, rg2) if k == RGK else (comp[k], comp2[k])
-        cells = [RG_NAMES[k], f(c["success_rate_pct"], 1), f(d["success_rate_pct"], 0), f(c["liftoff_free_pct"], 1),
-                 f(c["stall_free_pct"], 1), f(c["overtemp_free_T_safe_pct"], 1), f(c["overtemp_free_T_limit_pct"], 1),
-                 f(c["throughput_g_s_mean"], 1), f(c["throughput_g_s_median_over_scenarios"], 1), f(d["throughput_g_s_mean"], 1)]
+        cells = [RG_NAMES[k], f(c["success_rate_pct"], 1), f(d["success_rate_pct"], 0), f(side[k][0], 2), f(c["liftoff_free_pct"], 1),
+                 f(c["stall_free_pct"], 1), f(c["overtemp_free_T_safe_pct"], 1),
+                 f(c["throughput_g_s_mean"], 1), f(d["throughput_g_s_mean"], 1), f(side[k][1], 1), f(side[k][2], 3)]
         if k == RGK:
             cells += ["--"] * 4
         else:
             m, w = pv[k][mk], pv[k]["water_rate_g_s"]
             cells += [f"{m['ref_only_success_b']}/{m['other_only_success_c']}", pfmt3(m["p_holm"]), _hl(w, 1), pfmt3(w["p_holm"])]
         rows.append(" & ".join(cells) + " \\\\")
-    return rows
-
-
-def rg_dev_rows():
-    """development tuning of the two thresholds (scenario and noise seed 9001, 50 scenarios per regime)"""
-    T_ = load("optionb_reference_governor.json")["development_tuning"]
-    sel = (T_["selected"]["m_low"], T_["selected"]["m_high"])
-    rows = []
-    for r in T_["table"]:
-        a, b = r["R1"], r["R2"]
-        rows.append(f"{f(r['m_low'], 1)} & {f(r['m_high'], 1)} & {a['successes_of_50']} & {a['liftoff_episodes']} & "
-                    f"{f(a['water_rate_g_s_mean'], 1)} & {f(a['d_ref_mean_mm'], 1)} & {b['successes_of_50']} & "
-                    f"{b['stall_episodes']} & {b['liftoff_episodes']} & {f(b['water_rate_g_s_mean'], 1)} & "
-                    f"{f(b['d_ref_mean_mm'], 1)} & {a['successes_of_50'] + b['successes_of_50']}"
-                    + ("\\tn{s}" if (r["m_low"], r["m_high"]) == sel else "") + " \\\\")
     return rows
 
 
@@ -524,7 +539,7 @@ def rg_d2_rows():
         for k in RG_COMP:
             m = pv[k][mk]
             cells = [f"R{reg}", RG_NAMES[k], f"{m['ref_only_success_b']}/{m['other_only_success_c']}", pfmt3(m["p_holm"])]
-            for q in ("water_rate_g_s", "liftoff_steps", "stall_steps"):
+            for q in ("water_rate_g_s", "stall_steps"):
                 cells += [_hl(pv[k][q], 1), pfmt3(pv[k][q]["p_holm"])]
             rows.append(" & ".join(cells) + " \\\\")
     return rows
@@ -538,7 +553,7 @@ def rg_primary_rows():
         _, _, pv, _ = _rg_block(J, reg)
         for k in RG_COMP:
             cells = [f"R{reg}", RG_NAMES[k]]
-            for q in ("liftoff_steps", "stall_steps", "T_s_max_K", "specific_energy_J_g"):
+            for q in ("stall_steps", "T_s_max_K", "specific_energy_J_g"):
                 nd = 3 if q == "specific_energy_J_g" else 1
                 cells += [_hl(pv[k][q], nd) + ("\\tn{n}" if pv[k][q]["practically_negligible"] else ""), pfmt3(pv[k][q]["p_holm"])]
             rows.append(" & ".join(cells) + " \\\\")
@@ -596,8 +611,7 @@ def rg_activity_rows():
 def _mb_cells(lab, s):
     return (f"{lab} & {s['n_replayed']} & {f(s['pitch_pearson_r_mean'], 3)} & {f(s['pitch_pearson_r_min'], 3)} & "
             f"{f(s['pitch_rmse_deg_mean'], 3)} & {f(s['axle_load_rmse_N_mean'], 2)} & "
-            f"{s['airborne_episodes_multibody']}/{s['airborne_steps_multibody_total']} & "
-            f"{s['liftoff_episodes_batched']}/{s['liftoff_steps_batched_total']} \\\\")
+            f"{s['airborne_episodes_multibody']} & {s['liftoff_episodes_batched']} \\\\")
 
 
 def mbsum_rows():
@@ -628,59 +642,40 @@ def mbrg_rows():
     return rows
 
 
-ANCHOR_CONV = {"primary_alpha_equals_rake": "$\\alpha$ = rake", "secondary_alpha_equals_90_minus_rake": "$\\alpha$ = 90\\textdegree{} $-$ rake"}
-ANCHOR_ENV = {"full_triaxial_c_0_to_7p2kPa": "full", "dry_low_cohesion_c_0_to_1p0kPa": "dry"}
-
-
 def _anchor():
     return load("experimental_envelope_anchor.json")["part_a_proctor_2021_blade_force_envelope"]
 
 
+ANCHOR_RANGES = {"primary_1520_1940": "1520--1940", "grc3b_min_max_1486_1918": "1486--1918"}
+
+
 def anchor_rows():
-    """main text: primary convention (FEE alpha = rake), full GRC-3 envelope, union of both bucket widths"""
+    """main text: published maxima with their instrument uncertainty against the range of the unfitted model, and the
+    ratio |F_z|/F_x with the blade friction angle that would reproduce the published ratio"""
     A = _anchor()
-    E = A["conventions"]["primary_alpha_equals_rake"]["envelopes"]["full_triaxial_c_0_to_7p2kPa"]["by_width"]["union"]
+    E, R = A["density_ranges"]["primary_1520_1940"]["by_rake"], A["force_ratio_vs_delta"]["by_rake"]
     rows = []
     for rake in ("10", "20", "30"):
-        x, m = E[rake], A["source"]["measured"][rake]
-        rows.append(f"\\ang{{{rake}}} & {f(x['F_x_N']['median'], 1)} [{f(x['F_x_N']['min'], 1)}, {f(x['F_x_N']['max'], 1)}] & "
-                    f"{f(m['F_x_mean_N'], 0)} $\\pm$ {f(m['F_x_sd_N'], 1)} & {_yn(x['F_x_check']['measured_mean_inside_envelope'])} & "
-                    f"{t(x['F_z_N']['median'], 1)} [{t(x['F_z_N']['min'], 1)}, {t(x['F_z_N']['max'], 1)}] & "
-                    f"{t(m['F_z_mean_N'], 0)} $\\pm$ {f(m['F_z_sd_N'], 1)} & {_yn(x['F_z_check']['measured_mean_inside_envelope'])} \\\\")
+        x, m, r = E[rake], A["source"]["measured"][rake], R[rake]
+        q = x["abs_Fz_over_Fx"]
+        rows.append(f"\\ang{{{rake}}} & {f(x['F_x_N']['min'], 0)}--{f(x['F_x_N']['max'], 0)} & {f(m['F_x_max_N'], 0)} $\\pm$ {f(m['F_x_unc_N'], 1)} & "
+                    f"{t(x['F_z_N']['min'], 0)} to {t(x['F_z_N']['max'], 0)} & {t(m['F_z_max_N'], 0)} $\\pm$ {f(m['F_z_unc_N'], 1)} & "
+                    f"{f(q['min'], 2)}--{f(q['max'], 2)} & {f(r['published_ratio_of_maxima'], 3)} & "
+                    f"{f(r['delta_that_reproduces_the_published_ratio_deg'], 1)} ({f(r['that_delta_over_phi'], 2)}) \\\\")
     return rows
 
 
-def _anchor_comp_rows(comp):
-    A = _anchor()
-    key = {"F_x_N": "F_x", "F_z_N": "F_z"}[comp]
-    rows = []
-    for cname, clab in ANCHOR_CONV.items():
-        for ename, elab in ANCHOR_ENV.items():
-            for w in ("0.216", "0.254", "union"):
-                for rake in ("10", "20", "30"):
-                    x = A["conventions"][cname]["envelopes"][ename]["by_width"][w][rake]
-                    s, ck = x[comp], x[f"{key}_check"]
-                    rows.append(f"{clab} & {elab} & {w} & \\ang{{{rake}}} & " + " & ".join(t(s[q], 1) for q in ("min", "p25", "median", "p75", "max"))
-                                + f" & {f(ck['measured_mean_percentile_in_envelope'], 1)} & {_yn(ck['measured_mean_inside_envelope'])} & "
-                                f"{_yn(ck['measured_1sd_band_overlaps_envelope'])} & {_yn(ck['measured_1sd_band_contained_in_envelope'])} \\\\")
-    return rows
-
-
-def anchor_sum_rows():
-    """per convention and cohesion envelope: summary over the 6 comparisons and the rake trend over the grid"""
+def anchor_full_rows():
+    """supplementary: distribution of the unfitted model over the grid for both density ranges, and the bevel bound"""
     A = _anchor()
     rows = []
-    for cname, clab in ANCHOR_CONV.items():
-        for ename, elab in ANCHOR_ENV.items():
-            e = A["conventions"][cname]["envelopes"][ename]
-            s, tr = e["summary"], e["trend"]
-            bmax = max(e["by_width"][w][r]["beta_star_at_grid_boundary_frac"] for w in e["by_width"] for r in e["by_width"][w])
-            rows.append(f"{clab} & {elab} & {s['measured_mean_inside_envelope']}/{s['n_comparisons']} & "
-                        f"{s['measured_1sd_band_overlaps_envelope']}/{s['n_comparisons']} & "
-                        f"{s['measured_1sd_band_contained_in_envelope']}/{s['n_comparisons']} & "
-                        f"{f(100 * tr['F_x_rising_frac_of_grid_points'], 1)} & {f(100 * tr['abs_F_z_falling_frac_of_grid_points'], 1)} & "
-                        + ", ".join(f(v, 1) for v in tr["median_F_x_N_by_rake"]) + " & "
-                        + ", ".join(f(v, 1) for v in tr["median_abs_F_z_N_by_rake"]) + f" & {f(100 * bmax, 1)} \\\\")
+    blocks = [(lab, A["density_ranges"][k]["by_rake"]) for k, lab in ANCHOR_RANGES.items()] + [("bevel bound", A["bevel_bound"]["by_rake"])]
+    for lab, E in blocks:
+        for rake in ("10", "20", "30"):
+            x = E[rake]
+            for comp, key, sym in (("F_x_N", "F_x_check", "$F_x$"), ("F_z_N", "F_z_check", "$F_z$")):
+                rows.append(f"{lab} & \\ang{{{rake}}} & {sym} & " + " & ".join(t(x[comp][q], 1) for q in ("min", "p25", "median", "p75", "max"))
+                            + f" & {_yn(x[key]['published_max_inside_envelope'])} & {_yn(x[key]['uncertainty_band_overlaps_envelope'])} \\\\")
     return rows
 
 
@@ -699,20 +694,198 @@ def anchor_b_rows():
     return rows
 
 
-PHASE5_TABLES = {"rg_R1": lambda: rg_rows("1"), "rg_R2": lambda: rg_rows("2"), "rg_dev": rg_dev_rows, "rg_d2": rg_d2_rows,
+# ---------------------------------------------------------------------------
+# constant-depth phase map, stress sweeps, governor and friction sensitivity, contact reserve, energy balance
+# (phase_map.json); specific energy there is total electrical energy over captured regolith, pooled over episodes
+PM_DEPTHS = (6, 8, 10, 12, 15, 20)
+PM_POINTS = [f"{c}@{d}mm" for c in ("fixed_conservative", "mhe_qpcbf") for d in PM_DEPTHS] + \
+            ["fixed_conservative", "mhe_qpcbf", "mhe_qpcbf_shallow", "mhe_qpcbf_rg"]
+
+
+def pm_name(k):
+    if "@" in k:
+        c, d = k.split("@")
+        return f"{'1' if c == 'fixed_conservative' else '4'} at {d[:-2]}~mm"
+    return {"fixed_conservative": "1 (schedule)", "mhe_qpcbf": "4 (target depth)", "mhe_qpcbf_shallow": "4-shallow", "mhe_qpcbf_rg": "4-RG"}[k]
+
+
+def _pm():
+    return load("phase_map.json")
+
+
+def phase_rows():
+    """main text: success (primary, draw 2), water rate and pooled specific energy of every operating point"""
+    J = _pm()["pareto_frontier"]
+    rows = []
+    for k in PM_POINTS:
+        cells = [pm_name(k)]
+        for r in ("1", "2"):
+            a, b = J[r]["draw1"]["points"][k], J[r]["draw2"]["points"][k]
+            cells += [f(a["strict_success_pct"], 1), f(b["strict_success_pct"], 0), f(a["water_rate_g_s"], 1), f(a["specific_energy_J_g"], 3)]
+        rows.append(" & ".join(cells) + " \\\\")
+    return rows
+
+
+def phase_full_rows(reg):
+    """supplementary: every operating point with bootstrap intervals and 4-RG minus the point, primary draw"""
+    J = _pm()["pareto_frontier"][reg]["draw1"]
+    ci = lambda v, nd: f"[{t(v[0], nd)}, {t(v[1], nd)}]"
+    rows = []
+    for k in PM_POINTS:
+        a = J["points"][k]
+        cells = [pm_name(k), f"{f(a['strict_success_pct'], 1)} {ci(a['strict_success_ci95_pct'], 1)}", f(a["liftoff_free_pct"], 1),
+                 f(a["stall_free_pct"], 1), f(a["overtemp_free_pct"], 1), f"{f(a['water_rate_g_s'], 1)} {ci(a['water_rate_ci95_g_s'], 1)}",
+                 f(a["regolith_rate_g_s"], 0)]
+        if k == "mhe_qpcbf_rg":
+            cells += ["--"] * 4
+        else:
+            d = J["4RG_minus_other"][k]
+            m = d["mcnemar"]["majority_over_seeds"]
+            cells += [f"{t(d['success_difference_pct'], 1)} {ci(d['success_difference_ci95_pct'], 1)}",
+                      f"{m['ref_only_success_b']}/{m['other_only_success_c']}",
+                      f"{t(d['water_difference_g_s'], 1)} {ci(d['water_difference_ci95_g_s'], 1)}",
+                      "4-RG" if d["dominates"] else ("point" if d["dominated"] else "neither")]
+        rows.append(" & ".join(cells) + " \\\\")
+    return rows
+
+
+def stress_rows(reg):
+    """success / water rate of every constant depth, 4-shallow and 4-RG at nominal, x0.3 and x3 cohesion and x4.5 cobble (seed 7)"""
+    J = _pm()["constant_depth_under_stress"][reg]
+    rows = []
+    for k in PM_POINTS:
+        if k not in J["conditions"]["nominal"]["points"]:
+            continue
+        cells = [pm_name(k)]
+        for c in ("nominal", "cohesion_x0.3", "cohesion_x3.0", "cobble_x4.5"):
+            p = J["conditions"][c]["points"][k]
+            cells.append(f"{f(p['strict_success_pct'], 0)} / {f(p['water_rate_g_s'], 1)}")
+        w, m = J["worst_case_success_pct"].get(k), J["mean_safe_water_rate_g_s_over_conditions"].get(k)
+        rows.append(" & ".join(cells + ["--" if w is None else f(w, 0), "--" if m is None else f(m, 1)]) + " \\\\")
+    return rows
+
+
+SW_CTRL = ("fixed_conservative", "mhe_qpcbf", "mhe_qpcbf_shallow", "mhe_qpcbf_rg")
+
+
+def _sweep_rows(key, vals):
+    J = _pm()[key]
+    return [" & ".join([f"R{r}", pm_name(k)] + [f"{f(J[r]['table'][v]['controllers'][k]['strict_success_pct'], 1)} / "
+                                                f"{f(J[r]['table'][v]['controllers'][k]['water_rate_g_s'], 0)}" for v in vals]) + " \\\\"
+            for r in ("1", "2") for k in SW_CTRL]
+
+
+def governor_rows():
+    """development draw (seed 9001): successes of 50 and water rate on the scenario's own cobble and at a x4.5 cobble"""
+    G = _pm()["governor_grid"]
+    use = G["selected_in_use"]
+    rows = []
+    for x in G["table"]:
+        tag = "\\tn{s}" if (x["m_low"], x["m_high"], x["d_min"]) == (use["m_low"], use["m_high"], 0.008) else ""
+        cells = [f"{x['m_low']:g}", f"{x['m_high']:g}", f"{f(1000 * x['d_min'], 0)}{tag}"]
+        for q in ("R1_cobble_own", "R2_cobble_own"):
+            cells += [str(x[q]["successes_of_50"]), f(x[q]["water_rate_g_s"], 1)]
+        cells.append(str(x["R1_cobble_own"]["successes_of_50"] + x["R2_cobble_own"]["successes_of_50"]))
+        for q in ("R1_cobble_4.5", "R2_cobble_4.5"):
+            cells += [str(x[q]["successes_of_50"]), f(x[q]["water_rate_g_s"], 1)]
+        rows.append(" & ".join(cells) + " \\\\")
+    return rows
+
+
+def reserve_rows():
+    """controller 4 with the 17.5 N margin and with the closed-form 72 N reserve, both regimes and draws"""
+    C = _pm()["contact_reserve"]
+    rows = []
+    for r in ("1", "2"):
+        for d, dl in (("draw1", "Primary"), ("draw2", "D2")):
+            x = C[f"R{r}_{d}"]
+            m = x["reserve_minus_nominal"]["mcnemar"]["majority_over_seeds"]
+            for k, n in (("nominal", C["nominal_N_axle_min_N"]), ("reserve", C["N_axle_min_N"])):
+                p = x[k]
+                rows.append(f"R{r} & {dl} & {f(n, 1)} & {f(p['strict_success_pct'], 1)} & {f(p['liftoff_free_pct'], 1)} & {f(p['stall_free_pct'], 1)} & "
+                            f"{f(p['water_rate_g_s'], 1)} & {f(p['specific_energy_J_g'], 3)} & "
+                            + (f"{m['ref_only_success_b']}/{m['other_only_success_c']} & {pfmt3(m['p_value'])}" if k == "reserve" else "-- & --") + " \\\\")
+    return rows
+
+
+def delta_rows():
+    """blade friction angle: strict success / lift-off-free share / water rate at 19, 20 (nominal) and 28.5 deg"""
+    D = _pm()["delta_sensitivity"]
+    return [" & ".join([f"R{r}", pm_name(k)] + [f"{f(D[r][k][d]['strict_success_pct'], 1)} & {f(D[r][k][d]['liftoff_free_pct'], 1)} & "
+                                                f"{f(D[r][k][d]['water_rate_g_s'], 1)}" for d in ("19", "20", "28.5")]) + " \\\\"
+            for r in ("1", "2") for k in SW_CTRL]
+
+
+def energy_rows():
+    """rover-level energy balance after the correction of the sliding-heat term"""
+    E, W = _pm()["eq9_energy_balance"], _pm()["eq9_before_after"]
+    rows = []
+    for r in ("1", "2"):
+        for d, dl in (("draw1", "primary"), ("draw2", "D2")):
+            for k in SW_CTRL:
+                x, w = E[f"R{r}_{d}_{k}"], W[f"R{r}_{d}_{k}"]
+                rows.append(f"R{r}, {dl} & {pm_name(k)} & {x['n_episodes']} & {f(w['heat_over_supply_max_before'], 3)} & {f(x['heat_over_supply_max'], 3)} & "
+                            f"{f(x['net_soil_work_over_supply_max'], 4)} & {x['episodes_with_clipping']} & {f(100 * x['clipped_over_supply_max'], 2)} \\\\")
+        x = E[f"R{r}_phase_map_all_blocks"]
+        rows.append(f"R{r}, all sweeps & all & {x['n_episodes']} & -- & {f(x['heat_over_supply_max'], 3)} & {f(x['net_soil_work_over_supply_max'], 4)} & "
+                    f"{x['episodes_with_clipping']} & {f(100 * x['clipped_over_supply_max'], 2)} \\\\")
+    return rows
+
+
+CHATTER_NAMES = {k: NAMES[k] for k in ("mhe_qpcbf_no_contact", "continuous_mhe_p", "mhe_p_cobble_guard", "mhe_qpcbf")}
+
+
+def velocity_reversals():
+    """period-2 velocity reversals (|dv| > 1 mm/s, signs + - + or - + -) of the stored traces, with the emergency-fallback
+    on/off pairs removed exactly as in the chatter gate of the test suite"""
+    out = []
+    for r, G in load("optionb_fig5_trace.json")["regimes"].items():
+        for k, x in G["controllers"].items():
+            dv = np.diff(np.asarray(x["v_act_m_s"], dtype=float))
+            big, sg = np.abs(dv) > 1e-3, np.sign(dv)
+            alt = (sg[:-2] * sg[1:-1] < 0) & (sg[1:-1] * sg[2:] < 0) & big[:-2] & big[1:-1] & big[2:]
+            tg = np.diff(np.asarray(x["fallback"], dtype=int)) != 0
+            for i in np.nonzero(alt & ~(tg[1:-1] & tg[2:]))[0]:
+                i = int(i)
+                win = range(i, i + 4)
+                cob = [j for j, v in enumerate(x["cobble_hit"]) if v]
+                stalls = [j for j, v in enumerate(x["stalled"]) if v and cob[0] - 1 <= j <= cob[-1] + 1]
+                stop = [j for j in win if x["omega_drum1"][j] < 0.5]
+                out.append({"regime": r, "controller": k, "first_step": i, "cobble_first": cob[0], "cobble_last": cob[-1],
+                            "stall_first": min(stalls) if stalls else None, "stall_last": max(stalls) if stalls else None,
+                            "on_cobble": all(x["cobble_hit"][j] for j in win), "front_stopped_steps": stop,
+                            "stalled_in_window": [j for j in win if x["stalled"][j]],
+                            "dv_mm_s": [1000.0 * float(v) for v in dv[i:i + 3]]})
+    return out
+
+
+def reversal_rows():
+    rows = []
+    for e in velocity_reversals():
+        rows.append(f"R{e['regime']} & {NAMES[e['controller']]} & {e['cobble_first']}--{e['cobble_last']} & {e['stall_first']}--{e['stall_last']} & "
+                    f"{e['first_step']}--{e['first_step'] + 3} & {', '.join(t(v, 1) for v in e['dv_mm_s'])} & "
+                    f"{', '.join(map(str, e['front_stopped_steps'])) or 'none'} \\\\")
+    return rows
+
+
+RG_TABLES = {"rg_R1": lambda: rg_rows("1"), "rg_R2": lambda: rg_rows("2"), "rg_d2": rg_d2_rows,
                  "rg_primary": rg_primary_rows, "rg_audit": rg_audit_rows, "rg_depth": rg_depth_rows,
                  "rg_activity": rg_activity_rows, "mbsum": mbsum_rows, "mbrg": mbrg_rows, "anchor": anchor_rows,
-                 "anchor_fx": lambda: _anchor_comp_rows("F_x_N"), "anchor_fz": lambda: _anchor_comp_rows("F_z_N"),
-                 "anchor_sum": anchor_sum_rows, "anchor_b": anchor_b_rows}
+                 "anchor_full": anchor_full_rows, "anchor_b": anchor_b_rows,
+                 "phase": phase_rows, "phase_R1": lambda: phase_full_rows("1"), "phase_R2": lambda: phase_full_rows("2"),
+                 "stress_R1": lambda: stress_rows("1"), "stress_R2": lambda: stress_rows("2"),
+                 "cobble_sweep": lambda: _sweep_rows("cobble_sweep", ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5")),
+                 "governor": governor_rows, "reserve": reserve_rows, "delta": delta_rows, "energy": energy_rows,
+                 "reversals": reversal_rows}
 
 ALL_TABLES = {"bound": bound_rows, "thermal_r2": thermal_r2_rows, "calibration": calibration_rows,
               "benchmark_R1": lambda: benchmark_rows("1"), "benchmark_R2": lambda: benchmark_rows("2"),
               "estimator": estimator_rows, "stability": stability_rows, "timing": timing_rows, "paired": paired_rows,
               "crosscheck": crosscheck_rows, "batch": batch_rows, "direction": direction_rows, "openloop": openloop_rows,
               "conservation": conservation_rows, "fim": fim_rows, "scale_R1": lambda: scale_rows("1"),
-              "scale_R2": lambda: scale_rows("2"), "rank": rank_rows, "cobble": cobble_rows, "thermal": thermal_rows,
+              "scale_R2": lambda: scale_rows("2"), "rank": rank_rows, "thermal": thermal_rows,
               "terra": terra_rows, "shallow_R1": lambda: shallow_rows("1"), "shallow_R2": lambda: shallow_rows("2"),
-              "audit": audit_rows, "fim60": fim60_rows, "fcreplay": fcreplay_rows, **PHASE5_TABLES}
+              "audit": audit_rows, "fim60": fim60_rows, "fcreplay": fcreplay_rows, **RG_TABLES}
 
 # the manuscript is paper/main.tex plus paper/supplementary.tex; every ROWS block lives in exactly one of them
 TEX_FILES = [os.path.join(ROOT, "paper", "main.tex"), os.path.join(ROOT, "paper", "supplementary.tex")]

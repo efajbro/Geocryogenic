@@ -10,7 +10,7 @@ Four groups of checks, each printed as PASS/FAIL, then "SUMMARY: passed/total ch
      main.tex, \\Sref{label}{n}, must name a label of supplementary.tex and its number n in the supplementary order.
   C. Key claims: the numbers stated in the abstract and the text, recomputed from the JSONs (or from the code
      constants they describe) and formatted as printed, must occur in main.tex or supplementary.tex (the abstract,
-     the two pending markers and the column balance in main.tex).
+     the repository URL and archive DOI, and the column balance in main.tex).
   D. Number trace: EVERY numeric token of the two document bodies (outside comments, labels, references, file names and
      layout lengths) must be traceable to (i) a scalar of a result JSON at the printed precision (also x100 for
      fractions printed in %), (ii) a derived quantity computed here from those JSONs, (iii) a code constant read
@@ -84,6 +84,14 @@ LITERATURE_AND_DESIGN = {
     3.10: "Python 3.10.12", 22.04: "Ubuntu 22.04", 2.5: "PyTorch 2.5.1 / cobble factor min",
     1.5: "Bekker exponent z^1.5", 250: "episodes per regime and controller (50 x 5)", 9001: "held-out tuning seed",
     9002: "held-out tuning seed", 0.02: "odometry noise (m/s)", 40: "Regime-1 stall guard / batch scenario index",
+    66: "RASSOR 2.0 mass (kg), Mueller et al. 2016; Long-Fox Fig. 2 prediction at 50 mm (N)", 107: "lunar weight of 66 kg (N)",
+    182: "Long-Fox Fig. 2 prediction at 70 mm (N)", 29.47: "Long-Fox Table 1 delta", 29.11: "Long-Fox Table 1 delta", 28.77: "Long-Fox Table 1 delta",
+    0.67: "delta/phi", 1.87: "peak over mean while cutting at 30 mm, read from the digitized trace", 1.8: "lunar K (cm), Lunar Sourcebook",
+    27: "BP-1 shear vane (kPa), Schuler et al. 2023", 21.6: "Proctor bucket body width (cm)", 25.4: "Proctor cutting-edge width (cm)", 0.254: "same (m)",
+    46.0: "GRC-3B friction angle", 1520: "GRC-3 bulk density min", 1940: "GRC-3 bulk density max", 1486: "GRC-3B density min", 1918: "GRC-3B density max",
+    37.8: "GRC-3 phi, He et al. 2013", 42.0: "same", 47.8: "same", 1627: "GRC-3 density, He et al. 2013", 1734: "same", 1839: "same", 2.7: "Hayne chi",
+    350: "Hayne radiative reference temperature (K)", 104: "saturated JSC-1 UCS (MPa), Gertsch et al. 2008", 19: "delta = 0.5 phi", 28.5: "delta = 0.75 phi",
+    72: "closed-form contact reserve (N)", 175.0: "Regime-2 ambient min",
     1.1e-10: "printed upper bound of the R1 vapor mass (mg), checked against the JSON in C2",
 }
 
@@ -122,8 +130,8 @@ body_main, body_supp = _body(tex_main), _body(tex_supp)
 body = body_main + "\n" + body_supp
 
 # cross-document references: \Sref{S:...}{n} in main.tex against the label order of supplementary.tex
-_cnt, SNUM = {"sec": 0, "tab": 0, "eq": 0}, {}
-for _m in re.finditer(r"\\section\{|\\begin\{table\*?\}|\\begin\{equation\}|\\label\{(S:(sec|tab|eq):[^}]*)\}", body_supp):
+_cnt, SNUM = {"sec": 0, "tab": 0, "eq": 0, "fig": 0}, {}
+for _m in re.finditer(r"\\section\{|\\begin\{table\*?\}|\\begin\{equation\}|\\begin\{figure|\\label\{(S:(sec|tab|eq|fig):[^}]*)\}", body_supp):
     _t = _m.group(0)
     if _t.startswith("\\section"):
         _cnt["sec"] += 1
@@ -131,6 +139,8 @@ for _m in re.finditer(r"\\section\{|\\begin\{table\*?\}|\\begin\{equation\}|\\la
         _cnt["tab"] += 1
     elif _t.startswith("\\begin{equation"):
         _cnt["eq"] += 1
+    elif _t.startswith("\\begin{figure"):
+        _cnt["fig"] += 1
     else:
         check(_m.group(1) not in SNUM, f"[B] supplementary label defined once: {_m.group(1)}")
         SNUM[_m.group(1)] = _cnt[_m.group(2)]
@@ -140,7 +150,8 @@ for _lab, _n in sorted(set(_srefs)):
     check(SNUM.get(_lab) == int(_n), f"[B] \\Sref{{{_lab}}}{{{_n}}}: supplementary number {SNUM.get(_lab)}")
 check(not re.search(r"\\(?:ref|eqref)\{S:", body_main), "[B] main.tex refers to the supplementary only through \\Sref")
 check(not re.search(r"\\(?:ref|eqref)\{(?!S:)", body_supp), "[B] supplementary.tex refers to no label of main.tex")
-check("\\pending" not in body_supp and "\\balance" not in body_supp, "[B] supplementary.tex: no pending marker, no \\balance")
+check("\\pending" not in tex_main and "\\pending" not in tex_supp and "\\balance" not in body_supp,
+      "[B] no pending marker in either document; supplementary.tex: no \\balance")
 
 # A. forbidden strings
 for s in FORBIDDEN:
@@ -295,6 +306,7 @@ rgp = lambda r: RG["regimes"][r][RGK]                                  # 4-RG, p
 rgd = lambda r: RG["draw2"]["regimes"][r][RGK]                         # 4-RG, draw 2
 rgc = lambda r, k: RG["regimes"][r]["comparator_headlines"][k]         # comparators, primary draw
 rgv = lambda r, k: RG["regimes"][r]["paired_vs_comparators"][k]        # 4-RG minus comparator, primary draw
+rgv2 = lambda r, k: RG["draw2"]["regimes"][r]["paired_vs_comparators"][k]   # 4-RG minus comparator, draw 2
 p3 = lambda p: T.pfmt3(p).strip("$")
 bc = lambda r, k: f"{rgv(r, k)[mc]['ref_only_success_b']}/{rgv(r, k)[mc]['other_only_success_c']}"
 RGP = RG["parameters"]["selected"]
@@ -304,25 +316,76 @@ mb4 = MBR["reference_replays_same_batch_scenarios"]["mhe_qpcbf"]
 mbrow = {(str(x["regime"]), x["scenario"]): x for x in MBR["rows"]}
 APA = ANC["part_a_proctor_2021_blade_force_envelope"]
 APB = ANC["part_b_ice_morphology_validity_boundary"]
-aenv = lambda e: APA["conventions"]["primary_alpha_equals_rake"]["envelopes"][e]
-AFULL, ADRY = aenv("full_triaxial_c_0_to_7p2kPa"), aenv("dry_low_cohesion_c_0_to_1p0kPa")
 ameas = APA["source"]["measured"]
 apool = APB["geocryo_dig_simulated"]["pooled"]
 aric, ager = APB["cross_comparison"]["ricardo_2026"], APB["cross_comparison"]["gertsch_2006_2008"]
 alit = APB["literature"]
 # ---- end of block ----
 
+# ---- energy balance, constant-depth phase map, stress and sensitivity runs (phase_map.json) ----
+PM = load("phase_map.json")
+EB, EW = PM["eq9_energy_balance"], PM["eq9_before_after"]
+EA = {r: EB[f"R{r}_phase_map_all_blocks"] for r in ("1", "2")}
+pp = lambda r, k, d=1: PM["pareto_frontier"][r][f"draw{d}"]["points"][k]
+hull = lambda r, d=1: PM["pareto_frontier"][r][f"draw{d}"]["refined"]["hull_gap_specified_depths"]
+stress = lambda r, cond, k: PM["constant_depth_under_stress"][r]["conditions"][cond]["points"][k]["strict_success_pct"]
+msafe = lambda r: PM["constant_depth_under_stress"][r]["mean_safe_water_rate_g_s_over_conditions"]
+cob = lambda r, m, k: PM["cobble_sweep"][r]["table"][m]["controllers"][k]["strict_success_pct"]
+coh = lambda r, m, k: PM["cohesion_sweep"][r]["table"][m]["controllers"][k]["strict_success_pct"]
+gov = {(x["m_low"], x["m_high"], round(1000 * x["d_min"])): x for x in PM["governor_grid"]["table"]}
+G78, G89, G95, GD6, GD12 = [gov[k] for k in ((0.7, 0.8, 8), (0.8, 0.9, 8), (0.9, 0.95, 8), (0.7, 0.8, 6), (0.7, 0.8, 12))]
+gn = lambda x, q: x[q]["successes_of_50"]
+res = {(r, d): PM["contact_reserve"][f"R{r}_draw{d}"] for r in ("1", "2") for d in (1, 2)}
+rs = lambda r, d, w, q="strict_success_pct": res[(r, d)][w][q]
+rmc = lambda r, d: res[(r, d)]["reserve_minus_nominal"]["mcnemar"]["majority_over_seeds"]
+dl = lambda r, k, d, q="strict_success_pct": PM["delta_sensitivity"][r][k][d][q]
+ntot = sum(EA[r]["n_episodes"] for r in ("1", "2"))
+REV = T.velocity_reversals()
+UCS1 = max(v["ucs_equivalent_start_kPa"][1] for k, v in APB["geocryo_dig_simulated"]["per_regime_draw"].items() if k == "R1_primary")
+UNC = round(1000.0 * APB["literature"]["gertsch_2006_2008"]["saturated_UCS_MPa"][0] / UCS1, -2)
+ENV = {n: APA["density_ranges"][n] for n in T.ANCHOR_RANGES}
+E1 = ENV["primary_1520_1940"]["by_rake"]
+FR = APA["force_ratio_vs_delta"]["by_rake"]
+RK = ("10", "20", "30")
+fim_1s = F60["one_sample_per_depth"]["tau_tc_2s"]["multi_depth"]["white"]["crlb_relative_pct"]
+fim_diff = 100.0 * max(abs(a / b - 1.0) for a, b in zip(fim_1s, fim_md["crlb_relative_pct"]))
+fim_frozen = 100.0 * FIM["full_telemetry_60hz"]["frozen_cohesion_multi_depth_one_sample"]["max_rel_diff_crlb_vs_canonical_multi_depth"]
+_e205 = math.exp(9.550426 - 5723.265 / 205.0 + 3.53068 * math.log(205.0) - 0.00728332 * 205.0)       # Murphy-Koop, Pa
+SUBL = _e205 * math.sqrt(0.0180153 / (2 * math.pi * 8.314462618 * 205.0)) / 917.0 * 1000.0 * 3600.0   # Hertz-Knudsen, mm/h
+BTS = CAL["bts_fit"]["data_points"]
+LF = load("longfox_crosscheck.json")["inputs"]
+LFSUM = [70.0 + LF[d]["delta_deg"] + b + LF[d]["phi_deg"] for d, b in (("0.03", 33.0), ("0.05", 35.0), ("0.07", 37.0))]
+HAY = [k * 2.7 / 350.0 ** 3 for k in (7.4e-4, 3.4e-3)]
+_seen = {}
+for _r, _x in pr.items():
+    for _a, _y in _x.items():
+        for _b, _z in _y.items():
+            for _q, _m in _z.items():
+                if isinstance(_m, dict) and "significant_holm_and_practical" in _m:
+                    _seen.setdefault((_r, frozenset((_a, _b)), _q), []).append(_m)
+n_dist = len(_seen)
+n_sig_d = sum(any(m["significant_holm_and_practical"] for m in v) for v in _seen.values())
+n_negl_d = sum(bool(v[0]["practically_negligible"]) and v[0]["wilcoxon_p_seed_averaged"] is not None
+               and v[0]["wilcoxon_p_seed_averaged"] < 0.05 for v in _seen.values())
+loep = lambda C, k: C[k]["liftoff_episodes"]["total_of_250"]
+sideR = {r: T.rg_side(r) for r in ("1", "2")}
+SH1 = [k for k in SHK if shg("2")["shallow"][k]["liftoff_free_pct"] < 100.0]
+n_sh_lo = round(sum(2.5 * (100.0 - shg("2")["shallow"][k]["liftoff_free_pct"]) for k in SHK))
+pc = lambda v: T.t(v, 1)
+# ---- end of the phase-map block ----
+
 
 DERIVED = {
     "N_f slope ratio a_f1/a_f2": -af1 / af2,
     "equal-torque front lift-off torque a0/(-(a_f1+a_f2))": a0 / (-(af1 + af2)),
     "reserve fraction k=3 (%)": 100 * k3["reserve_fraction_of_W_per_axle_pair"],
-    "lift-off reduction 3a->4, R2 primary (%)": red,
     "fixed stall share (%)": 100.0 - R2[FIX]["stall_free_pct"], "fixed lift-off share (%)": 100.0 - R2[FIX]["liftoff_free_pct"],
     "fixed over-temperature share (%)": 100.0 - R2[FIX]["overtemp_free_pct"],
     "fixed regolith share of the hopper cap, R1 (%)": 100.0 * reg(R1, FIX) / CAP["1"],
     "hopper caps (g/s) R1": CAP["1"], "R2": CAP["2"],
-    "72 N run: episodes with lift-off (%)": 100.0 - hi["liftoff_free_pct"],
+    "uncobbled strength ratio": UNC, "sublimation at 205 K (mm/h)": SUBL, "phase-map runs": ntot,
+    "Hayne coefficient at k_s": HAY[0], "Hayne coefficient at k_d": HAY[1],
+    "distinct comparisons": n_dist, "distinct significant": n_sig_d, "distinct negligible": n_negl_d,
     "72 N run: power increase (%)": 100.0 * (hi["P_elec_mean_W"] / lo["P_elec_mean_W"] - 1.0),
     "3c peak above T_safe (K)": R2[GRD]["T_s_max_K"]["max_over_all_episodes"] - 210.0,
     "paired metric comparisons": len(metric_cmp), "significant": n_sig, "negligible with raw p < 0.05": n_negl,
@@ -333,7 +396,7 @@ DERIVED = {
     "lag attenuation dwell (%)": 100 * resp["dwell_3s"]["lag_attenuation"],
     "observer requirement (N)": 0.3 * B["ground_contact_constraint"]["N_margin_N"],
     "Liu cohesion (MPa)": CAL["temperature_sensitivity"]["c_at_77K_Pa"] / 1e6,
-    "active tests": 81, "collected tests": 92,          # checked against the collected suite by tests/test_cobble_bound_and_manuscript.py
+    "active tests": 91, "collected tests": 102,          # checked against the collected suite by tests/test_cobble_bound_and_manuscript.py
     "Regime-2 commanded stroke (m)": _xi.REGIMES[2]["n_steps"] * _xi.REGIMES[2]["travel_per_step"],
     "Regime-2 commanded speed (m/s)": _xi.REGIMES[2]["travel_per_step"] / _xi.REGIMES[2]["dt"],
     "sub-steps per Regime-1 step": math.ceil(_xi.REGIMES[1]["dt"] / 0.002 - 1e-9),
@@ -360,8 +423,6 @@ for _k, _r in APB["geocryo_dig_simulated"]["per_regime_draw"].items():
     DERIVED[f"{_k} c_eff at cobble max (kPa)"] = _r["c_eff_at_cobble_Pa"]["max"] / 1000.0
 DERIVED["pooled c_eff start min (kPa)"], DERIVED["pooled c_eff start max (kPa)"] = [v / 1000.0 for v in apool["c_eff_start_Pa"]]
 DERIVED["pooled c_eff at cobble max (kPa)"] = apool["c_eff_at_cobble_max_Pa"] / 1000.0
-DERIVED["GRC-3 full cohesion bound (kPa)"] = APA["bounds"]["cohesion_full_triaxial_Pa"][1] / 1000.0
-DERIVED["GRC-3 dry cohesion bound (kPa)"] = APA["bounds"]["cohesion_dry_low_sub_envelope_Pa"][1] / 1000.0
 DERIVED["4-RG d_min (mm)"], DERIVED["4-RG r_up (mm/s)"] = 1000.0 * RGP["R1"]["d_min"], 1000.0 * RGP["R1"]["r_up"]
 for i, r in enumerate(itertools.chain(T.scale_rows("1"), T.scale_rows("2"))):      # sweep table: lift-off shares etc.
     for j, tok in enumerate(re.findall(r"(?<=& )\d+(?:\.\d+)?", r)):
@@ -380,14 +441,84 @@ for d, v in DIR["down_cutting_vertical_sign_change_depth_m"].items():
     DERIVED[f"sign-change depth {d} (mm)"] = 1000 * v
 
 KEY = [
+    # abstract
+    ("abstract adaptive", f"At the target depth the eight adaptive controllers reach {g(min(suc(R1, AD) + suc(Q1, AD)))}--{g(max(suc(R1, AD) + suc(Q1, AD)))}\\% strict success in R1 and {g(min(suc(R2, AD) + suc(Q2, AD)))}--{g(max(suc(R2, AD) + suc(Q2, AD)))}\\% in R2; a shallow open-loop schedule reaches {g(suc(R1, [FIX])[0])}\\% and {g(suc(R2, [FIX])[0])}\\%, and three controllers given its depth match it."),
+    ("abstract pareto", f"At nominal cohesion constant depths match 4-RG: \\SI{{20}}{{mm}} gives {g(pp('1', FIX + '@20mm')['strict_success_pct'])}\\% at \\SI{{{f(pp('1', FIX + '@20mm')['water_rate_g_s'], 0)}}}{{g/s}} of water in R1 (4-RG {f(pp('1', RGK)['strict_success_pct'], 1)}\\%, {f(pp('1', RGK)['water_rate_g_s'], 0)}), and 8--\\SI{{10}}{{mm}} give {g(pp('2', CBF + '@10mm')['strict_success_pct'])}--{g(pp('2', CBF + '@8mm')['strict_success_pct'])}\\% at {f(pp('2', CBF + '@8mm')['water_rate_g_s'], 0)}--\\SI{{{f(pp('2', CBF + '@10mm')['water_rate_g_s'], 0)}}}{{g/s}} in R2 (4-RG {g(pp('2', RGK)['strict_success_pct'])}\\%, {f(pp('2', RGK)['water_rate_g_s'], 0)}; +{f(hull('2')['gap_pct'], 1)} points over the constant-depth frontier, CI [{g(hull('2')['ci95_pct'][0])}, {f(hull('2')['ci95_pct'][1], 1)}])."),
+    ("abstract stress", f"4-RG is safer than that schedule at three times the cohesion ({g(coh('1', '3.0', RGK))} against {g(coh('1', '3.0', FIX))}\\% in R1, {g(coh('2', '3.0', RGK))} against {g(coh('2', '3.0', FIX))}\\% in R2) and for $\\times$3.5--4.5 cobbles in R2 ({f(cob('2', '3.5', RGK), 1)}--{f(cob('2', '4.5', RGK), 1)} against {g(cob('2', '3.5', FIX))}--{g(cob('2', '4.5', FIX))}\\%), but not in R1 ({f(cob('1', '3.5', RGK), 1)}--{g(cob('1', '4.5', RGK))} against {g(cob('1', '4.5', FIX))}\\%); constant 6--\\SI{{8}}{{mm}} cuts are as safe as 4-RG in these extremes, at less water."),
+    ("abstract FIM", f"Even full telemetry bounds cohesion and ice content only to {f(fim60_inst[0], 0)}\\% and {f(fim60_inst[2], 0)}\\% of nominal."),
+    # calibration range, warm regime, energy balance
+    ("tier 1", f"{len(BTS)} BTS points between {f(min(b['T_K'] for b in BTS), 0)} and \\SI{{{f(max(b['T_K'] for b in BTS), 0)}}}{{K}} and {g(min(b['ice_wt_pct'] for b in BTS))}--{g(max(b['ice_wt_pct'] for b in BTS))}\\% ice, which the four coefficients of the model fit with no residual degree of freedom"),
+    ("sublimation 205 K", f"At its upper temperature of \\SI{{205}}{{K}} ice sublimates into vacuum at \\SI{{{f(SUBL, 1)}}}{{mm/h}}"),
+    ("energy main", f"over the {ntot} runs of Section~\\ref{{sec:phase}} the deposited heat is at most {f(EA['1']['heat_over_supply_max'], 3)} (Regime~1) and {f(EA['2']['heat_over_supply_max'], 3)} (Regime~2) of the work supplied by drums and wheels, and the net work on the soil at most {f(EA['2']['net_soil_work_over_supply_max'], 4)}. The clamp at zero acts in {EA['1']['episodes_with_clipping']} and {EA['2']['episodes_with_clipping']} of {EA['1']['n_episodes']} runs per regime and removes at most {f(100 * EA['1']['clipped_over_supply_max'], 1)}\\% and {f(100 * EA['2']['clipped_over_supply_max'], 1)}\\% of the supply (Section~\\Sref{{S:sec:verif}}{{{SNUM.get('S:sec:verif', 0)}}})"),
+    ("energy supplement", f"The heat reaches at most {f(EA['1']['heat_over_supply_max'], 3)} of the supply in Regime~1 and {f(EA['2']['heat_over_supply_max'], 3)} in Regime~2, and the net work on the soil {f(EA['1']['net_soil_work_over_supply_max'], 4)} and {f(EA['2']['net_soil_work_over_supply_max'], 4)}. The clamped, non-negative drum work alone reaches {f(EA['2']['soil_work_over_supply_max'], 3)} of the supply in one Regime~2 run, because it omits the power that a drum on a cobble returns to the rover"),
+    ("energy clamp", f"it does so in {EA['1']['episodes_with_clipping']} of {EA['1']['n_episodes']} runs in Regime~1 and {EA['2']['episodes_with_clipping']} in Regime~2, and removes at most {f(100 * EA['1']['clipped_over_supply_max'], 1)}\\% and {f(100 * EA['2']['clipped_over_supply_max'], 1)}\\% of the supply"),
+    ("energy effect", f"The correction changes the strict outcome of {sum(v['episodes_success_changed'] for v in EW.values())} of the {sum(EB[k]['n_episodes'] if k in EB else (250 if 'draw1' in k else 50) for k in EW)} benchmark episodes."),
+    ("worst mass residual", f"The largest water residual of any audited column, \\SI{{{warm_adv['mass_residual_kg_per_footprint']:.2e}}}{{kg}} per footprint in the hot advective Regime~2 column, is \\num{{{warm_adv['mass_residual_relative_to_throughput']:.1e}}} of its throughput"),
+    # terrestrial comparison
+    ("peaks main", f"Measured peaks exceed the means by {f(calnum['maxmean'][1], 2)} and {f(calnum['maxmean'][2], 2)}$\\times$ at 50 and \\SI{{70}}{{mm}}"),
+    ("max/mean range", f"{rng(calnum['maxmean'], 2)}$\\times$"),
+    ("Long-Fox inputs", f"With $\\delta = 0.67\\phi$ our inputs are $\\delta = \\ang{{{f(LF['0.03']['delta_deg'], 2)}}}$, \\ang{{{f(LF['0.05']['delta_deg'], 2)}}} and \\ang{{{f(LF['0.07']['delta_deg'], 2)}}}, against 29.47, 29.11 and \\ang{{28.77}} printed in their Table~1, and with their failure angles the sum $\\rho+\\delta+\\beta+\\phi$ is {f(min(LFSUM), 0)}--\\ang{{{f(max(LFSUM), 0)}}}."),
+    ("anchor result", f"None of the six published maxima lies inside the model range, and {('zero', 'one', 'two', 'three', 'four', 'five', 'six')[ENV['primary_1520_1940']['summary']['uncertainty_band_overlaps_envelope']]} of the six uncertainty bands overlap it. The largest modeled horizontal force falls short of the published one by factors of {f(E1['10']['F_x_check']['published_over_envelope_max'], 2)}, {f(E1['20']['F_x_check']['published_over_envelope_max'], 2)} and {f(E1['30']['F_x_check']['published_over_envelope_max'], 2)}."),
+    ("anchor ratio", f"The direction of the force differs as well: at \\ang{{10}} the model gives $|F_z|/F_x$ of {f(E1['10']['abs_Fz_over_Fx']['min'], 2)}--{f(E1['10']['abs_Fz_over_Fx']['max'], 2)} against a published {f(FR['10']['published_ratio_of_maxima'], 3)}, and the published ratios would need $\\delta = \\ang{{{f(min(FR[k]['delta_that_reproduces_the_published_ratio_deg'] for k in RK), 0)}}}$--\\ang{{{f(max(FR[k]['delta_that_reproduces_the_published_ratio_deg'] for k in RK), 0)}}}, more than $\\phi$ itself."),
+    ("anchor supplement", "None of the six published maxima lies inside the model range, for either density range, and four of the six uncertainty bands overlap it."),
+    ("anchor trend", f"The published horizontal force rises with the rake; the model median does not ({f(E1['10']['F_x_N']['median'], 1)}, {f(E1['20']['F_x_N']['median'], 1)} and \\SI{{{f(E1['30']['F_x_N']['median'], 1)}}}{{N}}). The magnitude of the vertical force falls with the rake in both"),
+    ("anchor delta", f"The ratios of the published maxima, {f(FR['10']['published_ratio_of_maxima'], 3)}, {f(FR['20']['published_ratio_of_maxima'], 3)} and {f(FR['30']['published_ratio_of_maxima'], 3)}, would need $\\delta = \\ang{{{f(FR['10']['delta_that_reproduces_the_published_ratio_deg'], 1)}}}$, \\ang{{{f(FR['20']['delta_that_reproduces_the_published_ratio_deg'], 1)}}} and \\ang{{{f(FR['30']['delta_that_reproduces_the_published_ratio_deg'], 1)}}}, i.e.\\ {f(FR['30']['that_delta_over_phi'], 2)} to {f(FR['10']['that_delta_over_phi'], 2)} times $\\phi$."),
+    ("delta main", f"The closed-loop results depend on $\\delta$, too: from the nominal \\ang{{20}} to \\ang{{28.5}}, strict success in Regime~1 falls from {f(dl('1', RGK, '20'), 1)} to {f(dl('1', RGK, '28.5'), 1)}\\% for 4-RG and from {f(dl('1', CBF, '20'), 0)} to {f(dl('1', CBF, '28.5'), 0)}\\% for controller~4; in Regime~2 the lift-off-free share of controller~4 falls from {f(dl('2', CBF, '20', 'liftoff_free_pct'), 1)} to {f(dl('2', CBF, '28.5', 'liftoff_free_pct'), 1)}\\%, while 4-RG stays at {f(dl('2', RGK, '28.5'), 0)}\\% (Table~\\Sref{{S:tab:delta}}{{{SNUM.get('S:tab:delta', 0)}}})."),
+    ("delta supplement", f"At \\ang{{28.5}} the shallow cuts keep {f(dl('1', FIX, '28.5'), 0)}\\% in Regime~1 and 4-RG drops to {f(dl('1', RGK, '28.5'), 1)}\\%; in Regime~2 4-RG keeps {f(dl('2', RGK, '28.5'), 0)}\\% and the fixed schedule drops to {f(dl('2', FIX, '28.5'), 0)}\\%."),
+    ("uncobbled strength", f"{UNC:.0f}$\\times$"),
+    # MuJoCo
+    ("MuJoCo weak runs", f"the runs of controller~4 without lift-off have $r$ of {rng([r['pitch_pearson_r'] for r in grounded], 2)}, the lowest values being {f(bat[('2', 5)]['pitch_pearson_r'], 3)} and {f(bat[('2', 45)]['pitch_pearson_r'], 3)} in Regime~2 scenarios 5 and 45, where the pitch hardly moves (RMSE at most \\SI{{{f(max(bat[('2', s)]['pitch_rmse_deg'] for s in (5, 45)), 3)}}}{{\\degree}})"),
+    ("MuJoCo 4-RG batch", f"4-RG loses contact in none of its ten batch replays, with a mean $r$ of {f(mbp('1', 'batch_scenarios')['pitch_pearson_r_mean'], 3)} and {f(mbp('2', 'batch_scenarios')['pitch_pearson_r_mean'], 3)} and a mean axle-load RMSE of \\SI{{{f(mbp('1', 'batch_scenarios')['axle_load_rmse_N_mean'], 2)}}}{{N}} and \\SI{{{f(mbp('2', 'batch_scenarios')['axle_load_rmse_N_mean'], 2)}}}{{N}} in Regimes~1 and~2"),
+    ("MuJoCo 4-RG R2", "Regime~2 has no scenario with batched 4-RG lift-off."),
+    # estimation
+    ("estimator", f"{f(est['affine_3s_rmse_K_range'][0], 2)}--\\SI{{{f(est['affine_3s_rmse_K_range'][1], 2)}}}{{K}} on the development scenarios, against {f(est['lag_inversion_N30_rmse_K_range'][0], 1)}--\\SI{{{f(est['lag_inversion_N30_rmse_K_range'][1], 1)}}}{{K}}"),
+    ("observer tuning", "tuned only on development seeds 9001 and 9002"),
+    ("FIM rows", f"the two rows agree within {f(fim_diff, 1)}\\%"),
+    ("FIM rows supplement", f"With the cohesion frozen the 60~Hz code reproduces the main-text row within {f(fim_frozen, 2)}\\%."),
+    ("FIM 60 Hz white", f"idealized white-noise sensor brings the friction angle to {f(fim60_w['tau_tc_2s'][1], 1)}\\%"),
+    ("FIM 60 Hz white main", f"With idealized white noise the friction bound is {f(fim60_w['tau_tc_2s'][1], 1)}\\%"),
+    ("Hayne coefficient", f"gives a coefficient $K_c\\,\\chi/(\\SI{{350}}{{K}})^3$ of \\SI{{{HAY[0]:.1e}}}{{W/(m.K^4)}} for $k_s$ to \\SI{{{HAY[1]:.1e}}}{{W/(m.K^4)}} for $k_d$"),
+    # benchmark
+    ("fixed OT", f"{ot_scen} of its 50 scenarios exceed $T_{{\\mathrm{{safe}}}}$ and {tl_scen} exceed the \\SI{{220}}{{K}} limit"),
+    ("surge main", f"the travel speed peaks at {f(surge_contact['2'][0], 2)} times the command in Regime~2, under the fixed schedule, and at {f(surge_contact['1'][0], 2)} times in Regime~1"),
+    ("reversals", "In two of them (controllers 3a and 4) the front drum stops within the reversal, in one (3b) it stalls and is dragged, and in one (3c) it does neither. All four begin after a stall of the front drum on the same cobble."),
+    ("reversals supplement", "All four lie inside the cobble contact of the front drum and follow a stall of that drum on the same cobble."),
+    ("shallow R2", f"In Regime~2 they reach {f(min(sh_s['2']), 1)}--{f(max(sh_s['2']), 0)}\\% on the primary draw ({g(min(sh_d2['2']))}--{g(max(sh_d2['2']))}\\% on draw~2) against the fixed schedule's {g(shg('2')['fixed_conservative']['success_rate_pct'])}\\% ({g(shd('2')['fixed_conservative']['success_rate_pct'])}\\%)"),
+    ("shallow failures", "their remaining failures are stalls, except for one lift-off episode of controller~4"),
+    ("PID LO episodes", f"({R2['pid_baseline']['liftoff_episodes']['total_of_250']} of 250 episodes)"),
+    ("comparisons distinct", f"A pair whose two controllers are both references appears twice, so the {len(metric_cmp)} metric comparisons are {n_dist} distinct ones."),
+    ("paired counts", f"Of the {n_dist} distinct paired metric comparisons, {n_sig_d} are significant after correction and exceed the practical floor; {n_negl_d} have a raw $p<0.05$ but are practically negligible"),
+    ("barrier R2", f"In Regime~2 it changes the number of episodes with lift-off from {loep(R2, ABL)} to {loep(R2, CBF)} of 250 and leaves strict success at {f(R2[CBF]['success_rate_pct'], 1)}\\%."),
+    ("barrier R1", f"In Regime~1 the episodes with lift-off fall from {loep(R1, ABL)} to {loep(R1, CBF)} and strict success rises from {f(R1[ABL]['success_rate_pct'], 0)}\\% to {f(R1[CBF]['success_rate_pct'], 0)}\\%, which is not significant ($p_{{\\mathrm{{Holm}}}} = {pn(ab1[mc]['p_holm'])}$)."),
+    ("barrier stall", f"Its one significant effect is on Regime~1 stall, which it shortens by {f(-ab1['stall_steps']['hodges_lehmann_estimate'], 1)} steps per episode (HL, $p_{{\\mathrm{{Holm}}}} = {pn(ab1['stall_steps']['p_holm'])}$)"),
+    # reference governor
+    ("4-RG R2 paired", f"In the paired test it wins {bc('2', FIX)} against the fixed schedule ($p_{{\\mathrm{{Holm}}}} = {p3(rgv('2', FIX)[mc]['p_holm'])}$), "
+                       f"{bc('2', CBF)} against controller~4 (${p3(rgv('2', CBF)[mc]['p_holm'])}$) and {bc('2', SHL)} against 4-shallow (${p3(rgv('2', SHL)[mc]['p_holm'])}$)"),
+    ("4-RG R2 water", f"\\SI{{{f(rgp('2')['throughput_g_s_mean'], 1)}}}{{g/s}} against {f(rgc('2', FIX)['throughput_g_s_mean'], 1)} for the fixed "
+                      f"schedule and \\SI{{{f(rgc('2', SHL)['throughput_g_s_mean'], 1)}}}{{g/s}} for 4-shallow (paired differences of "
+                      f"${f(rgv('2', FIX)['water_rate_g_s']['hodges_lehmann_estimate'], 1)}$ and "
+                      f"${f(rgv('2', SHL)['water_rate_g_s']['hodges_lehmann_estimate'], 1)}$~\\si{{g/s}}), at {f(sideR['2'][RGK][2], 3)} against {f(sideR['2'][FIX][2], 3)} and \\SI{{{f(sideR['2'][SHL][2], 3)}}}{{J/g}}"),
+    ("phase R1", f"In Regime~1 a constant \\SI{{20}}{{mm}} cut dominates it on both draws: {f(pp('1', FIX + '@20mm')['strict_success_pct'], 0)}\\% success at \\SI{{{f(pp('1', FIX + '@20mm')['water_rate_g_s'], 1)}}}{{g/s}} against {f(pp('1', RGK)['strict_success_pct'], 1)}\\% at \\SI{{{f(pp('1', RGK)['water_rate_g_s'], 1)}}}{{g/s}} on the primary draw, and {f(pp('1', FIX + '@20mm', 2)['strict_success_pct'], 0)}\\% at \\SI{{{f(pp('1', FIX + '@20mm', 2)['water_rate_g_s'], 1)}}}{{g/s}} against {f(pp('1', RGK, 2)['strict_success_pct'], 0)}\\% at \\SI{{{f(pp('1', RGK, 2)['water_rate_g_s'], 1)}}}{{g/s}} on draw~2"),
+    ("phase R2", f"In Regime~2 4-RG ({f(pp('2', RGK)['strict_success_pct'], 0)}\\% at \\SI{{{f(pp('2', RGK)['water_rate_g_s'], 1)}}}{{g/s}}) dominates the 6 and \\SI{{8}}{{mm}} cuts but no deeper one: controller~4 at \\SI{{8}}{{mm}} is as safe ({f(pp('2', CBF + '@8mm')['strict_success_pct'], 0)}\\%, \\SI{{{f(pp('2', CBF + '@8mm')['water_rate_g_s'], 1)}}}{{g/s}}), and at \\SI{{10}}{{mm}} it captures more water at {f(pp('2', CBF + '@10mm')['strict_success_pct'], 0)}\\% (\\SI{{{f(pp('2', CBF + '@10mm')['water_rate_g_s'], 1)}}}{{g/s}}). Against the frontier of the constant depths, including mixtures of two depths, 4-RG gains {f(hull('2')['gap_pct'], 1)} percentage points at equal water rate (95\\% CI [{f(hull('2')['ci95_pct'][0], 1)}, {f(hull('2')['ci95_pct'][1], 1)}]; draw~2 {f(hull('2', 2)['gap_pct'], 1)} [{f(hull('2', 2)['ci95_pct'][0], 1)}, {f(hull('2', 2)['ci95_pct'][1], 1)}]), and both intervals include zero"),
+    ("phase hull", f"Against the frontier of the constant depths of controllers 1 and 4, including mixtures of two depths, the strict success of 4-RG at equal water rate differs by {pc(hull('1')['gap_pct'])} [{pc(hull('1')['ci95_pct'][0])}, {pc(hull('1')['ci95_pct'][1])}] percentage points in Regime~1 ({pc(hull('1', 2)['gap_pct'])} [{pc(hull('1', 2)['ci95_pct'][0])}, {pc(abs(hull('1', 2)['ci95_pct'][1]))}] on draw~2) and by {pc(hull('2')['gap_pct'])} [{pc(hull('2')['ci95_pct'][0])}, {pc(hull('2')['ci95_pct'][1])}] in Regime~2 ({pc(hull('2', 2)['gap_pct'])} [{pc(hull('2', 2)['ci95_pct'][0])}, {pc(hull('2', 2)['ci95_pct'][1])}])."),
+    ("cobble R2", f"In Regime~2 4-RG keeps {f(cob('2', '3.5', RGK), 1)} and {f(cob('2', '4.5', RGK), 1)}\\% at cobble factors of 3.5 and 4.5, against {f(cob('2', '3.5', FIX), 0)} and {f(cob('2', '4.5', FIX), 0)}\\% for the fixed schedule and {f(cob('2', '3.5', SHL), 0)} and {f(cob('2', '4.5', SHL), 0)}\\% for 4-shallow"),
+    ("cobble R1", f"In Regime~1 the order reverses: the fixed schedule and 4-shallow stay at {f(cob('1', '4.5', FIX), 0)}\\% at every factor, while 4-RG falls to {f(cob('1', '3.5', RGK), 1)} and {f(cob('1', '4.5', RGK), 1)}\\%"),
+    ("cobble crossings", "4-RG dominates the fixed schedule in Regime~1 at factors of 1 to 2 and in Regime~2 only at 4.5."),
+    ("cohesion x3", f"At $\\times$3 cohesion 4-RG keeps {f(coh('1', '3.0', RGK), 0)}\\% in Regime~1 and {f(coh('2', '3.0', RGK), 0)}\\% in Regime~2, where the fixed schedule and 4-shallow both have {f(coh('1', '3.0', FIX), 0)} and {f(coh('2', '3.0', FIX), 0)}\\%"),
+    ("stress shallow", f"At $\\times$3 cohesion controller~4 at constant 6 and \\SI{{8}}{{mm}} succeeds in {f(stress('1', 'cohesion_x3.0', CBF + '@6mm'), 0)} and {f(stress('1', 'cohesion_x3.0', CBF + '@8mm'), 0)}\\% in Regime~1 and in {f(stress('2', 'cohesion_x3.0', CBF + '@6mm'), 0)} and {f(stress('2', 'cohesion_x3.0', CBF + '@8mm'), 0)}\\% in Regime~2 (4-RG: {f(stress('1', 'cohesion_x3.0', RGK), 0)} and {f(stress('2', 'cohesion_x3.0', RGK), 0)}\\%); with $\\times$4.5 cobbles in {f(stress('1', 'cobble_x4.5', CBF + '@6mm'), 0)}\\% at both depths in Regime~1 and in {f(stress('2', 'cobble_x4.5', CBF + '@6mm'), 0)} and {f(stress('2', 'cobble_x4.5', CBF + '@8mm'), 0)}\\% in Regime~2 (4-RG: {f(stress('1', 'cobble_x4.5', RGK), 0)} and {f(stress('2', 'cobble_x4.5', RGK), 0)}\\%)."),
+    ("stress mean", f"Averaged over the four conditions, the water rate of the successful episodes is highest for 4-RG in Regime~2 (\\SI{{{f(msafe('2')[RGK], 1)}}}{{g/s}} against {f(max(v for k, v in msafe('2').items() if k != RGK), 1)} for the best constant depth) but not in Regime~1 ({f(msafe('1')[RGK], 1)} against {f(max(v for k, v in msafe('1').items() if k != RGK), 1)})"),
+    ("governor", f"The thresholds in use are not the safest. On the development draw the pair (0.8, 0.9) succeeds in {gn(G89, 'R1_cobble_own')} of 50 scenarios in both regimes, against {gn(G78, 'R1_cobble_own')} and {gn(G78, 'R2_cobble_own')} for (0.7, 0.8), but captures {f(G89['R1_cobble_own']['water_rate_g_s'], 1)} instead of \\SI{{{f(G78['R1_cobble_own']['water_rate_g_s'], 1)}}}{{g/s}} in Regime~1; with $\\times$4.5 cobbles it succeeds there in {gn(G89, 'R1_cobble_4.5')} scenarios instead of {gn(G78, 'R1_cobble_4.5')}, and (0.9, 0.95) in {gn(G95, 'R1_cobble_4.5')}. In Regime~2 a \\SI{{6}}{{mm}} floor raises the successes at $\\times$4.5 cobbles from {gn(G78, 'R2_cobble_4.5')} to {gn(GD6, 'R2_cobble_4.5')} at \\SI{{{f(GD6['R2_cobble_own']['water_rate_g_s'], 1)}}}{{g/s}} instead of \\SI{{{f(G78['R2_cobble_own']['water_rate_g_s'], 1)}}}{{g/s}}, and a \\SI{{12}}{{mm}} floor loses {gn(G78, 'R2_cobble_own') - gn(GD12, 'R2_cobble_own')} scenarios with the sampled cobbles"),
+    # 72 N contact reserve
+    ("72 N Regime 1", f"from {f(rs('1', 1, 'nominal'), 1)} to {f(rs('1', 1, 'reserve'), 1)}\\% on the primary draw and from {f(rs('1', 2, 'nominal'), 0)} to {f(rs('1', 2, 'reserve'), 0)}\\% on draw~2 (McNemar {rmc('1', 1)['ref_only_success_b']}/{rmc('1', 1)['other_only_success_c']}, $p = {p3(rmc('1', 1)['p_value'])}$ on each), for {f(100 * (1 - rs('1', 1, 'reserve', 'water_rate_g_s') / rs('1', 1, 'nominal', 'water_rate_g_s')), 0)}\\% less water"),
+    ("72 N lift-off", f"the lift-off-free share rises from {f(rs('2', 1, 'nominal', 'liftoff_free_pct'), 1)} to {f(rs('2', 1, 'reserve', 'liftoff_free_pct'), 0)}\\% on the primary draw and from {f(rs('2', 2, 'nominal', 'liftoff_free_pct'), 0)} to {f(rs('2', 2, 'reserve', 'liftoff_free_pct'), 0)}\\% on draw~2"),
+    ("72 N success", f"({f(rs('2', 1, 'nominal'), 1)} to {f(rs('2', 1, 'reserve'), 1)}\\% and {f(rs('2', 2, 'nominal'), 0)} to {f(rs('2', 2, 'reserve'), 0)}\\%)"),
+    ("scale 4-RG", f"4-RG, run at the same multipliers, keeps {f(coh('1', '3.0', RGK), 0)}\\% and {f(coh('2', '3.0', RGK), 0)}\\% at $\\times$3 (Section~\\ref{{sec:phase}}), in Regime~2 fewer than 3c."),
+    ("4-RG violations", f"{rgp('1')['a12_audit']['true_17p5N_violation_episodes']} of 250 Regime~1 episodes, against {rgc('1', CBF)['a12_audit']['true_17p5N_violation_episodes']} for controller~4 and none for controller~1 and 4-shallow"),
+    ("4-RG conservation", f"to \\num{{{e1(RG['conservation']['summary']['terrain_mass_relative_residual_max'])}}} in relative terms and the production columns to \\SI{{{e1(RG['conservation']['summary']['column_mass_residual_kg_m2_max'])}}}{{kg/m^2}} in water and \\SI{{{e1(RG['conservation']['summary']['column_energy_residual_pct_max'])}}}{{\\percent}} in energy"),
+    ("R2 safe peak", f"\\SI{{{f(max(R2[k]['T_s_max_K']['max_over_all_episodes'] for k in SAFE6), 1)}}}{{K}}"),
     # 1. primary ranking
-    ("abstract ranking", f"{g(suc(R1, [FIX])[0])}\\%/{g(suc(Q1, [FIX])[0])}\\% in R1 and {g(suc(R2, [FIX])[0])}\\%/{g(suc(Q2, [FIX])[0])}\\% in R2, where {over[FIX]} of its 250 episodes ({ot_scen} of 50 scenarios) exceed $T_{{\\mathrm{{safe}}}} = \\SI{{210}}{{K}}$ and {tlim_fix} ({tl_scen} scenarios) exceed the \\SI{{220}}{{K}} limit"),
-    ("abstract adaptive ranges", f"only {g(min(suc(R1, AD) + suc(Q1, AD)))}--{g(max(suc(R1, AD) + suc(Q1, AD)))}\\% in R1 and {g(min(suc(R2, AD) + suc(Q2, AD)))}--{g(max(suc(R2, AD) + suc(Q2, AD)))}\\% in R2 at the commanded depth"),
-    ("abstract shallow", f"three of them reach {g(sh_s['1'][0])}\\% in R1 and {g(sh_s['2'][0])}\\% in R2 with no over-temperature, not significantly different from the fixed schedule (R2: {law['2'][0]['ref_only_success_b']}/{law['2'][0]['other_only_success_c']} discordant scenarios, $p_{{\\mathrm{{Holm}}}} = {pn(min(m['p_holm'] for m in law['2']))}$)"),
     ("text ranking", f"{g(suc(R1, [FIX])[0])}\\% and {g(suc(Q1, [FIX])[0])}\\% in Regime~1, {g(suc(R2, [FIX])[0])}\\% and {g(suc(Q2, [FIX])[0])}\\% in Regime~2"),
-    ("fixed R2 failures", f"{g(100 - R2[FIX]['stall_free_pct'])}\\% of its episodes stall and {over[FIX]} of 250 ({g(100 - R2[FIX]['overtemp_free_pct'])}\\%) exceed $T_{{\\mathrm{{safe}}}}$"),
     ("fixed R2 peak T", f"peak of \\SI{{{f(R2[FIX]['T_s_max_K']['max_over_all_episodes'], 1)}}}{{K}}"),
-    ("fixed R2 OT scenarios", f"come from {ot_scen} scenarios, the same for every noise seed, and {tlim_fix} episodes from {tl_scen} scenarios exceed the \\SI{{220}}{{K}} limit"),
     ("adaptive R1", f"they reach {rng(suc(R1, AD))}\\% on the primary draw and {rng(suc(Q1, AD))}\\% on draw~2; in Regime~2, {g(min(suc(R2, AD)))}--{g(max(suc(R2, AD)))}\\% and {rng(suc(Q2, AD))}\\%"),
     ("true-state R1", f"({f(R1['true_state_qpcbf']['success_rate_pct'], 0)}\\% and {f(R1['full_state_rule']['success_rate_pct'], 0)}\\% in Regime~1)"),
     ("fixed R1 rates", f"\\SI{{{f(reg(R1, FIX), 1)}}}{{g/s}} of regolith (\\SI{{{f(mos(R1[FIX], 'water_rate_g_s'), 1)}}}{{g/s}} of water), {f(100 * reg(R1, FIX) / CAP['1'], 1)}\\% of the hopper cap"),
@@ -398,27 +529,14 @@ KEY = [
     ("draw stability", f"is {f(D2['regimes']['1']['ranking_stability']['success_rate_pct']['spearman_rho'], 3)} in Regime~1 and {f(D2['regimes']['2']['ranking_stability']['success_rate_pct']['spearman_rho'], 3)} in Regime~2"),
     # 1b. shallow reference
     ("shallow R1", f"In Regime~1 all three reach {g(sh_s['1'][0])}\\% on both draws, as the fixed schedule does, and capture {f(min(shreg('1', k) for k in SHK), 1)}--\\SI{{{f(max(shreg('1', k) for k in SHK), 1)}}}{{g/s}} against its \\SI{{{f(mos(shg('1')['fixed_conservative'], 'regolith_rate_g_s'), 1)}}}{{g/s}}"),
-    ("shallow R2", f"they reach {g(sh_s['2'][0])}\\% on the primary draw ({g(min(sh_d2['2']))}--{g(max(sh_d2['2']))}\\% on draw~2) against the fixed schedule's {g(shg('2')['fixed_conservative']['success_rate_pct'])}\\% ({g(shd('2')['fixed_conservative']['success_rate_pct'])}\\%)"),
     ("shallow law", f"the fixed schedule succeeds in {law['2'][0]['ref_only_success_b']} scenarios in which they fail and they succeed in {law['2'][0]['other_only_success_c']} in which it fails ($p_{{\\mathrm{{Holm}}}} = {pn(min(m['p_holm'] for m in law['2']))}$"),
     ("shallow point", f"({point['2'][0]['ref_only_success_b']}/{point['2'][0]['other_only_success_c']} scenarios, $p_{{\\mathrm{{Holm}}}} \\le {pn(max(m['p_holm'] for m in point['2']))}$"),
-    ("shallow R2 failures", f"none of them exceeds $T_{{\\mathrm{{safe}}}}$ or lifts off, whereas the fixed schedule exceeds $T_{{\\mathrm{{safe}}}}$ in {g(100 - shg('2')['fixed_conservative']['overtemp_free_pct'])}\\% of its episodes; every remaining failure is a stall (stall-free {g(shg('2')['shallow'][SHK[0]]['stall_free_pct'])}\\%)"),
     ("shallow R2 rates", f"{f(min(shreg('2', k) for k in SHK), 1)}--\\SI{{{f(max(shreg('2', k) for k in SHK), 1)}}}{{g/s}} against \\SI{{{f(mos(shg('2')['fixed_conservative'], 'regolith_rate_g_s'), 1)}}}{{g/s}}"),
     # 2. contact barrier
-    ("barrier abstract", f"shortens R2 lift-off by {f(red, 1)}\\% ({f(lift(R2[ABL]), 3)} to {f(lift(R2[CBF]), 3)} steps per episode), a practically negligible change (Hodges--Lehmann {T.t(ab2['liftoff_steps']['hodges_lehmann_estimate'], 1)} steps {ci(ab2['liftoff_steps'], 1)}, $p_{{\\mathrm{{Holm}}}} = {pn(ab2['liftoff_steps']['p_holm'])}$)"),
-    ("barrier text", f"by {f(red, 1)}\\%, from {f(lift(R2[ABL]), 3)} to {f(lift(R2[CBF]), 3)} steps per episode"),
-    ("barrier LO-free", f"(lift-off-free share {g(R2[CBF]['liftoff_free_pct'])}\\% with the barrier, {g(R2[ABL]['liftoff_free_pct'])}\\% without)"),
-    ("barrier success", f"({f(R2[CBF]['success_rate_pct'], 1)}\\% with and without the barrier)"),
-    ("barrier HL", f"{T.t(ab2['liftoff_steps']['hodges_lehmann_estimate'], 1)} steps ${ci(ab2['liftoff_steps'], 1)}$ with $p_{{\\mathrm{{Holm}}}} = {pn(ab2['liftoff_steps']['p_holm'])}$"),
-    ("barrier draw 2", f"({f(Q2[CBF]['liftoff_steps'], 2)} steps with it, {f(Q2[ABL]['liftoff_steps'], 2)} without)"),
-    ("barrier R1", f"from {f(R1[ABL]['success_rate_pct'], 0)}\\% to {f(R1[CBF]['success_rate_pct'], 0)}\\% and mean lift-off from {f(lift(R1[ABL]), 2)} to {f(lift(R1[CBF]), 2)} steps"),
-    ("barrier stall", f"Regime~1 stall, which it shortens by {f(-ab1['stall_steps']['hodges_lehmann_estimate'], 1)} steps per episode (HL, $p_{{\\mathrm{{Holm}}}} = {pn(ab1['stall_steps']['p_holm'])}$)"),
     ("N_f equation", f"N_f \\approx {f(a0, 1)} - {f(-af1, 2)}\\,\\tau_1 + {f(af2, 2)}\\,\\tau_2"),
     ("slope ratio", f"{f(-af1 / af2, 1)} times faster"),
     ("equal-torque lift-off", f"both axles reach zero at \\SI{{{f(a0 / (-(af1 + af2)), 1)}}}{{N.m}}"),
     ("cobble bound", f"$\\tau_0 < \\SI{{{f(k3['tau0_max_Nm'], 1)}}}{{N.m}}$, i.e.\\ a pre-impact load of at least \\SI{{{f(k3['required_pre_cobble_axle_load_N'], 1)}}}{{N}} per axle, {f(100 * k3['reserve_fraction_of_W_per_axle_pair'], 1)}\\% of the static load"),
-    ("72 N lift-off", f"Lift-off is eliminated: the lift-off-free share rises from {f(lo['liftoff_free_pct'], 0)}\\% to {f(hi['liftoff_free_pct'], 0)}\\% and mean lift-off falls from {f(lo['mean_liftoff_steps'], 2)} to {f(hi['mean_liftoff_steps'], 2)} steps"),
-    ("72 N success", f"Strict success does not change ({f(lo['success_rate_pct'], 0)}\\% at both margins)"),
-    ("72 N water, power", f"({f(lo['throughput_g_s'], 1)} to \\SI{{{f(hi['throughput_g_s'], 1)}}}{{g/s}}), but the mean power rises by {f(100 * (hi['P_elec_mean_W'] / lo['P_elec_mean_W'] - 1), 0)}\\%"),
     # 3. cutting direction
     ("up-cutting ratio", f"of {f(min(ratio['up_cutting_mirror_pair']), 2)} to {f(max(ratio['up_cutting_mirror_pair']), 2)} times $k_\\theta$"),
     ("down-cutting exception", f"({f(min(x[2] for x in dpos), 2)} to {f(max(x[2] for x in dpos), 2)} $k_\\theta$)"),
@@ -441,20 +559,16 @@ KEY = [
     # 5. modelling and evaluation disclosures
     ("rear-drum metric", "evaluated on the hotter of the two drum faces, $\\max(T_{s,1}, T_{s,2})$"),
     ("rear-drum coupling", "still use the front drum's $T_s$ and $\\wi$"),
-    ("observer tuning", "tuned only on held-out scenario seeds 9001 and 9002"),
     ("observer diagnosis", "structural failure modes were diagnosed on primary-draw episodes"),
     ("observer blind", "The second draw was used neither for tuning nor for diagnosis and is the blind confirmation"),
     ("observer RMSE", f"is \\SI{{{f(rm[1][0], 2)}}}{{N}} on the primary draw (controller~{lab(rm[1][1])}, Regime~{rm[1][2]}) and \\SI{{{f(rm[2][0], 2)}}}{{N}} on the second draw (controller~{lab(rm[2][1])}, Regime~{rm[2][2]})"),
     ("observer per episode", f"in up to {obs_max[1]['episodes_total']} of 250 episodes (controller~{lab(obs_max[0][1])}, Regime~{obs_max[0][0]}), with a largest episode RMSE of \\SI{{{f(obs_rmse_max, 2)}}}{{N}}"),
-    ("estimator", f"{f(est['affine_3s_rmse_K_range'][0], 2)}--\\SI{{{f(est['affine_3s_rmse_K_range'][1], 2)}}}{{K}} on the held-out scenarios, against {f(est['lag_inversion_N30_rmse_K_range'][0], 1)}--\\SI{{{f(est['lag_inversion_N30_rmse_K_range'][1], 1)}}}{{K}}"),
     ("FIM CRLB", f"{f(fim_md['crlb_relative_pct'][0], 1)}\\% for cohesion, {f(fim_md['crlb_relative_pct'][1], 1)}\\% for friction and {f(fim_md['crlb_relative_pct'][2], 1)}\\% for ice content"),
     ("FIM best", f"ice content at {f(fim_md['crlb_relative_pct'][2], 0)}\\% ($\\sigma_{{\\wi}} = {f(fim_md['crlb'][2], 3)}$ on a nominal 0.05)"),
     ("FIM pulse", f"between {f(min(fim_pm['crlb_relative_pct']), 0)}\\% and {f(max(fim_pm['crlb_relative_pct']), 0)}\\%"),
     ("FIM convergence", f"more than \\num{{{float('%.1e' % FIM['numerics']['max_rel_diff_h_vs_half_h']):.1e}}}".replace("e-07", "e-7")),
     ("FIM grid", f"{FIM['numerics']['beta_grid_size']}-angle failure-plane grid"),
-    ("FIM abstract", f"no regolith parameter is practically identifiable, even from full \\SI{{60}}{{Hz}} telemetry; the best Cram\\'er--Rao bound is {f(min(fim60_inst), 0)}\\%, for the friction angle"),
     ("FIM 60 Hz installed", f"under the installed sensor model the bounds at the installed lag are {f(fim60_inst[0], 1)}\\% for cohesion, {f(fim60_inst[1], 1)}\\% for friction and {f(fim60_inst[2], 1)}\\% for ice content"),
-    ("FIM 60 Hz white", f"only an idealized white-noise sensor brings the friction angle to {f(fim60_w['tau_tc_2s'][1], 1)}\\%"),
     ("FIM 60 Hz lag removal", f"Removing the lag moves the white-noise bounds from {f(fim60_w['tau_tc_2s'][0], 1)}\\% to {f(fim60_w['tau_tc_0s'][0], 1)}\\% for cohesion, from {f(fim60_w['tau_tc_2s'][1], 1)}\\% to {f(fim60_w['tau_tc_0s'][1], 1)}\\% for friction and from {f(fim60_w['tau_tc_2s'][2], 1)}\\% to {f(fim60_w['tau_tc_0s'][2], 1)}\\% for ice content"),
     ("FIM 60 Hz lag removal installed", f"({f(F60['full_60hz']['tau_tc_0s']['multi_depth']['installed_drift']['crlb_relative_pct'][1], 1)}\\% with the installed drift)"),
     ("tau_tc", f"\\tau_{{\\mathrm{{tc}}}} = \\SI{{{f(FIM['model']['tau_tc_s'], 1)}}}{{s}}"),
@@ -477,7 +591,6 @@ KEY = [
     # cohesion scale
     ("scale thesis", "All controller rankings in this paper are therefore conditional on the cohesion scale"),
     ("multipliers", "multiplied by 0.3, 1 and 3" if S["regimes"]["1"]["multipliers"] == [0.3, 1.0, 3.0] else "MULT-MISMATCH"),
-    ("scale abstract", f"falls to {f(sval('1', '3.0', FIX, 'success_rate_pct'), 0)}\\% (R1) and {f(sval('2', '3.0', FIX, 'success_rate_pct'), 0)}\\% (R2)"),
     ("scale x0.3", f"{rng([sval('1', '0.3', k, 'success_rate_pct') for k in AD])}\\% success in Regime~1 and {rng([sval('2', '0.3', k, 'success_rate_pct') for k in AD])}\\% in Regime~2"),
     ("scale x0.3 rates", f"\\SI{{{f(sval('1', '0.3', GRD, 'regolith_rate_g_s'), 0)}}}{{g/s}} against \\SI{{{f(sval('1', '0.3', FIX, 'regolith_rate_g_s'), 0)}}}{{g/s}}"),
     ("scale x3", f"where every other controller has at most {f(max(sval('1', '3.0', k, 'success_rate_pct') for k in AD), 0)}\\%, and to {f(sval('2', '3.0', FIX, 'success_rate_pct'), 0)}\\% in Regime~2, where 3c is best with {f(sval('2', '3.0', GRD, 'success_rate_pct'), 0)}\\%"),
@@ -485,17 +598,14 @@ KEY = [
     ("scale rho success", f"$\\rho = {f(sp('1', 'success_rate_pct')['value'], 3)}$, with a wide interval of $[{f(sp('1', 'success_rate_pct')['bootstrap']['ci95'][0], 2)}, {f(sp('1', 'success_rate_pct')['bootstrap']['ci95'][1], 2)}]$; that of Regime~2 only to {f(sp('2', 'success_rate_pct')['value'], 3)}"),
     ("scale rho regolith", f"$\\rho$ is {T.t(sp('1', 'regolith_rate_g_s')['value'], 3)} and {T.t(sp('2', 'regolith_rate_g_s')['value'], 3)}"),
     ("scale flips", f"success has {fl('1', 'success_rate_pct')} and {fl('2', 'success_rate_pct')} flips and regolith rate {fl('1', 'regolith_rate_g_s')} and {fl('2', 'regolith_rate_g_s')}"),
-    ("scale lift-off flips", f"lift-off steps have {fl('1', 'liftoff_steps')} and {fl('2', 'liftoff_steps')}"),
     # paired statistics, energy, compute
     ("paired 4 vs 1", f"in {v41['1'][mc]['other_only_success_c']} Regime~1 scenarios and in {v41['2'][mc]['other_only_success_c']} Regime~2 scenarios, never the reverse ($p_{{\\mathrm{{Holm}}}} = {pn(v41['1'][mc]['p_holm'])}$ and ${pn(v41['2'][mc]['p_holm'])}$)"),
     ("paired regolith", f"captures \\SI{{{f(v41['1']['regolith_rate_g_s']['hodges_lehmann_estimate'], 1)}}}{{g/s}} more regolith"),
     ("paired regolith R2", f"in Regime~2, \\SI{{{f(v41['2']['regolith_rate_g_s']['hodges_lehmann_estimate'], 1)}}}{{g/s}} more ($p_{{\\mathrm{{Holm}}}} = {pn(v41['2']['regolith_rate_g_s']['p_holm'])}$)"),
     ("paired 3c vs 4", f"(0/{pr['1'][CBF][GRD][mc]['other_only_success_c']}, $p_{{\\mathrm{{Holm}}}} = {pn(pr['1'][CBF][GRD][mc]['p_holm'])}$)"),
-    ("paired counts", f"Over all {len(metric_cmp)} paired metric comparisons (two regimes, four references), {n_sig} are significant after correction and exceed the practical floor; {n_negl} have a raw $p<0.05$ but are practically negligible"),
     ("holm family", f"family of {hfs['1']['family_sizes'][CBF]} tests"),
     ("holm distinct", f"{hfs['1']['tests_total']} tests per regime, {hfs['1']['distinct_tests']} of them distinct, over {hfs['1']['distinct_controller_pairs']} distinct controller pairs"),
     ("specific energy", f"controller~4 is \\SI{{{f(mos(R1[CBF], 'specific_energy_J_g'), 3)}}}{{J/g}} in Regime~1 and \\SI{{{f(mos(R2[CBF], 'specific_energy_J_g'), 3)}}}{{J/g}} in Regime~2; across controllers it spans {f(min(se['1']), 3)}--\\SI{{{f(max(se['1']), 3)}}}{{J/g}} and {f(min(se['2']), 3)}--\\SI{{{f(max(se['2']), 3)}}}{{J/g}}"),
-    ("RASSOR cycle average", f"correspond to \\SI{{{f(B['rassor_reconciliation']['rassor_reference']['specific_energy_J_g'], 1)}}}{{J/g}}, but as an average over the full dig--drive--dump cycle"),
     ("thermal R2 safe", f"never exceed $T_{{\\mathrm{{safe}}}}$ in Regime~2 (largest peak \\SI{{{f(max(R2[k]['T_s_max_K']['max_over_all_episodes'] for k in SAFE6), 1)}}}{{K}})"),
     ("thermal limit episodes", f"exceed $T_{{\\mathrm{{safe}}}}$ in {over['pid_baseline']} and {over['full_state_rule']} episodes; the PID passes the \\SI{{220}}{{K}} limit in {R2['pid_baseline']['overtemp_limit_episodes_total']} and melts ice in {R2['pid_baseline']['melt_episodes']['total_of_250']}, while the full-state rule stays below it (\\SI{{{f(R2['full_state_rule']['T_s_max_K']['max_over_all_episodes'], 1)}}}{{K}})"),
     ("compute single", f"QP-CBF costs \\SI{{{f(tm(CBF)['ms_per_single_robot_step_mean'], 3)}}}{{ms}} per Regime~1 step, mostly tensor-library overhead at batch size one, the MPC \\SI{{{f(tm('mpc_n5')['ms_per_single_robot_step_mean'], 3)}}}{{ms}}, and 3c \\SI{{{f(tm(GRD)['ms_per_single_robot_step_mean'], 3)}}}{{ms}}"),
@@ -506,25 +616,20 @@ KEY = [
     ("surge", f"reaches {f(surge_contact['2'][0], 2)} in Regime~2, under the fixed schedule, and {f(surge_contact['1'][0], 2)} in Regime~1"),
     ("surge away", f"at most {f(surge_away, 2)}, and no episode exceeds 1.25"),
     ("PID onsets", f"begins at standstill in {f(100 * on_pid['at_standstill_frac'], 0)}\\% of its {on_pid['total']} onsets"),
-    ("PID LO episodes", f"({R2['pid_baseline']['liftoff_episodes']['total_of_250']} of 250 episodes, mean {f(lift(R2['pid_baseline']), 1)} steps)"),
     ("omega threshold", f"a mean drum speed of {f(min(m for m, _ in om_stats), 2)} to \\SI{{{f(max(m for m, _ in om_stats), 2)}}}{{rad/s}} while cutting, with {f(100 * min(q for _, q in om_stats), 0)} to {f(100 * max(q for _, q in om_stats), 0)}\\% of their cutting steps at or below \\SI{{0.5}}{{rad/s}}"),
     # cobble trace
     ("trace impact", f"about \\SI{{{f(arr(CBF, 'N_front_N')[hit - 1], 0)}}}{{N}} before the impact, with \\SI{{{f(DERIVED['payload at impact (kg)'], 1)}}}{{kg}} of payload on board. At the cobble the front drum jumps from {f(arr(CBF, 'tau_motor_drum1_Nm')[hit - 1], 0)} to \\SI{{{f(arr(CBF, 'tau_motor_drum1_Nm')[hit], 0)}}}{{N.m}} and stalls"),
-    ("trace lift-off", f"Lift-off lasts {f(arr(ABL, 'wheel_liftoff').sum(), 0)} steps under 3a and {f(arr(CBF, 'wheel_liftoff').sum(), 0)} under 4"),
     ("trace fixed", f"peaks at \\SI{{{f(arr(FIX, 'tau_motor_drum1_Nm').max(), 1)}}}{{N.m}}, and keeps at least \\SI{{{f(arr(FIX, 'min_axle_load_N').min(), 1)}}}{{N}} on each axle"),
     # calibration
     ("beta*", f"$\\beta^\\star = \\ang{{{f(calnum['beta_star_mean'], 1)}}}$"),
     ("R2 fit", f"$R^2$ of {f(calnum['R2'], 2)} with RMSE \\SI{{{f(calnum['RMSE'], 2)}}}{{N}}"),
     ("exponents", f"($d^{{{f(calnum['n_lf_betastar'], 2)}}}$ against $d^{{{f(calnum['n_measured'], 2)}}}$)"),
-    ("max/mean range", f"{rng(calnum['maxmean'], 2)}$\\times$"),
     ("held-out", f"$+{f(CAL['manuscript_summary']['holdout_50mm']['relative_error_pct'], 1)}\\%$"),
     ("Liu cohesion", f"\\SI{{{f(CAL['temperature_sensitivity']['c_at_77K_Pa'] / 1e6, 2)}}}{{MPa}}"),
     ("Liu drop", f"{f(CAL['cohesion_drop_pct'], 2)}\\%"),
-    ("pending github", "\\pending{GITHUB URL}"), ("pending zenodo", "\\pending{ZENODO DOI}"), ("balance", "\\balance"),
+    ("data availability repository", "are available at \\url{https://github.com/efajbro/Geocryogenic}"),
+    ("data availability archive", "archived at \\url{https://doi.org/10.5281/zenodo.25685534}"), ("balance", "\\balance"),
     # reference governor 4-RG (optionb_reference_governor.json)
-    ("abstract 4-RG", f"reaches {f(rgp('2')['success_rate_pct'], 1)}\\% in R2 with no stall or over-temperature, above the fixed schedule "
-                      f"({bc('2', FIX)}, $p_{{\\mathrm{{Holm}}}} = {p3(rgv('2', FIX)[mc]['p_holm'])}$), at a lower water rate "
-                      f"({f(rgp('2')['throughput_g_s_mean'], 1)} against \\SI{{{f(rgc('2', FIX)['throughput_g_s_mean'], 1)}}}{{g/s}})"),
     ("4-RG fixed parameters", f"$d_{{\\min}} = \\SI{{{f(1000 * RGP['R1']['d_min'], 0)}}}{{mm}}$, $r_{{\\mathrm{{down}}}} = \\SI{{{f(RGP['R1']['r_down'], 2)}}}{{m/s}}$ "
                               f"(the boom's retraction limit), $r_{{\\mathrm{{up}}}} = \\SI{{{f(1000 * RGP['R1']['r_up'], 0)}}}{{mm/s}}$ and "
                               f"$t_{{\\mathrm{{dwell}}}} = \\SI{{{f(RGP['R1']['t_dwell'], 1)}}}{{s}}$"),
@@ -534,20 +639,13 @@ KEY = [
     ("4-RG grid edge", f"{g(RGP['R1']['m_low'])} is the upper edge of the searched grid"),
     ("4-RG R2 success", f"4-RG reaches {f(rgp('2')['success_rate_pct'], 1)}\\% strict success on the primary draw and "
                         f"{f(rgd('2')['success_rate_pct'], 0)}\\% on draw~2, with no stall and no over-temperature in any episode"),
-    ("4-RG R2 paired", f"{bc('2', FIX)} against the fixed schedule ($p_{{\\mathrm{{Holm}}}} = {p3(rgv('2', FIX)[mc]['p_holm'])}$), "
-                       f"{bc('2', CBF)} against controller~4 ($p_{{\\mathrm{{Holm}}}} = {p3(rgv('2', CBF)[mc]['p_holm'])}$) and "
-                       f"{bc('2', SHL)} against 4-shallow ($p_{{\\mathrm{{Holm}}}} = {p3(rgv('2', SHL)[mc]['p_holm'])}$)"),
-    ("4-RG R2 water", f"\\SI{{{f(rgp('2')['throughput_g_s_mean'], 1)}}}{{g/s}} against {f(rgc('2', FIX)['throughput_g_s_mean'], 1)} for the fixed "
-                      f"schedule and \\SI{{{f(rgc('2', SHL)['throughput_g_s_mean'], 1)}}}{{g/s}} for 4-shallow, paired differences of "
-                      f"${f(rgv('2', FIX)['water_rate_g_s']['hodges_lehmann_estimate'], 1)}$ and "
-                      f"${f(rgv('2', SHL)['water_rate_g_s']['hodges_lehmann_estimate'], 1)}$~\\si{{g/s}}"),
     ("4-RG R2 back-off", f"The reference spends {f(rgp('2')['depth_adaptation']['all']['time_at_floor_pct'], 1)}\\% of the time at its "
                          f"\\SI{{{f(1000 * RGP['R2']['d_min'], 0)}}}{{mm}} floor, with a mean boom depth of \\SI{{{f(ga('2')['boom_depth_mean_mm'], 1)}}}{{mm}}, "
                          f"and the thermal margin is the binding one on {f(100 * ga('2')['gov_backoff_trigger_T_frac'], 1)}\\% of the back-off "
                          f"steps (the torque margin on {f(100 * ga('2')['gov_backoff_trigger_tau_frac'], 1)}\\%"),
     ("4-RG R1", f"4-RG reaches {f(rgp('1')['success_rate_pct'], 1)}\\% ({f(rgd('1')['success_rate_pct'], 0)}\\% on draw~2), and lift-off is its only "
-                f"failure mode. It does not differ significantly from the fixed schedule in success ({bc('1', FIX)} discordant scenarios, "
-                f"$p_{{\\mathrm{{Holm}}}} = {p3(rgv('1', FIX)[mc]['p_holm'])}$) but captures "
+                f"failure mode. Its success is lower than that of the fixed schedule in {rgv('1', FIX)[mc]['other_only_success_c'] + rgv2('1', FIX)['success_mcnemar_exact']['other_only_success_c']} "
+                f"of 100 scenarios across both draws and never higher ({bc('1', FIX)}, $p_{{\\mathrm{{Holm}}}} = {p3(rgv('1', FIX)[mc]['p_holm'])}$ on the primary draw), but it captures "
                 f"\\SI{{{f(rgv('1', FIX)['water_rate_g_s']['hodges_lehmann_estimate'], 1)}}}{{g/s}} more water "
                 f"($[{f(rgv('1', FIX)['water_rate_g_s']['hodges_lehmann_95ci'][0], 1)}, {f(rgv('1', FIX)['water_rate_g_s']['hodges_lehmann_95ci'][1], 1)}]$, "
                 f"$p_{{\\mathrm{{Holm}}}} = {p3(rgv('1', FIX)['water_rate_g_s']['p_holm'])}$), and it succeeds in "
@@ -556,32 +654,7 @@ KEY = [
                    f"Regime~1 episodes, against {rgc('1', CBF)['a12_audit']['true_17p5N_violation_episodes']} for controller~4 and none for the fixed schedule"),
     ("4-RG forensics", f"Trace forensics pass all {RG['trace_forensics']['n_gated']} gated checks"),
     # MuJoCo replay of 4-RG (multibody_crosscheck_rg.json)
-    ("MuJoCo 4-RG batch", f"none of its ten batch replays has an airborne step, including Regime~1 scenarios 10 and 26, where controller~4 had "
-                          f"{mb4['1']['airborne_steps_multibody_total']}, and its mean pitch correlation is "
-                          f"{f(mbp('1', 'batch_scenarios')['pitch_pearson_r_mean'], 3)} and {f(mbp('2', 'batch_scenarios')['pitch_pearson_r_mean'], 3)}, "
-                          f"its pitch RMSE \\SI{{{f(mbp('1', 'batch_scenarios')['pitch_rmse_deg_mean'], 3)}}}{{\\degree}} and "
-                          f"\\SI{{{f(mbp('2', 'batch_scenarios')['pitch_rmse_deg_mean'], 3)}}}{{\\degree}} and its axle-load RMSE "
-                          f"\\SI{{{f(mbp('1', 'batch_scenarios')['axle_load_rmse_N_mean'], 2)}}}{{N}} and "
-                          f"\\SI{{{f(mbp('2', 'batch_scenarios')['axle_load_rmse_N_mean'], 2)}}}{{N}} in Regimes~1 and~2"),
-    ("MuJoCo 4-RG lift-off", f"MuJoCo reports {mbp('1', 'all_replayed')['airborne_steps_multibody_total'] - mbp('1', 'batch_scenarios')['airborne_steps_multibody_total']} "
-                             f"airborne steps in {mbp('1', 'all_replayed')['airborne_episodes_multibody'] - mbp('1', 'batch_scenarios')['airborne_episodes_multibody']} "
-                             f"episodes where the planar model has {mbp('1', 'all_replayed')['liftoff_steps_batched_total'] - mbp('1', 'batch_scenarios')['liftoff_steps_batched_total']} "
-                             f"lift-off steps in {mbp('1', 'all_replayed')['liftoff_episodes_batched'] - mbp('1', 'batch_scenarios')['liftoff_episodes_batched']}, "
-                             f"and on Regime~2 scenario 32 the planar model has {mbrow[('2', 32)]['liftoff_steps_batched']} lift-off steps that MuJoCo does not reproduce"),
     # zero-fit envelope and ice-morphology validity boundary (experimental_envelope_anchor.json)
-    ("abstract anchor", f"contains {AFULL['summary']['measured_mean_inside_envelope']} of {AFULL['summary']['n_comparisons']} measured blade-force "
-                        f"means, but the largest simulated strength lies {f(ager['saturated_ucs_over_simulated_max'], 0)} times below that of ice-cemented regolith"),
-    ("anchor grid", f"on a {APA['grid']['points_per_dimension']}-point grid over each published GRC-3 bound \\cite{{he2013,dewoolkar2018}} (bulk density, "
-                    f"friction angle, cohesion \\SIrange{{{g(APA['bounds']['cohesion_full_triaxial_Pa'][0] / 1000)}}}{{{g(APA['bounds']['cohesion_full_triaxial_Pa'][1] / 1000)}}}{{kPa}} "
-                    f"and the unmeasured blade friction $\\delta\\in[{APA['bounds']['delta_over_phi'][0]:g}\\phi, {APA['bounds']['delta_over_phi'][1]:g}\\phi]$)"),
-    ("anchor trend", f"the median horizontal force rises from {f(AFULL['trend']['median_F_x_N_by_rake'][0], 1)} to "
-                     f"{f(AFULL['trend']['median_F_x_N_by_rake'][1], 1)} to \\SI{{{f(AFULL['trend']['median_F_x_N_by_rake'][2], 1)}}}{{N}}, but at only "
-                     f"{f(100 * AFULL['trend']['F_x_rising_frac_of_grid_points'], 1)}\\% of the individual grid points"),
-    ("anchor dry", f"$c\\le\\SI{{{f(APA['bounds']['cohesion_dry_low_sub_envelope_Pa'][1] / 1000, 1)}}}{{kPa}}$, the surrogate under-predicts the horizontal "
-                   f"force at \\ang{{20}} and \\ang{{30}} (envelope maxima {f(ADRY['by_width']['union']['20']['F_x_N']['max'], 1)} and "
-                   f"\\SI{{{f(ADRY['by_width']['union']['30']['F_x_N']['max'], 1)}}}{{N}} against {f(ameas['20']['F_x_mean_N'], 0)} and "
-                   f"\\SI{{{f(ameas['30']['F_x_mean_N'], 0)}}}{{N}}) and only {ADRY['summary']['measured_mean_inside_envelope']} of the "
-                   f"{ADRY['summary']['n_comparisons']} means remain inside"),
     ("anchor c_eff", f"spans {f(apool['c_eff_start_Pa'][0] / 1000, 2)}--\\SI{{{f(apool['c_eff_start_Pa'][1] / 1000, 1)}}}{{kPa}} over both regimes and "
                      f"draws and reaches \\SI{{{f(apool['c_eff_at_cobble_max_Pa'] / 1000, 1)}}}{{kPa}} at a cobble, a Mohr--Coulomb compressive strength "
                      f"equivalent of at most \\SI{{{f(apool['ucs_equivalent_max_at_cobble_MPa'], 3)}}}{{MPa}}"),
@@ -590,14 +663,14 @@ KEY = [
                        f"{f(aric['cone_index_ratio_ice_cemented_over_unsintered'], 1)}$\\times$ with ice cementation"),
     ("anchor Gertsch", f"Ice-saturated JSC-1 at {f(alit['gertsch_2006_2008']['ice_wt_pct_saturated'], 1)}~wt\\% ice, inside the simulated ice range, "
                        f"reaches an unconfined compressive strength of {g(alit['gertsch_2006_2008']['saturated_UCS_MPa'][0])}--"
-                       f"\\SI{{{g(alit['gertsch_2006_2008']['saturated_UCS_MPa'][1])}}}{{MPa}} \\cite{{gertsch2006}}, "
+                       f"\\SI{{{g(alit['gertsch_2006_2008']['saturated_UCS_MPa'][1])}}}{{MPa}} \\cite{{gertsch2008}}, "
                        f"{f(ager['saturated_ucs_over_simulated_max'], 0)}$\\times$ the largest simulated equivalent"),
 ]
 if "--print-keys" in sys.argv:
     for _d, _s in KEY:
         print(f"KEY {_d}: {_s}")
 
-MAIN_ONLY = ("abstract", "pending", "balance", "72 N lift-off", "72 N success")   # must be in main.tex itself
+MAIN_ONLY = ("abstract", "data availability", "balance", "72 N lift-off", "72 N success", "phase R", "stress", "governor")   # must be in main.tex itself
 for desc, s in KEY:
     if any(w in desc for w in MAIN_ONLY):
         check(s in tex_main, f"[C] {desc} (main.tex): '{s[:150]}'")
@@ -616,13 +689,12 @@ check(R2[FIX]["liftoff_free_pct"] == 100.0, "[C2] fixed schedule: no R2 episode 
 check(int(_ot.all(0).sum()) == ot_scen, "[C2] fixed R2 over-temperature: the same scenarios for every noise seed")
 check(R2[CBF]["success_rate_pct"] == R2[ABL]["success_rate_pct"] and min(R2[CBF]["liftoff_free_pct"], R2[ABL]["liftoff_free_pct"]) > 90.0,
       "[C2] barrier: R2 success unchanged, lift-off rare with and without it")
-check(not ab2["liftoff_steps"]["significant_holm_and_practical"] and ab2["liftoff_steps"]["practically_negligible"]
-      and ab2["liftoff_steps"]["p_holm"] >= 0.05, "[C2] R2 barrier lift-off effect practically negligible, not significant (stated)")
 check(ab2["stall_steps"]["practically_negligible"] and ab1["stall_steps"]["p_holm"] < 0.05, "[C2] barrier stall effect: R2 negligible, R1 significant (stated)")
 check(all(ab1[q]["p_holm"] >= 0.05 for q in ("liftoff_steps",)) and ab1[mc]["p_holm"] >= 0.05, "[C2] R1 barrier effects not significant (stated)")
-check(Q2[CBF]["liftoff_steps"] < Q2[ABL]["liftoff_steps"], "[C2] barrier reduces draw-2 lift-off (stated)")
-check(CB["comparison_closed_form_bound_vs_17p5"]["cobble_impact_liftoff_eliminated"] is True and hi["success_rate_pct"] == lo["success_rate_pct"]
-      and hi["stall_free_pct"] == lo["stall_free_pct"], "[C2] 72 N: lift-off eliminated, success and stall-free unchanged (stated)")
+check(CB["comparison_closed_form_bound_vs_17p5"]["cobble_impact_liftoff_eliminated"] is True
+      and all(rs("2", d, "reserve", "liftoff_free_pct") == 100.0 and rmc("2", d)["p_value"] >= 0.05 for d in (1, 2))
+      and all((rmc("1", d)["ref_only_success_b"], rmc("1", d)["other_only_success_c"]) == (13, 0) for d in (1, 2)),
+      "[C2] 72 N: R2 lift-off eliminated, R2 success not significantly different; R1 13/0 on both draws (stated)")
 check(DIR["benchmark_rotation_sense"] == "down_cutting_mirror_pair" and all(x["diverged"] for x in ol_up)
       and not any(x["diverged"] for x in ol_dn), "[C2] benchmark is down-cutting; every up-cutting run diverges")
 check(all(d == "delta_15_deg" and z == 0.01 for d, z, _ in dpos) and all(v > 1 for v in ratio["up_cutting_mirror_pair"]),
@@ -632,7 +704,7 @@ check(len(bat) == 10 and len(grounded) == 8 and all(r["airborne_steps_multibody"
       "[C2] MuJoCo: ten runs, eight without lift-off in either engine, no run ends behind its start")
 check(all(FC["per_regime"][r]["n_liftoff_scenarios_batched"] == 0 and FC["per_regime"][r]["airborne_steps_multibody_total"] == 0
           and FC["per_regime"][r]["n_scenarios_simulated"] == 50 for r in ("1", "2")), "[C2] controller 1: no lift-off in 50 scenarios, none in MuJoCo")
-check(min(v for c in FIM["cases"].values() for v in c["installed"]["multi_depth"]["crlb_relative_pct"]) > 30.0, "[C2] no CRLB meets the 30 % limit")
+check(min(v for c in FIM["cases"].values() for v in c["installed"]["multi_depth"]["crlb_relative_pct"]) > 30.0, "[C2] every one-sample CRLB exceeds 30 % (stated: beyond the guide line)")
 check(min(fim60_inst) > 30.0 and fim60_inst.index(min(fim60_inst)) == 1
       and min(F60["full_60hz"]["tau_tc_2s"]["multi_depth"]["bias_drift"]["crlb_relative_pct"]) > 30.0,
       "[C2] 60 Hz telemetry at the installed lag: no CRLB within 30 % under the installed and conservative noise; best is phi")
@@ -647,12 +719,11 @@ check(surge_contact["2"][1] == FIX and surge_n == 0, "[C2] surge: largest under 
 check(all(v == 0.0 for v in sub["equivalence_max_abs_diff_one_substep"].values())
       and mpcv["rate_limit_gamma_T_0p5"]["solver_failure_steps"] == 0 == mpcv["previous_bound_T_next_le_T_safe"]["solver_failure_steps"]
       and mpcv["rate_limit_gamma_T_0p5"]["fallback_frac"] < 0.01, "[C2] sub-step model exact with one sub-step; MPC limit without solver failure")
-check(all(len(set(v)) == 1 for v in sh_s.values()) and all(shg(r)["shallow"][k]["overtemp_free_pct"] == 100.0
-      and shg(r)["shallow"][k]["liftoff_free_pct"] == 100.0 for r in ("1", "2") for k in SHK)
-      and all(shg("2")["shallow"][k]["stall_free_pct"] == shg("2")["shallow"][k]["success_rate_pct"] for k in SHK)
+check(len(set(sh_s["1"])) == 1 and max(sh_s["2"]) - min(sh_s["2"]) < 0.5 and all(shg(r)["shallow"][k]["overtemp_free_pct"] == 100.0
+      for r in ("1", "2") for k in SHK) and SH1 == [CBF] and n_sh_lo == 1
       and len({(m["ref_only_success_b"], m["other_only_success_c"]) for m in law["2"]}) == 1 and min(m["p_holm"] for m in law["2"]) >= 0.05
       and len({(m["ref_only_success_b"], m["other_only_success_c"]) for m in point["2"]}) == 1 and max(m["p_holm"] for m in point["2"]) < 0.05
-      and all(v == sh_s["1"][0] for v in sh_d2["1"]), "[C2] shallow reference: equal success, no lift-off or over-temperature, law n.s., point significant")
+      and all(v == sh_s["1"][0] for v in sh_d2["1"]), "[C2] shallow reference: success equal within one episode, one lift-off episode (controller 4), no over-temperature, law n.s., point significant")
 check(pr["1"][CBF][GRD][mc]["p_holm"] >= 0.05 and pr["1"][CBF][GRD][mc]["ref_only_success_b"] == 0, "[C2] 3c vs 4 R1 not significant (stated)")
 check(all(C["true_state_qpcbf"][k] == 0.0 for C, k in ((R1, "N_hat_rmse_grounded_N_pooled"), (R2, "N_hat_rmse_grounded_N_pooled"),
       (Q1, "N_hat_rmse_grounded_N"), (Q2, "N_hat_rmse_grounded_N"))), "[C2] oracle axle-load error 0.0 N")
@@ -698,6 +769,7 @@ check(ga("2")["gov_backoff_trigger_T_frac"] > ga("2")["gov_backoff_trigger_tau_f
 check(rgv("1", FIX)[mc]["p_holm"] >= 0.05 and rgv("1", FIX)["water_rate_g_s"]["p_holm"] < 0.05
       and rgv("1", FIX)["water_rate_g_s"]["hodges_lehmann_95ci"][0] > 0 and rgv("1", CBF)[mc]["other_only_success_c"] == 0,
       "[C2] 4-RG R1: success not significantly different from 1, water significantly higher; never fails where 4 succeeds")
+check(rgv("1", FIX)[mc]["ref_only_success_b"] == rgv2("1", FIX)["success_mcnemar_exact"]["ref_only_success_b"] == 0, "[C2] 4-RG R1: never succeeds where 1 fails (stated)")
 check(rgc("1", FIX)["a12_audit"]["true_17p5N_violation_episodes"] == 0, "[C2] 4-RG audit: controller 1 never violates the true margin (stated)")
 check(RG["trace_forensics"]["all_pass"] is True and RG["trace_forensics"]["n_pass"] == RG["trace_forensics"]["n_gated"]
       and RG["trace_forensics"]["n_fail"] == 0, "[C2] 4-RG trace forensics: every gated check passes")
@@ -708,20 +780,45 @@ check(all(mbp(r, "batch_scenarios")["n_replayed"] == 5 and mbp(r, "batch_scenari
       and {10, 26} <= set(mbp("1", "batch_scenarios")["scenarios"]) and mb4["1"]["airborne_steps_multibody_total"] > 0
       and all(mbrow[("1", s)]["airborne_steps_multibody"] == 0 for s in (10, 26)),
       "[C2] MuJoCo 4-RG: ten batch replays, none airborne, including R1 #10 and #26 where controller 4 was airborne")
-check(mbrow[("2", 32)]["airborne_steps_multibody"] == 0 and mbrow[("2", 32)]["liftoff_steps_batched"] > 0
-      and MBR["engine"]["version"] == MB["engine"]["version"], "[C2] MuJoCo 4-RG: R2 #32 batched lift-off not reproduced; same engine version")
+check(mbp("2", "all_replayed")["liftoff_episodes_batched"] == 0 and rgp("2")["liftoff_free_pct"] == 100.0
+      and MBR["engine"]["version"] == MB["engine"]["version"], "[C2] MuJoCo 4-RG: no batched R2 lift-off; same engine version")
 check(ANC["zero_parameter_fitting"] is True and APA["zero_fitting"] is True, "[C2] anchor: no parameter fitted (stated)")
-check(AFULL["summary"]["measured_mean_inside_envelope"] == 5 and AFULL["summary"]["measured_1sd_band_overlaps_envelope"] == 6
-      and AFULL["summary"]["n_comparisons"] == 6, "[C2] anchor: five of six means inside, all six 1-SD bands overlap (stated in words)")
-_z10 = AFULL["by_width"]["union"]["10"]
-check(not _z10["F_z_check"]["measured_mean_inside_envelope"] and _z10["F_z_N"]["max"] < ameas["10"]["F_z_mean_N"]
-      and all(AFULL["by_width"]["union"][r][f"{q}_check"]["measured_mean_inside_envelope"] for r in ("10", "20", "30")
-              for q in ("F_x", "F_z") if (r, q) != ("10", "F_z")),
-      "[C2] anchor: the only mean outside is F_z at 10 deg, whose magnitude is over-predicted at every grid point (stated)")
-check(AFULL["trend"]["abs_F_z_falling_frac_of_grid_points"] == 1.0 and AFULL["trend"]["median_F_x_rising"] is True
-      and not AFULL["trend"]["F_x_rising_holds_across_grid"], "[C2] anchor: |F_z| falls with rake at every grid point; median F_x rises, not at every point")
-check(all(ADRY["by_width"]["union"][r]["F_x_N"]["max"] < ameas[r]["F_x_mean_N"] for r in ("20", "30")),
-      "[C2] anchor: dry sub-envelope under-predicts F_x at 20 and 30 deg (stated)")
+check(all(e["summary"]["published_max_inside_envelope"] == 0 and e["summary"]["uncertainty_band_overlaps_envelope"] == 4
+          and e["summary"]["n_comparisons"] == 6 for e in ENV.values()), "[C2] anchor: 0 of 6 maxima inside, 4 of 6 bands overlap, both density ranges (stated)")
+check([E1[k]["abs_Fz_over_Fx"]["min"] > FR[k]["published_ratio_of_maxima"] for k in RK] == [True] * 3
+      and all(FR[k]["that_delta_over_phi"] > 1.0 for k in RK), "[C2] anchor: force ratio over-predicted at every rake; reproducing it needs delta > phi")
+check(sum(APA["bevel_bound"]["by_rake"][k][f"{q}_check"]["published_max_inside_envelope"] for k in RK for q in ("F_x", "F_z")) == 1
+      and APA["bevel_bound"]["by_rake"]["30"]["F_x_check"]["published_max_inside_envelope"], "[C2] anchor: the bevel bound brings only F_x at 30 deg inside")
+check(ameas["10"]["F_x_max_N"] < ameas["20"]["F_x_max_N"] < ameas["30"]["F_x_max_N"] and E1["30"]["F_x_N"]["median"] < E1["10"]["F_x_N"]["median"]
+      and E1["10"]["F_z_N"]["median"] < E1["20"]["F_z_N"]["median"] < E1["30"]["F_z_N"]["median"], "[C2] anchor: rake trends (stated)")
+# phase map, stress and sensitivity runs
+dom = lambda r, k, d=1: PM["pareto_frontier"][r][f"draw{d}"]["4RG_minus_other"][k]
+check(all(dom("1", f"{k}@20mm", d)["dominated"] for k in (FIX, CBF) for d in (1, 2)), "[C2] phase map: 20 mm dominates 4-RG in R1 on both draws")
+check(all(dom("2", f"{k}@{z}mm", d)["dominates"] == (z <= 8) for k in (FIX, CBF) for z in (6, 8, 10, 12, 15) for d in (1, 2)),
+      "[C2] phase map: 4-RG dominates 6 and 8 mm in R2, no deeper cut up to 15 mm, both draws (stated)")
+check(not any(dom("2", f"{k}@{z}mm")["dominated"] for k in (FIX, CBF) for z in (6, 8, 10, 12, 15, 20)), "[C2] phase map: no constant depth dominates 4-RG in R2")
+check(all(hull("2", d)["ci95_pct"][0] <= 0.0 for d in (1, 2)) and hull("1")["ci95_pct"][1] < 0.0, "[C2] hull gap: R2 intervals include zero, R1 below zero")
+check(all(cob("1", m, k) == 100.0 for m in ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5") for k in (FIX, SHL)), "[C2] cobble sweep: shallow cuts 100 % in R1")
+cdom = lambda r: [m for m in ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5") if PM["cobble_sweep"][r]["table"][m]["4RG_minus_other"][FIX]["dominates"]]
+check(cdom("1") == ["1.0", "1.5", "2.0"] and cdom("2") == ["4.5"], "[C2] cobble sweep: factors at which 4-RG dominates the fixed schedule")
+check(all(coh(r, "3.0", FIX) == coh(r, "3.0", SHL) for r in ("1", "2")) and all(min(coh(r, "0.3", k) for r in ("1", "2")) >= 99.6 for k in (FIX, SHL, RGK)),
+      "[C2] cohesion sweep: fixed = 4-shallow at x3; at least 99.6 % at x0.3 (stated)")
+check(all(stress(r, x, f"{k}@{z}mm") >= stress(r, x, RGK) for r, x in (("1", "cohesion_x3.0"), ("2", "cohesion_x3.0"), ("1", "cobble_x4.5"), ("2", "cobble_x4.5"))
+          for k in (FIX, CBF) for z in (6, 8)), "[C2] stress runs: 6 and 8 mm at least as safe as 4-RG in every stress condition (stated)")
+_w = lambda r, x, k: PM["constant_depth_under_stress"][r]["conditions"][x]["points"][k]["water_rate_g_s"]
+check(all(_w(r, x, f"{k}@{z}mm") < _w(r, x, RGK) for r in ("1", "2") for x in ("cohesion_x3.0", "cobble_x4.5") for k in (FIX, CBF) for z in (6, 8)),
+      "[C2] stress runs: 6 and 8 mm capture less water than 4-RG (stated)")
+check(all(PM["constant_depth_under_stress"]["2"]["conditions"]["cohesion_x0.3"]["4RG_minus_other"][f"{k}@15mm"]["dominated"] for k in (FIX, CBF)),
+      "[C2] stress runs: 15 mm dominates 4-RG in R2 at x0.3 cohesion") if "4RG_minus_other" in PM["constant_depth_under_stress"]["2"]["conditions"]["cohesion_x0.3"] else None
+check(sval("2", "3.0", GRD, "success_rate_pct") > coh("2", "3.0", RGK), "[C2] cohesion x3, R2: 3c succeeds more often than 4-RG (stated)")
+check(gn(G89, "R1_cobble_own") == gn(G89, "R2_cobble_own") == 50, "[C2] governor grid: (0.8, 0.9) 50 of 50 in both regimes (stated)")
+check(EB["heat_over_supply_max"] < 1.0 and max(EA[r]["net_soil_work_over_supply_max"] for r in ("1", "2")) < 1.0, "[C2] energy balance: heat and net soil work below the supply")
+check([(e["regime"], e["controller"], e["first_step"]) for e in sorted(REV, key=lambda e: (e["first_step"], e["controller"]))]
+      == [("2", "continuous_mhe_p", 199), ("2", GRD, 201), ("2", CBF, 208), ("2", ABL, 208)] and all(e["on_cobble"] and e["stall_first"] is not None
+      and e["stall_first"] <= e["first_step"] for e in REV), "[C2] exactly four velocity reversals, all on the cobble after a front-drum stall (stated)")
+check([bool(e["front_stopped_steps"]) for e in sorted(REV, key=lambda e: (e["first_step"], e["controller"]))] == [True, False, True, True]
+      and [bool(e["stalled_in_window"]) for e in sorted(REV, key=lambda e: (e["first_step"], e["controller"]))] == [True, False, False, False],
+      "[C2] reversals: drum stop in 3a, 4 and 3b, stall in 3b, neither in 3c (stated)")
 check(ager["ice_12p7_wt_pct_inside_simulated_ice_range"] is True and aric["comparable_quantity"] is False
       and APB["cross_comparison"]["schuler_2022_2023"]["comparable_quantity"] is False
       and alit["schuler_2022_2023"]["drum_forces_published_as_plots_only"] is True,
@@ -771,12 +868,21 @@ for name in ("optionb_benchmark.json", "optionb_benchmark_draw2.json", "optionb_
              "longfox_crosscheck.json", "optionb_shallow_ref.json", "phase4_plant_verification.json",
              "trace_forensics.json",
              # controller 4-RG, its MuJoCo replay and the bounded-envelope experimental anchor
-             "optionb_reference_governor.json", "multibody_crosscheck_rg.json", "experimental_envelope_anchor.json"):
+             "optionb_reference_governor.json", "multibody_crosscheck_rg.json", "experimental_envelope_anchor.json",
+             "phase_map.json"):
     harvest(load(name))
 for r in ("1", "2"):                   # cohesion sweep: per-controller summaries (the raw points are skipped above)
     for m in S["regimes"][r]["points"].values():
         for c in m.values():
             harvest(c["summary"])
+for r in ("1", "2"):                   # phase-map tables print operating points, skipped above by their key
+    for d in ("draw1", "draw2"):
+        harvest(list(PM["pareto_frontier"][r][d]["points"].values()))
+    for x in PM["constant_depth_under_stress"][r]["conditions"].values():
+        harvest(list(x["points"].values()))
+harvest(REV)
+for r in ("1", "2"):
+    harvest([list(v) for v in sideR[r].values()])
 pool += [float(v) for v in DERIVED.values()] + [float(v) for v in CODE.values()]
 pool += [float(k) for k in LITERATURE_AND_DESIGN]
 pool_set = set(pool)

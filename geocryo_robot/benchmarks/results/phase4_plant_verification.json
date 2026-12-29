@@ -10,93 +10,93 @@
    "1ms": 1.4556453470881113e-06
   },
   "production_max_substep_s": 0.002,
-  "generated_utc": "2026-12-24T12:08:19.871350+00:00",
-  "section_runtime_s": 46.74132323265076
+  "generated_utc": "2026-12-29T10:09:49.236985+00:00",
+  "section_runtime_s": 27.00695514678955
  },
  "option_b_phase": "4",
  "mpc": {
   "rate_limit_gamma_T_0p5": {
-   "fallback_frac": 0.006666666828095913,
-   "T_s_max_K": 207.84242248535156,
+   "fallback_frac": 0.008333333767950535,
+   "T_s_max_K": 208.3292694091797,
    "solver_failure_steps": 0,
    "n_steps": 600,
    "success": false,
-   "regolith_rate_g_s": 498.0904235839844,
-   "runtime_s": 111.25593757629395
+   "regolith_rate_g_s": 1000.0001220703125,
+   "runtime_s": 61.50751852989197
   },
   "previous_bound_T_next_le_T_safe": {
-   "fallback_frac": 0.37833333015441895,
-   "T_s_max_K": 211.0382080078125,
+   "fallback_frac": 0.3216666579246521,
+   "T_s_max_K": 211.45217895507812,
    "solver_failure_steps": 0,
    "n_steps": 600,
    "success": false,
-   "regolith_rate_g_s": 939.5401611328125,
-   "runtime_s": 99.94943690299988
+   "regolith_rate_g_s": 1000.0003051757812,
+   "runtime_s": 65.56426477432251
   },
   "scenario": {
    "regime": 2,
    "index": 32,
    "noise_seed": 7
   },
-  "generated_utc": "2026-12-24T12:11:55.707216+00:00",
-  "section_runtime_s": 212.60961771011353
+  "generated_utc": "2026-12-29T10:07:03.435599+00:00",
+  "section_runtime_s": 129.1381471157074
  },
  "conservation": {
   "R2_32_pid_baseline": {
-   "terrain_removed_kg": 20.021917366239155,
-   "payload_plus_spill_kg": 20.021912574768066,
-   "terrain_mass_relative_residual": 2.3931135801568143e-07,
-   "column_mass_residual_kg_m2": 1.4779288903810084e-12,
-   "column_energy_residual_pct": 4.201833800208377e-08,
-   "Q_cut_minus_eta_E_mech_J": 0.02294921875,
-   "Q_cut_J": 6604.462890625,
-   "regolith_rate_g_s": 667.3971557617188,
-   "runtime_s": 130.80586504936218
+   "terrain_removed_kg": 20.02021087569295,
+   "payload_plus_spill_kg": 20.020212173461914,
+   "terrain_mass_relative_residual": 6.482293759167157e-08,
+   "column_mass_residual_kg_m2": 1.3500311979441904e-12,
+   "column_energy_residual_pct": 5.6203092488604404e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.03564453125,
+   "Q_cut_J": 6576.1025390625,
+   "regolith_rate_g_s": 667.3402099609375,
+   "runtime_s": 83.69168877601624
   },
   "R2_32_mhe_qpcbf": {
-   "terrain_removed_kg": 16.62732033855638,
-   "payload_plus_spill_kg": 16.627321243286133,
-   "terrain_mass_relative_residual": 5.441223749822275e-08,
-   "column_mass_residual_kg_m2": 7.105427357601002e-14,
-   "column_energy_residual_pct": 5.474409641831425e-08,
-   "Q_cut_minus_eta_E_mech_J": 0.00146484375,
-   "Q_cut_J": 2498.676025390625,
-   "regolith_rate_g_s": 554.2440185546875,
-   "runtime_s": 97.16894483566284
+   "terrain_removed_kg": 43.97927591952353,
+   "payload_plus_spill_kg": 43.979280273437496,
+   "terrain_mass_relative_residual": 9.899920913417042e-08,
+   "column_mass_residual_kg_m2": 1.0658141036401503e-13,
+   "column_energy_residual_pct": 9.517596818999713e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.00048828125,
+   "Q_cut_J": 3485.477294921875,
+   "regolith_rate_g_s": 1000.0000610351562,
+   "runtime_s": 62.7963490486145
   },
   "R2_32_fixed_conservative": {
-   "terrain_removed_kg": 26.803865806424156,
-   "payload_plus_spill_kg": 26.80386257171631,
-   "terrain_mass_relative_residual": 1.2068066080775262e-07,
-   "column_mass_residual_kg_m2": 4.973799150320701e-14,
-   "column_energy_residual_pct": 1.437452852342712e-08,
-   "Q_cut_minus_eta_E_mech_J": 0.0087890625,
-   "Q_cut_J": 13690.57421875,
-   "regolith_rate_g_s": 893.461669921875,
-   "runtime_s": 88.15929818153381
+   "terrain_removed_kg": 26.75625305891401,
+   "payload_plus_spill_kg": 26.756251335144043,
+   "terrain_mass_relative_residual": 6.442494295206858e-08,
+   "column_mass_residual_kg_m2": 4.334310688136611e-13,
+   "column_energy_residual_pct": 1.5341746386353586e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.0107421875,
+   "Q_cut_J": 13698.822265625,
+   "regolith_rate_g_s": 891.8753662109375,
+   "runtime_s": 58.265334606170654
   },
   "R1_26_mhe_qpcbf": {
-   "terrain_removed_kg": 31.221166955838104,
-   "payload_plus_spill_kg": 31.221170974731447,
-   "terrain_mass_relative_residual": 1.2872333794955245e-07,
+   "terrain_removed_kg": 31.14573898160758,
+   "payload_plus_spill_kg": 31.145735763549805,
+   "terrain_mass_relative_residual": 1.0332257996617826e-07,
    "column_mass_residual_kg_m2": 0.0,
-   "column_energy_residual_pct": 1.7836081344664487e-08,
+   "column_energy_residual_pct": 2.489563857577365e-08,
    "Q_cut_minus_eta_E_mech_J": 0.001708984375,
-   "Q_cut_J": 2621.363525390625,
-   "regolith_rate_g_s": 5986.5595703125,
-   "runtime_s": 24.791343927383423
+   "Q_cut_J": 2605.7900390625,
+   "regolith_rate_g_s": 5971.51513671875,
+   "runtime_s": 17.388107538223267
   },
   "summary": {
    "terrain_mass_relative_residual_range": [
-    5.441223749822275e-08,
-    2.3931135801568143e-07
+    6.442494295206858e-08,
+    1.0332257996617826e-07
    ],
-   "column_mass_residual_kg_m2_max": 1.4779288903810084e-12,
-   "column_energy_residual_pct_max": 5.474409641831425e-08,
+   "column_mass_residual_kg_m2_max": 1.3500311979441904e-12,
+   "column_energy_residual_pct_max": 9.517596818999713e-08,
    "note": "the terrain height map is float32: its residual is round-off of the height sums"
   },
-  "generated_utc": "2026-12-24T12:17:50.731332+00:00",
-  "section_runtime_s": 341.9906358718872
+  "generated_utc": "2026-12-29T10:04:52.778204+00:00",
+  "section_runtime_s": 224.18487787246704
  },
  "estimator": {
   "R1_fixed_conservative": {
@@ -105,9 +105,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.39139670427833284,
-   "lag_inversion_N30_rmse_K": 8.563854342665268,
-   "runtime_s": 20.330244302749634
+   "affine_3s_rmse_K": 0.3688586086142875,
+   "lag_inversion_N30_rmse_K": 8.563934460687122,
+   "runtime_s": 14.79986047744751
   },
   "R1_mhe_p_cobble_guard": {
    "scenario_seed": 9001,
@@ -115,9 +115,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.9343064688022265,
-   "lag_inversion_N30_rmse_K": 8.564524129739834,
-   "runtime_s": 29.390761613845825
+   "affine_3s_rmse_K": 0.7399067331348527,
+   "lag_inversion_N30_rmse_K": 8.564453796131872,
+   "runtime_s": 18.240458726882935
   },
   "R1_mhe_qpcbf": {
    "scenario_seed": 9001,
@@ -125,9 +125,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.8450789317155627,
-   "lag_inversion_N30_rmse_K": 8.564385464695302,
-   "runtime_s": 32.307488203048706
+   "affine_3s_rmse_K": 0.6714275749541192,
+   "lag_inversion_N30_rmse_K": 8.564371703379212,
+   "runtime_s": 22.50506281852722
   },
   "R2_fixed_conservative": {
    "scenario_seed": 9002,
@@ -135,9 +135,9 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.6471736896963253,
-   "lag_inversion_N30_rmse_K": 2.9157039381902563,
-   "runtime_s": 99.0878791809082
+   "affine_3s_rmse_K": 0.6543318311758776,
+   "lag_inversion_N30_rmse_K": 2.9161107237009163,
+   "runtime_s": 80.83059501647949
   },
   "R2_mhe_p_cobble_guard": {
    "scenario_seed": 9002,
@@ -145,9 +145,9 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.7788668192812963,
-   "lag_inversion_N30_rmse_K": 2.9162818021226866,
-   "runtime_s": 85.3963873386383
+   "affine_3s_rmse_K": 0.7530679071271652,
+   "lag_inversion_N30_rmse_K": 2.915771530789913,
+   "runtime_s": 72.15119695663452
   },
   "R2_mhe_qpcbf": {
    "scenario_seed": 9002,
@@ -155,22 +155,22 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.7644309410252369,
-   "lag_inversion_N30_rmse_K": 2.916048134196395,
-   "runtime_s": 97.34800481796265
+   "affine_3s_rmse_K": 0.7473422742984221,
+   "lag_inversion_N30_rmse_K": 2.9156975306129533,
+   "runtime_s": 77.55789399147034
   },
   "summary": {
    "affine_3s_rmse_K_range": [
-    0.39139670427833284,
-    0.9343064688022265
+    0.3688586086142875,
+    0.7530679071271652
    ],
    "lag_inversion_N30_rmse_K_range": [
-    2.9157039381902563,
-    8.564524129739834
+    2.9156975306129533,
+    8.564453796131872
    ],
    "thermocouple": "first-order lag 2.0 s, Gaussian noise 0.5 K (NoisySensorModel, A9)"
   },
-  "generated_utc": "2026-12-24T12:24:06.834583+00:00",
-  "section_runtime_s": 365.00047159194946
+  "generated_utc": "2026-12-29T10:19:50.429608+00:00",
+  "section_runtime_s": 288.273353099823
  }
 }

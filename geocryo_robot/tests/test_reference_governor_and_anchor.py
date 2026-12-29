@@ -364,17 +364,18 @@ def test_anchor_json_literature_schema_determinism():
     J = _load(AN_JSON)
     assert list(_bad_numbers(J)) == [] and J["zero_parameter_fitting"] is True
     A, B = J["part_a_proctor_2021_blade_force_envelope"], J["part_b_ice_morphology_validity_boundary"]
-    # literature values, as published
+    # maxima +- instrument uncertainty, one cutting-edge width, measured GRC-3B strength, rake = FEE alpha
     s = A["source"]
-    assert (s["ntrs"], s["doi"], s["soil"], s["depth_m"], s["speed_m_s"], s["bucket_width_m"], s["gravity_m_s2"]) == \
-        ("20200003063", "10.1061/9780784483374.020", "GRC-3B", 0.100, 0.05, [0.216, 0.254], 9.81)
-    assert s["measured"] == {"10": {"F_x_mean_N": 157.0, "F_x_sd_N": 37.2, "F_z_mean_N": -73.0, "F_z_sd_N": 56.0},
-                             "20": {"F_x_mean_N": 198.0, "F_x_sd_N": 34.4, "F_z_mean_N": -60.0, "F_z_sd_N": 57.8},
-                             "30": {"F_x_mean_N": 208.0, "F_x_sd_N": 33.4, "F_z_mean_N": -39.0, "F_z_sd_N": 58.4}}
-    g = A["bounds"]
-    assert (g["doi"], g["bulk_density_kg_m3"], g["phi_deg"], g["phi_critical_state_deg"], g["cohesion_full_triaxial_Pa"],
-            g["cohesion_dry_low_sub_envelope_Pa"], g["delta_over_phi"]) == \
-        ("10.1061/(ASCE)AS.1943-5525.0000848", [1520.0, 1940.0], [37.8, 47.8], 38.5, [0.0, 7200.0], [0.0, 1000.0], [0.5, 0.75])
+    assert (s["ntrs"], s["doi"], s["depth_m"], s["speed_m_s"], s["cutting_edge_width_m"], s["bucket_body_width_m"], s["gravity_m_s2"]) == \
+        ("20200003063", "10.1061/9780784483374.020", 0.100, 0.05, 0.254, 0.216, 9.81)
+    assert s["measured"] == {"10": {"F_x_max_N": 157.0, "F_x_unc_N": 37.2, "F_z_max_N": -73.0, "F_z_unc_N": 56.0},
+                             "20": {"F_x_max_N": 198.0, "F_x_unc_N": 34.4, "F_z_max_N": -60.0, "F_z_unc_N": 57.8},
+                             "30": {"F_x_max_N": 208.0, "F_x_unc_N": 33.4, "F_z_max_N": -39.0, "F_z_unc_N": 58.4}}
+    assert "not a mean" in s["force_statistic"] and "not a standard deviation" in s["uncertainty_definition"]
+    g = A["grc3b"]
+    assert (g["cohesion_Pa"], g["phi_deg"], g["density_min_max_kg_m3"], g["bulk_density_primary_kg_m3"], g["delta_over_phi"]) == \
+        (0.0, 46.0, [1486.0, 1918.0], [1520.0, 1940.0], [0.5, 0.75])
+    assert not any(w in json.dumps(A) for w in ("_sd_N", "1sd", "90_minus_rake"))
     L = B["literature"]
     assert L["ricardo_2026"]["doi"] == "10.1007/s44461-026-00015-w"
     assert L["ricardo_2026"]["max_cone_index_kPa"] == {"unsintered_granular_frost": {"mean": 58.45, "sd": 14.90},
@@ -387,22 +388,21 @@ def test_anchor_json_literature_schema_determinism():
     assert (L["schuler_2022_2023"]["ntrs"], L["schuler_2022_2023"]["doi"]) == ("20210025846", "10.1061/9780784484470.037")
     assert (L["schuler_2022_2023"]["shear_vane_kPa"], L["schuler_2022_2023"]["penetrometer_kPa"]) == ([27.0, 32.0], [206.0, 226.0])
     assert B["cross_comparison"]["ricardo_2026"]["comparable_quantity"] is False
-    # schema of the envelope results
-    for cname in ("primary_alpha_equals_rake", "secondary_alpha_equals_90_minus_rake"):
-        for ename in ("dry_low_cohesion_c_0_to_1p0kPa", "full_triaxial_c_0_to_7p2kPa"):
-            e = A["conventions"][cname]["envelopes"][ename]
-            for w in ("0.216", "0.254", "union"):
-                for rake in ("10", "20", "30"):
-                    x = e["by_width"][w][rake]
-                    assert x["n_points"] == (2 if w == "union" else 1) * ea.N_GRID ** 4
-                    for comp in ("F_x_N", "F_z_N"):
-                        st = x[comp]
-                        assert st["min"] <= st["p25"] <= st["median"] <= st["p75"] <= st["max"]
-                    assert isinstance(x["F_x_check"]["measured_mean_inside_envelope"], bool)
-            assert set(e["trend"]) >= {"F_x_rising_holds_across_grid", "abs_F_z_falling_holds_across_grid"}
+    # schema of the envelope results; the counts are recomputed from the recorded ranges
+    for e in A["density_ranges"].values():
+        inside = 0
+        for rake in ("10", "20", "30"):
+            x, m = e["by_rake"][rake], s["measured"][rake]
+            assert x["alpha_deg"] == float(rake) and x["n_points"] == ea.N_GRID ** 2
+            for comp in ("F_x", "F_z"):
+                st = x[comp + "_N"]
+                assert st["min"] <= st["p25"] <= st["median"] <= st["p75"] <= st["max"]
+                hit = st["min"] <= m[comp + "_max_N"] <= st["max"]
+                assert x[comp + "_check"]["published_max_inside_envelope"] is hit
+                inside += hit
+        assert e["summary"]["published_max_inside_envelope"] == inside and e["summary"]["n_comparisons"] == 6
+    assert A["bevel_bound"]["counted_in_summary"] is False
     # deterministic: rebuilt identically from the unchanged FEE function and plant formulas
     assert _roundtrip(ea.part_a()) == A
     assert _roundtrip(ea.part_b()) == B
-    p = A["conventions"]["primary_alpha_equals_rake"]["envelopes"]["full_triaxial_c_0_to_7p2kPa"]
-    print(f"\n[P5A-8] primary convention, full GRC-3 envelope: {p['summary']}; trend {p['trend']['F_x_rising_frac_of_grid_points']:.3f} "
-          f"(F_x rising) / {p['trend']['abs_F_z_falling_frac_of_grid_points']:.3f} (|F_z| falling)")
+    print(f"\n[anchor] {A['finding']}")

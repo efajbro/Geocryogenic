@@ -135,8 +135,9 @@ def constants():
                    "solver": "backward-Euler diffusion (Thomas) + conservative Hertz-Knudsen / Knudsen FV vapor step"},
         "contact_area_m2": CONTACT_AREA, "lunar_g_overburden_m_s2": ct.LUNAR_G_THERMO,
         "eta_cut": ETA_CUT, "eta_slide": ETA_SLIDE,
-        "frictional_heating_formula": "q_j = [eta_cut tau_j omega_j + eta_slide |F_x,j| v_x] / A_contact "
-                                      "(A_contact = 0.08 m^2); eta_slide = eta_cut (same interface partition)",
+        "frictional_heating_formula": "q_j = eta max(tau_j omega_j - F_x,j v_x, 0) / A_contact "
+                                      "(A_contact = 0.08 m^2; F_x,j = soil force on drum j, + forward); eta = eta_cut = "
+                                      "eta_slide",
         "excavation_credit_omega_min_rad_s": 0.5,
         "advective_column": {"L_foot_m": L_FOOT, "refresh_rate": "v_x / L_foot",
                              "inflow": "ambient (T0, w_i0), vapor-free; open-system mass and enthalpy booked"},
