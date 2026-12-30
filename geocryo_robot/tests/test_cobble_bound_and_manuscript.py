@@ -41,7 +41,7 @@ FIG_INPUTS = {
     "fig5_cobble_trace.pdf": ["optionb_fig5_trace.json"],
     "fig6_multibody_crossval.pdf": ["multibody_crosscheck.json"],
     "fig7_scale_transfer.pdf": ["optionb_scale_transfer_sensitivity.json"],
-    "fig8_phase_map.pdf": ["phase_map.json"],
+    "fig8_phase_map.pdf": ["shallow_start_governor.json"],
 }
 
 
@@ -175,6 +175,9 @@ json.dump(p.items, open(sys.argv[1], "w"))
 '''
 
 
+NOT_IN_TABLE = ("test_learned_policy_pipeline.py", "test_learned_policy_manuscript.py")     # superseded study, every test skipped
+
+
 def test_table3_test_counts_sum_to_suite_total():
     _require_manuscript()
     with tempfile.TemporaryDirectory() as td:
@@ -192,16 +195,18 @@ def test_table3_test_counts_sum_to_suite_total():
     body = _body(open(os.path.join(PAPER, "supplementary.tex"), encoding="utf-8").read())
     tab = body[body.index("\\label{S:tab:tests}"):]
     tab = tab[:tab.index("\\end{tabular}")]
-    rows = re.findall(r"\\texttt\{(test\\_[a-z0-9\\_]+)\.py\}[^&]*& (\d+) & (\d+) \\\\", tab)
+    assert all(per.pop(f)[0] == 0 for f in NOT_IN_TABLE if f in per), "a test of the superseded study is active"
+    rows = re.findall(r"\\texttt\{(test\\_[a-z0-9\\_]+)\.py\}[^&]*& (\d+) & (\d+) & (\d+) \\\\", tab)
     got = {r[0].replace("\\_", "_") + ".py": (int(r[1]), int(r[2])) for r in rows}
-    tot = re.search(r"Total & (\d+) & (\d+) \\\\", tab)
+    tot = re.search(r"Total & (\d+) & (\d+) & (\d+) \\\\", tab)
     print(f"\n[MS-5] suite per file {per}")
     assert got == per, f"tab:tests {got} != collected {per}"
     assert tot, "Total row missing"
     n_act, n_skip = sum(a for a, _ in per.values()), sum(s for _, s in per.values())
     assert (int(tot.group(1)), int(tot.group(2))) == (n_act, n_skip)
     assert sum(a for a, _ in got.values()) == int(tot.group(1)) and sum(s for _, s in got.values()) == int(tot.group(2))
-    assert len(items) == n_act + n_skip
+    # public clone column: never more than the full tree, and it adds up
+    assert all(int(r[3]) <= int(r[1]) for r in rows) and sum(int(r[3]) for r in rows) == int(tot.group(3))
 
 
 def _members():

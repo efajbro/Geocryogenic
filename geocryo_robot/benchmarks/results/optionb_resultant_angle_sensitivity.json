@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-29T09:49:56.482083+00:00",
+  "generated_utc": "2026-12-30T11:23:13.429273+00:00",
   "option_b_phase": "4",
   "benchmark_rotation_sense": "down_cutting_mirror_pair",
   "rotation_senses": {
@@ -903,7 +903,7 @@
       "cohesion_Pa": 27000.0,
       "boom_depth_m": 0.03,
       "duration_s": 0.2,
-      "pitch_max_deg": 1.7212085185667889e+18,
+      "pitch_max_deg": 2649886257.6876273,
       "pitch_min_deg": 0.0,
       "min_axle_load_N": 0.0,
       "liftoff_steps": 1,
@@ -922,5 +922,5 @@
     "up_cutting_mirror_pair": 11.852937203844167
   },
   "conclusion": "over every tabulated delta, depth and cohesion the up-cutting pair's vertical reactions add a destabilising pitch stiffness of 2.0-11.9 k_theta, and 2 of 2 open-loop up-cutting runs nose-dive past 20 deg (after 0.20-0.60 s). The down-cutting pair's reactions are stabilising except at (delta / depth) 15 deg / 10 mm, where they are mildly destabilising (0.18-0.53 k_theta, net-stable while < 1); 0 open-loop down-cutting runs diverged. The direction of the down-cutting vertical reaction depends on delta through the sign-change depth listed above; its magnitude stays <= 0.28 P over the table.",
-  "runtime_s": 10.063581466674805
+  "runtime_s": 10.700735569000244
 }

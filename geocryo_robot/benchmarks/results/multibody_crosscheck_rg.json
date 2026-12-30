@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-29T10:09:19.531473+00:00",
+  "generated_utc": "2026-12-30T13:37:57.405164+00:00",
   "option_b_phase": "5A",
   "controller": "mhe_qpcbf_rg",
   "governor_params": {
@@ -54,7 +54,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 2.8729171752929688,
+      "wall_time_s": 3.8173813819885254,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 24.885192768027384,
@@ -82,7 +82,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 2.8937413692474365,
+      "wall_time_s": 3.407993793487549,
       "has_nan": false,
       "selected_as": "liftoff",
       "d_ref_mean_mm": 34.710197405268744,
@@ -110,7 +110,7 @@
         11.598198890686035,
         11.839630126953125
       ],
-      "wall_time_s": 2.882103204727173,
+      "wall_time_s": 3.1536145210266113,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 19.929162561893463,
@@ -138,7 +138,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 2.8625802993774414,
+      "wall_time_s": 3.3520991802215576,
       "has_nan": false,
       "selected_as": "liftoff",
       "d_ref_mean_mm": 42.299257572740316,
@@ -166,7 +166,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 2.873277187347412,
+      "wall_time_s": 3.3127665519714355,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 49.62772578001022,
@@ -194,7 +194,7 @@
         9.517830848693848,
         9.527533531188965
       ],
-      "wall_time_s": 2.871544122695923,
+      "wall_time_s": 3.304447889328003,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 15.469433749094605,
@@ -222,7 +222,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 2.93434739112854,
+      "wall_time_s": 2.9442243576049805,
       "has_nan": false,
       "selected_as": "liftoff",
       "d_ref_mean_mm": 31.018976345658302,
@@ -250,7 +250,7 @@
         15.0,
         15.0
       ],
-      "wall_time_s": 3.021919012069702,
+      "wall_time_s": 2.9169163703918457,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 23.43168164913853,
@@ -278,7 +278,7 @@
         7.930366516113281,
         7.84265661239624
       ],
-      "wall_time_s": 11.907577753067017,
+      "wall_time_s": 11.438910484313965,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 8.251985305299362,
@@ -306,7 +306,7 @@
         8.714238166809082,
         8.535748481750488
       ],
-      "wall_time_s": 11.25663709640503,
+      "wall_time_s": 11.358891725540161,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 8.590187632168332,
@@ -334,7 +334,7 @@
         7.4161763191223145,
         7.391424655914307
       ],
-      "wall_time_s": 11.176328182220459,
+      "wall_time_s": 11.096933841705322,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 8.19297407908986,
@@ -346,28 +346,28 @@
       "scenario": 32,
       "controller": "mhe_qpcbf_rg",
       "n_steps": 600,
-      "pitch_rmse_deg": 0.016446156973882704,
-      "pitch_pearson_r": 0.9602922174845111,
-      "slip_rmse": 0.014022375709173165,
-      "axle_load_rmse_N": 2.32223693029563,
-      "axle_load_rmse_front_N": 2.455537806595985,
-      "axle_load_rmse_rear_N": 2.1808032467958953,
+      "pitch_rmse_deg": 0.015980886521708714,
+      "pitch_pearson_r": 0.9782194082283228,
+      "slip_rmse": 0.019484755888829704,
+      "axle_load_rmse_N": 2.107220108573209,
+      "axle_load_rmse_front_N": 2.1145616083538057,
+      "axle_load_rmse_rear_N": 2.099852941619184,
       "airborne_steps_multibody": 0,
       "liftoff_steps_batched": 0,
-      "distance_m_batched": 1.7532403469085693,
-      "distance_m_multibody": 1.7771355700693565,
-      "grounded_pitch_rmse_deg": 0.016446156973882704,
-      "grounded_pitch_pearson_r": 0.9602922174845111,
+      "distance_m_batched": 1.6708577871322632,
+      "distance_m_multibody": 1.6806063827623927,
+      "grounded_pitch_rmse_deg": 0.015980886521708714,
+      "grounded_pitch_pearson_r": 0.9782194082283228,
       "payload_final_kg": [
-        7.915782451629639,
-        7.6963348388671875
+        7.500640869140625,
+        7.464966297149658
       ],
-      "wall_time_s": 12.286908626556396,
+      "wall_time_s": 11.07297420501709,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 8.123739597698052,
-      "depth_mean_mm": 7.605108505037303,
-      "batched_min_axle_load_N": 21.451080322265625
+      "depth_mean_mm": 7.525006772096579,
+      "batched_min_axle_load_N": 30.014892578125
     },
     {
       "regime": 2,
@@ -390,7 +390,7 @@
         8.969379425048828,
         8.81866455078125
       ],
-      "wall_time_s": 11.725146055221558,
+      "wall_time_s": 11.024342060089111,
       "has_nan": false,
       "selected_as": "batch",
       "d_ref_mean_mm": 9.063321352005005,
@@ -459,28 +459,28 @@
     "2": {
       "all_replayed": {
         "n_replayed": 5,
-        "pitch_pearson_r_mean": 0.9074274504587319,
+        "pitch_pearson_r_mean": 0.9110128886074943,
         "pitch_pearson_r_min": 0.8407881609915403,
-        "pitch_rmse_deg_mean": 0.014551745910416507,
-        "axle_load_rmse_N_mean": 1.8909588608256112,
+        "pitch_rmse_deg_mean": 0.014458691819981712,
+        "axle_load_rmse_N_mean": 1.8479554964811271,
         "airborne_episodes_multibody": 0,
         "airborne_steps_multibody_total": 0,
         "liftoff_episodes_batched": 0,
         "liftoff_steps_batched_total": 0,
-        "distance_gap_m_mean": -0.018935516806078613,
+        "distance_gap_m_mean": -0.01610619129994708,
         "n_nan_rows": 0
       },
       "batch_scenarios": {
         "n_replayed": 5,
-        "pitch_pearson_r_mean": 0.9074274504587319,
+        "pitch_pearson_r_mean": 0.9110128886074943,
         "pitch_pearson_r_min": 0.8407881609915403,
-        "pitch_rmse_deg_mean": 0.014551745910416507,
-        "axle_load_rmse_N_mean": 1.8909588608256112,
+        "pitch_rmse_deg_mean": 0.014458691819981712,
+        "axle_load_rmse_N_mean": 1.8479554964811271,
         "airborne_episodes_multibody": 0,
         "airborne_steps_multibody_total": 0,
         "liftoff_episodes_batched": 0,
         "liftoff_steps_batched_total": 0,
-        "distance_gap_m_mean": -0.018935516806078613,
+        "distance_gap_m_mean": -0.01610619129994708,
         "n_nan_rows": 0,
         "scenarios": [
           5,
@@ -526,15 +526,15 @@
     "mhe_qpcbf": {
       "1": {
         "n_replayed": 5,
-        "pitch_pearson_r_mean": 0.8240869355594823,
+        "pitch_pearson_r_mean": 0.823614830929668,
         "pitch_pearson_r_min": 0.5957548907164723,
-        "pitch_rmse_deg_mean": 0.3609750105932795,
-        "axle_load_rmse_N_mean": 26.975455091750955,
+        "pitch_rmse_deg_mean": 0.36166270322372096,
+        "axle_load_rmse_N_mean": 27.063174856334967,
         "airborne_episodes_multibody": 2,
         "airborne_steps_multibody_total": 60,
         "liftoff_episodes_batched": 2,
         "liftoff_steps_batched_total": 150,
-        "distance_gap_m_mean": -0.027177718141892716,
+        "distance_gap_m_mean": -0.026788204153013417,
         "n_nan_rows": 0,
         "scenarios": [
           0,
@@ -573,9 +573,9 @@
             "liftoff_steps_batched": 71
           },
           "40": {
-            "pitch_rmse_deg": 0.0653161818321598,
-            "pitch_pearson_r": 0.9650442701620106,
-            "axle_load_rmse_N": 7.9254531395282415,
+            "pitch_rmse_deg": 0.06875464498436695,
+            "pitch_pearson_r": 0.9626837470129396,
+            "axle_load_rmse_N": 8.364051962448302,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           }
@@ -583,15 +583,15 @@
       },
       "2": {
         "n_replayed": 5,
-        "pitch_pearson_r_mean": 0.7676935666421862,
-        "pitch_pearson_r_min": 0.6172784466016806,
-        "pitch_rmse_deg_mean": 0.06177161033912422,
-        "axle_load_rmse_N_mean": 6.860586110164517,
+        "pitch_pearson_r_mean": 0.7834890849854089,
+        "pitch_pearson_r_min": 0.615199188345458,
+        "pitch_rmse_deg_mean": 0.06004591683559128,
+        "axle_load_rmse_N_mean": 6.710742180091936,
         "airborne_episodes_multibody": 0,
         "airborne_steps_multibody_total": 0,
         "liftoff_episodes_batched": 0,
         "liftoff_steps_batched_total": 0,
-        "distance_gap_m_mean": 0.0014396134414225604,
+        "distance_gap_m_mean": 0.005094058059414941,
         "n_nan_rows": 0,
         "scenarios": [
           5,
@@ -602,37 +602,37 @@
         ],
         "per_scenario": {
           "5": {
-            "pitch_rmse_deg": 0.08400056968372645,
-            "pitch_pearson_r": 0.6376169290438769,
-            "axle_load_rmse_N": 8.741678445609354,
+            "pitch_rmse_deg": 0.08401194413762342,
+            "pitch_pearson_r": 0.6374779006808489,
+            "axle_load_rmse_N": 8.742610200148498,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           },
           "15": {
-            "pitch_rmse_deg": 0.04459219342838441,
-            "pitch_pearson_r": 0.8682892472881231,
-            "axle_load_rmse_N": 5.304505625318909,
+            "pitch_rmse_deg": 0.04475975597706609,
+            "pitch_pearson_r": 0.8672207395831839,
+            "axle_load_rmse_N": 5.3203892197757865,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           },
           "25": {
-            "pitch_rmse_deg": 0.03649861617197016,
-            "pitch_pearson_r": 0.8962428510730402,
-            "axle_load_rmse_N": 4.606589926402232,
+            "pitch_rmse_deg": 0.03651104011819046,
+            "pitch_pearson_r": 0.8961617229932013,
+            "axle_load_rmse_N": 4.607223444584545,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           },
           "32": {
-            "pitch_rmse_deg": 0.060509829934322995,
-            "pitch_pearson_r": 0.8190403592042097,
-            "axle_load_rmse_N": 6.9181010288978415,
+            "pitch_rmse_deg": 0.05159280829940369,
+            "pitch_pearson_r": 0.9013858733243527,
+            "axle_load_rmse_N": 6.1414071344741075,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           },
           "45": {
-            "pitch_rmse_deg": 0.08325684247721704,
-            "pitch_pearson_r": 0.6172784466016806,
-            "axle_load_rmse_N": 8.73205552459425,
+            "pitch_rmse_deg": 0.08335403564567273,
+            "pitch_pearson_r": 0.615199188345458,
+            "axle_load_rmse_N": 8.742080901476744,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           }
@@ -699,15 +699,15 @@
       },
       "2": {
         "n_replayed": 5,
-        "pitch_pearson_r_mean": 0.9123897280033614,
-        "pitch_pearson_r_min": 0.7742762990737806,
-        "pitch_rmse_deg_mean": 0.01650562512072134,
-        "axle_load_rmse_N_mean": 1.8997082059143673,
+        "pitch_pearson_r_mean": 0.8357278748167156,
+        "pitch_pearson_r_min": 0.3909670331405513,
+        "pitch_rmse_deg_mean": 0.03323670927245764,
+        "axle_load_rmse_N_mean": 3.4708620127752474,
         "airborne_episodes_multibody": 0,
         "airborne_steps_multibody_total": 0,
         "liftoff_episodes_batched": 0,
         "liftoff_steps_batched_total": 0,
-        "distance_gap_m_mean": -0.004309086681009067,
+        "distance_gap_m_mean": 0.0005809219498903673,
         "n_nan_rows": 0,
         "scenarios": [
           5,
@@ -739,9 +739,9 @@
             "liftoff_steps_batched": 0
           },
           "32": {
-            "pitch_rmse_deg": 0.03419723382308901,
-            "pitch_pearson_r": 0.7742762990737806,
-            "axle_load_rmse_N": 3.5849839967469146,
+            "pitch_rmse_deg": 0.11785265458177052,
+            "pitch_pearson_r": 0.3909670331405513,
+            "axle_load_rmse_N": 11.440753031051315,
             "airborne_steps_multibody": 0,
             "liftoff_steps_batched": 0
           },
@@ -757,6 +757,6 @@
     }
   },
   "n_nan_rows": 0,
-  "runtime_s": 133.35740208625793,
+  "runtime_s": 137.4228765964508,
   "flag_note": "--rg mode implemented as a companion script: scripts/multibody_crosscheck.py is a SHA-256-gated source of the canonical multibody_crosscheck.json and is left byte-identical"
 }

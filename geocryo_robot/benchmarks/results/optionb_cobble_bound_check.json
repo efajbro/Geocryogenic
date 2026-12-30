@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-29T10:00:50.434925+00:00",
+ "generated_utc": "2026-12-30T11:26:27.034652+00:00",
  "regime": 2,
  "noise_seed": 7,
  "n_scenarios": 50,
@@ -243,11 +243,11 @@
    "stall_free_pct": 6.0,
    "melt_free_pct": 100.0,
    "overtemp_free_pct": 100.0,
-   "throughput_g_s": 103.20330219268799,
-   "P_elec_mean_W": 756.8554431152344,
-   "min_axle_load_N_median": 25.89891815185547,
+   "throughput_g_s": 103.20330215454102,
+   "P_elec_mean_W": 756.5763415527343,
+   "min_axle_load_N_median": 25.719268798828125,
    "drum1_cobble_episodes": 50,
-   "runtime_s": 78.49208927154541
+   "runtime_s": 83.34486865997314
   },
   "72.0": {
    "N_axle_min_N": 72.0,
@@ -259,11 +259,11 @@
    "stall_free_pct": 6.0,
    "melt_free_pct": 100.0,
    "overtemp_free_pct": 100.0,
-   "throughput_g_s": 103.20329097747803,
-   "P_elec_mean_W": 866.2523529052735,
-   "min_axle_load_N_median": 46.59678649902344,
+   "throughput_g_s": 103.20329193115235,
+   "P_elec_mean_W": 866.2238043212891,
+   "min_axle_load_N_median": 47.3013916015625,
    "drum1_cobble_episodes": 50,
-   "runtime_s": 82.29363465309143
+   "runtime_s": 120.29545044898987
   }
  },
  "bounds_N": [
@@ -275,9 +275,9 @@
   "success_rate_pct_change": 0.0,
   "mean_liftoff_steps_change": -0.1,
   "liftoff_free_pct_change": 10.0,
-  "throughput_penalty_pct": 1.0867103783507304e-05,
+  "throughput_penalty_pct": 9.906067399700902e-06,
   "cobble_impact_liftoff_eliminated": true
  },
  "method_note": "N_axle_min overridden in-process via run_optionb_benchmark.N_AXLE_MIN_N; benchmark script and benchmark JSONs unchanged",
- "runtime_s": 160.79221630096436
+ "runtime_s": 203.65714168548584
 }

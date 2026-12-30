@@ -34,8 +34,8 @@ def pb():
     return m
 
 
-def _one_step(P, omega, v=0.30, dt=1.0 / 60.0):
-    rv = rd.RoverDynamics(1, dtype=torch.float64)
+def _one_step(P, omega, v=0.30, dt=1.0 / 60.0, params=None):
+    rv = rd.RoverDynamics(1, dtype=torch.float64, params=params)
     rv.v_x[:] = v
     d = torch.tensor([0.030], dtype=torch.float64)
     P = torch.tensor([P], dtype=torch.float64)
@@ -67,11 +67,14 @@ def test_eq9_signed_work_and_step_energy_balance(P, omega, case):
     assert supply == pytest.approx(loss + dKE, rel=1e-9, abs=1e-9)
 
 
-def test_eq9_negative_raw_work_is_clipped_and_reported():
-    """A drum close to stall that is pushed forward faster than its buckets move would extract work from the soil:
-    the heat is zero, never negative, and the removed power is logged."""
+def test_eq9_near_stall_drum_does_no_negative_soil_work():
+    """A drum close to stall that is pushed forward faster than its buckets move. Eq. (3) reverses its
+    horizontal force, so the soil work is positive and nothing is clipped; the model without the reversal (v_reg_cut=None)
+    would extract work from the soil, which the clamp removes and logs."""
     P = 0.97 * rd.MOTOR_STALL_TORQUE / rd.DRUM_RADIUS
-    o, _ = _one_step((P, P), 14.0)
+    f, _ = _one_step((P, P), 14.0)
+    assert torch.all(f["P_soil_clip_d"] == 0.0) and torch.all(f["P_soil_d"] >= 0.0)
+    o, _ = _one_step((P, P), 14.0, params=rd.RoverDynamicsParams(v_reg_cut=None))
     assert 14.0 * 0.03 * rd.DRUM_RADIUS < 0.30                     # bucket speed below the travel speed
     assert float(o["P_soil_d"][0, 0]) == 0.0 and float(o["P_soil_clip_d"][0, 0]) > 0.0
     assert float(o["P_soil_d"][0, 1]) > 0.0

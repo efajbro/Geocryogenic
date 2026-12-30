@@ -10,8 +10,8 @@
    "1ms": 1.4556453470881113e-06
   },
   "production_max_substep_s": 0.002,
-  "generated_utc": "2026-12-29T10:09:49.236985+00:00",
-  "section_runtime_s": 27.00695514678955
+  "generated_utc": "2026-12-30T12:02:50.268718+00:00",
+  "section_runtime_s": 35.9929895401001
  },
  "option_b_phase": "4",
  "mpc": {
@@ -51,29 +51,29 @@
    "Q_cut_minus_eta_E_mech_J": 0.03564453125,
    "Q_cut_J": 6576.1025390625,
    "regolith_rate_g_s": 667.3402099609375,
-   "runtime_s": 83.69168877601624
+   "runtime_s": 112.2492322921753
   },
   "R2_32_mhe_qpcbf": {
-   "terrain_removed_kg": 43.97927591952353,
-   "payload_plus_spill_kg": 43.979280273437496,
-   "terrain_mass_relative_residual": 9.899920913417042e-08,
-   "column_mass_residual_kg_m2": 1.0658141036401503e-13,
-   "column_energy_residual_pct": 9.517596818999713e-08,
-   "Q_cut_minus_eta_E_mech_J": 0.00048828125,
-   "Q_cut_J": 3485.477294921875,
-   "regolith_rate_g_s": 1000.0000610351562,
-   "runtime_s": 62.7963490486145
+   "terrain_removed_kg": 42.97913694934689,
+   "payload_plus_spill_kg": 42.97914453125,
+   "terrain_mass_relative_residual": 1.7640888843051913e-07,
+   "column_mass_residual_kg_m2": 3.765876499528531e-13,
+   "column_energy_residual_pct": 9.094032521592047e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.000732421875,
+   "Q_cut_J": 3418.25244140625,
+   "regolith_rate_g_s": 999.9998779296875,
+   "runtime_s": 109.88230800628662
   },
   "R2_32_fixed_conservative": {
-   "terrain_removed_kg": 26.75625305891401,
-   "payload_plus_spill_kg": 26.756251335144043,
-   "terrain_mass_relative_residual": 6.442494295206858e-08,
-   "column_mass_residual_kg_m2": 4.334310688136611e-13,
-   "column_energy_residual_pct": 1.5341746386353586e-08,
-   "Q_cut_minus_eta_E_mech_J": 0.0107421875,
-   "Q_cut_J": 13698.822265625,
-   "regolith_rate_g_s": 891.8753662109375,
-   "runtime_s": 58.265334606170654
+   "terrain_removed_kg": 23.71803709463786,
+   "payload_plus_spill_kg": 23.718031883239746,
+   "terrain_mass_relative_residual": 2.1972304196565587e-07,
+   "column_mass_residual_kg_m2": 1.5631940186722204e-13,
+   "column_energy_residual_pct": 1.5395092652465674e-08,
+   "Q_cut_minus_eta_E_mech_J": 0.0029296875,
+   "Q_cut_J": 13213.3984375,
+   "regolith_rate_g_s": 790.6011962890625,
+   "runtime_s": 113.92132639884949
   },
   "R1_26_mhe_qpcbf": {
    "terrain_removed_kg": 31.14573898160758,
@@ -84,19 +84,19 @@
    "Q_cut_minus_eta_E_mech_J": 0.001708984375,
    "Q_cut_J": 2605.7900390625,
    "regolith_rate_g_s": 5971.51513671875,
-   "runtime_s": 17.388107538223267
+   "runtime_s": 30.377193927764893
   },
   "summary": {
    "terrain_mass_relative_residual_range": [
-    6.442494295206858e-08,
-    1.0332257996617826e-07
+    6.482293759167157e-08,
+    2.1972304196565587e-07
    ],
    "column_mass_residual_kg_m2_max": 1.3500311979441904e-12,
-   "column_energy_residual_pct_max": 9.517596818999713e-08,
+   "column_energy_residual_pct_max": 9.094032521592047e-08,
    "note": "the terrain height map is float32: its residual is round-off of the height sums"
   },
-  "generated_utc": "2026-12-29T10:04:52.778204+00:00",
-  "section_runtime_s": 224.18487787246704
+  "generated_utc": "2026-12-30T12:08:59.392506+00:00",
+  "section_runtime_s": 367.20255851745605
  },
  "estimator": {
   "R1_fixed_conservative": {
@@ -105,9 +105,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.3688586086142875,
-   "lag_inversion_N30_rmse_K": 8.563934460687122,
-   "runtime_s": 14.79986047744751
+   "affine_3s_rmse_K": 0.3688586091962348,
+   "lag_inversion_N30_rmse_K": 8.563934450968803,
+   "runtime_s": 15.503608703613281
   },
   "R1_mhe_p_cobble_guard": {
    "scenario_seed": 9001,
@@ -115,9 +115,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.7399067331348527,
-   "lag_inversion_N30_rmse_K": 8.564453796131872,
-   "runtime_s": 18.240458726882935
+   "affine_3s_rmse_K": 0.7398320812865706,
+   "lag_inversion_N30_rmse_K": 8.564451692834217,
+   "runtime_s": 20.243269205093384
   },
   "R1_mhe_qpcbf": {
    "scenario_seed": 9001,
@@ -125,9 +125,9 @@
    "n_steps": 300,
    "window_samples": 180,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.6714275749541192,
-   "lag_inversion_N30_rmse_K": 8.564371703379212,
-   "runtime_s": 22.50506281852722
+   "affine_3s_rmse_K": 0.6714837397044744,
+   "lag_inversion_N30_rmse_K": 8.564353916611353,
+   "runtime_s": 23.89556860923767
   },
   "R2_fixed_conservative": {
    "scenario_seed": 9002,
@@ -135,9 +135,9 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.6543318311758776,
-   "lag_inversion_N30_rmse_K": 2.9161107237009163,
-   "runtime_s": 80.83059501647949
+   "affine_3s_rmse_K": 0.6272911582109206,
+   "lag_inversion_N30_rmse_K": 2.915103663003358,
+   "runtime_s": 97.00907349586487
   },
   "R2_mhe_p_cobble_guard": {
    "scenario_seed": 9002,
@@ -145,9 +145,9 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.7530679071271652,
-   "lag_inversion_N30_rmse_K": 2.915771530789913,
-   "runtime_s": 72.15119695663452
+   "affine_3s_rmse_K": 0.7525742342735621,
+   "lag_inversion_N30_rmse_K": 2.915766296295728,
+   "runtime_s": 78.7258870601654
   },
   "R2_mhe_qpcbf": {
    "scenario_seed": 9002,
@@ -155,22 +155,22 @@
    "n_steps": 600,
    "window_samples": 60,
    "window_s": 3.0,
-   "affine_3s_rmse_K": 0.7473422742984221,
-   "lag_inversion_N30_rmse_K": 2.9156975306129533,
-   "runtime_s": 77.55789399147034
+   "affine_3s_rmse_K": 0.7450477259867372,
+   "lag_inversion_N30_rmse_K": 2.9156793920655164,
+   "runtime_s": 87.63986420631409
   },
   "summary": {
    "affine_3s_rmse_K_range": [
-    0.3688586086142875,
-    0.7530679071271652
+    0.3688586091962348,
+    0.7525742342735621
    ],
    "lag_inversion_N30_rmse_K_range": [
-    2.9156975306129533,
-    8.564453796131872
+    2.915103663003358,
+    8.564451692834217
    ],
    "thermocouple": "first-order lag 2.0 s, Gaussian noise 0.5 K (NoisySensorModel, A9)"
   },
-  "generated_utc": "2026-12-29T10:19:50.429608+00:00",
-  "section_runtime_s": 288.273353099823
+  "generated_utc": "2026-12-30T13:00:02.037567+00:00",
+  "section_runtime_s": 323.76256346702576
  }
 }

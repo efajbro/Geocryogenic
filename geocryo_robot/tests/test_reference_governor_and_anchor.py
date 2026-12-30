@@ -82,31 +82,34 @@ def _roundtrip(o):
 # --------------------------------------------------------------------------------------------------------------------
 
 def test_rg_causality_static(rg):
-    from geocryo_robot.brain import reference_governor as gm
-    params = [p for p in inspect.signature(gm.ScalarReferenceGovernor.update).parameters if p != "self"]
-    assert tuple(params) == gm.ALLOWED_SIGNALS
-    # the governor module names no privileged quantity in code (docstrings / comments stripped by the AST)
-    tree = ast.parse(open(inspect.getsourcefile(gm)).read())
-    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | \
-            {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)} | \
-            {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+    from geocryo_robot.brain import reference_governor as gm, reference_governor_rg2 as gm2
     forbidden = {"c_dyn", "c_dyn1", "c_dyn2", "c_dry", "x_vec", "T_surf", "T_hot", "ice_surf", "cobble_hit", "cobble_hit2",
                  "cobble_x", "drum_x", "N_true", "escaped_g", "scenario", "scen", "phi", "w_i", "rho"}
-    assert not (names & forbidden), names & forbidden
-    # the single call site in evaluate_rg passes exactly the allowed signals, built from controller-side names only
+    for mod, cls in ((gm, gm.ScalarReferenceGovernor), (gm2, gm2.StartShallowGovernor)):
+        params = [p for p in inspect.signature(cls.update).parameters if p != "self"]
+        assert sorted(params) == sorted(mod.ALLOWED_SIGNALS)
+        # the governor modules name no privileged quantity in code (docstrings / comments stripped by the AST)
+        tree = ast.parse(open(inspect.getsourcefile(mod)).read())
+        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | \
+                {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)} | \
+                {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        assert not (names & forbidden), names & forbidden
+    # the two call sites in evaluate_rg (4-RG2, 4-RG) pass exactly the allowed signals of their governor,
+    # built from controller-side names only
     src = inspect.getsource(rg.evaluate_rg)
     calls = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
              and n.func.attr == "update" and isinstance(n.func.value, ast.Name) and n.func.value.id == "gov"]
-    assert len(calls) == 1 and not calls[0].args
-    kw = {k.arg: k.value for k in calls[0].keywords}
-    assert tuple(kw) == gm.ALLOWED_SIGNALS
-    used = set()
-    for v in kw.values():
-        used |= {n.id for n in ast.walk(v) if isinstance(n, ast.Name)}
-        used |= {n.value for n in ast.walk(v) if isinstance(n, ast.Constant)}
-    assert used <= {"tau_m", "plant", "depth", "c_hat", "meas", "omega", "omega_cmd_prev", "T_hat", "h_c", "clamp_prev",
-                    "d_target"}, used
-    print(f"\n[P5A-1] governor inputs {gm.ALLOWED_SIGNALS}; call-site names {sorted(map(str, used))}")
+    assert len(calls) == 2 and not any(c.args for c in calls)
+    base = {"tau_m", "plant", "depth", "c_hat", "meas", "omega", "omega_cmd_prev", "T_hat", "h_c", "clamp_prev", "d_target"}
+    by_signals = {tuple(sorted(k.arg for k in c.keywords)): c for c in calls}
+    for mod, extra in ((gm, set()), (gm2, {"sigma_tau", "pitch_rate"})):
+        call = by_signals[tuple(sorted(mod.ALLOWED_SIGNALS))]
+        used = set()
+        for v in (k.value for k in call.keywords):
+            used |= {n.id for n in ast.walk(v) if isinstance(n, ast.Name)}
+            used |= {n.value for n in ast.walk(v) if isinstance(n, ast.Constant)}
+        assert used <= base | extra, used
+        print(f"\n[RG-1] governor inputs {mod.ALLOWED_SIGNALS}; call-site names {sorted(map(str, used))}")
 
 
 def test_rg_nominal_initialisation_and_update_law(rg):
@@ -158,7 +161,7 @@ def test_rg_causality_dynamic(rg, strength, reg, idx, n):
     # no lookahead: the first half of d_ref(t) is identical when the episode is cut at half length
     h = rg.evaluate_rg(sc, reg, 7, sm, ref, p, n_steps=n // 2, keep_dref=True)
     assert np.array_equal(h["d_ref_series_mm"], a["d_ref_series_mm"][:, : n // 2])
-    print(f"\n[P5A-1] R{reg} poisoned privileged inputs: {len(ctrl)} controller/plant outputs identical; truncation "
+    print(f"\n[RG-1] R{reg} poisoned privileged inputs: {len(ctrl)} controller/plant outputs identical; truncation "
           f"invariant; d_ref range {a['d_ref_series_mm'].min():.2f}-{a['d_ref_series_mm'].max():.2f} mm")
 
 

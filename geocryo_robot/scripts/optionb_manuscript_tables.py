@@ -619,6 +619,7 @@ def mbsum_rows():
     re-summarised read-only) and 4-RG; for Regime 1 also every 4-RG replay including its batched lift-off scenarios"""
     M = load("multibody_crosscheck_rg.json")
     ref, P = M["reference_replays_same_batch_scenarios"], M["per_regime"]
+    P2 = load("multibody_crosscheck_rg2.json")["per_regime"]
     rows = []
     for reg in ("1", "2"):
         rows.append(_mb_cells(f"R{reg}, {NAMES['fixed_conservative']}", ref["fixed_conservative"][reg]))
@@ -626,12 +627,13 @@ def mbsum_rows():
         rows.append(_mb_cells(f"R{reg}, 4-RG", P[reg]["batch_scenarios"]))
         if P[reg]["all_replayed"]["n_replayed"] > P[reg]["batch_scenarios"]["n_replayed"]:
             rows.append(_mb_cells(f"R{reg}, 4-RG incl.\\ lift-off scenarios", P[reg]["all_replayed"]))
+        rows.append(_mb_cells(f"R{reg}, 4-RG2" + (" incl.\\ lift-off scenario" if P2[reg]["all_replayed"]["n_replayed"] > 5 else ""), P2[reg]["all_replayed"]))
     return rows
 
 
-def mbrg_rows():
-    """every 4-RG MuJoCo replay (yaw-locked, noise seed 7)"""
-    M = load("multibody_crosscheck_rg.json")
+def mbrg_rows(name="multibody_crosscheck_rg.json"):
+    """every 4-RG (or 4-RG2) MuJoCo replay (yaw-locked, noise seed 7)"""
+    M = load(name)
     rows = []
     for r in M["rows"]:
         rows.append(f"R{r['regime']} \\#{r['scenario']} ({'batch' if r['selected_as'] == 'batch' else 'lift-off'}) & "
@@ -711,19 +713,6 @@ def pm_name(k):
 
 def _pm():
     return load("phase_map.json")
-
-
-def phase_rows():
-    """main text: success (primary, draw 2), water rate and pooled specific energy of every operating point"""
-    J = _pm()["pareto_frontier"]
-    rows = []
-    for k in PM_POINTS:
-        cells = [pm_name(k)]
-        for r in ("1", "2"):
-            a, b = J[r]["draw1"]["points"][k], J[r]["draw2"]["points"][k]
-            cells += [f(a["strict_success_pct"], 1), f(b["strict_success_pct"], 0), f(a["water_rate_g_s"], 1), f(a["specific_energy_J_g"], 3)]
-        rows.append(" & ".join(cells) + " \\\\")
-    return rows
 
 
 def phase_full_rows(reg):
@@ -817,18 +806,20 @@ def delta_rows():
 
 
 def energy_rows():
-    """rover-level energy balance after the correction of the sliding-heat term"""
-    E, W = _pm()["eq9_energy_balance"], _pm()["eq9_before_after"]
+    """rover-level energy balance; the aggregate rows also give the largest clipped negative soil power that the earlier,
+    irreversible form of the forward drum force needed on the same episodes"""
+    E, X = _pm()["eq9_energy_balance"], p7()["eq3_fix"]
     rows = []
     for r in ("1", "2"):
         for d, dl in (("draw1", "primary"), ("draw2", "D2")):
             for k in SW_CTRL:
-                x, w = E[f"R{r}_{d}_{k}"], W[f"R{r}_{d}_{k}"]
-                rows.append(f"R{r}, {dl} & {pm_name(k)} & {x['n_episodes']} & {f(w['heat_over_supply_max_before'], 3)} & {f(x['heat_over_supply_max'], 3)} & "
-                            f"{f(x['net_soil_work_over_supply_max'], 4)} & {x['episodes_with_clipping']} & {f(100 * x['clipped_over_supply_max'], 2)} \\\\")
-        x = E[f"R{r}_phase_map_all_blocks"]
-        rows.append(f"R{r}, all sweeps & all & {x['n_episodes']} & -- & {f(x['heat_over_supply_max'], 3)} & {f(x['net_soil_work_over_supply_max'], 4)} & "
-                    f"{x['episodes_with_clipping']} & {f(100 * x['clipped_over_supply_max'], 2)} \\\\")
+                x = E[f"R{r}_{d}_{k}"]
+                rows.append(f"R{r}, {dl} & {pm_name(k)} & {x['n_episodes']} & {f(x['heat_over_supply_max'], 4)} & "
+                            f"{f(x['net_soil_work_over_supply_max'], 5)} & {f(100 * x['clipped_over_supply_max'], 4)} & -- \\\\")
+        for lab, a, b in (("benchmark", "canonical_after", "canonical_before"), ("sweeps", "sweeps_after", "sweeps_before")):
+            x, y = X[a][f"R{r}"], X[b][f"R{r}"]
+            rows.append(f"R{r}, {lab} & all & {x['n_episodes']} & {f(x['heat_over_supply_max'], 4)} & {f(x['net_soil_work_over_supply_max'], 5)} & "
+                        f"{f(x['clipped_over_supply_max_pct'], 4)} & {f(y['clipped_over_supply_max_pct'], 2)} \\\\")
     return rows
 
 
@@ -859,12 +850,145 @@ def velocity_reversals():
     return out
 
 
+REV_CLASS = {"constant_command": "constant", "follows_command": "follows", "cobble_restart": "cobble"}
+
+
 def reversal_rows():
+    """every reversal with its class from velocity_reversals.json; identical runs of 3a and 4 are printed separately"""
+    C = {(e["controller"], e["first_step"]): e["class"] for e in load("velocity_reversals.json")["events"]}
+    X = load("optionb_fig5_trace.json")["regimes"]
     rows = []
     for e in velocity_reversals():
-        rows.append(f"R{e['regime']} & {NAMES[e['controller']]} & {e['cobble_first']}--{e['cobble_last']} & {e['stall_first']}--{e['stall_last']} & "
+        w = X[e["regime"]]["controllers"][e["controller"]]["omega_cmd"][e["first_step"]:e["first_step"] + 4]
+        rows.append(f"{NAMES[e['controller']]} & {e['cobble_first']}--{e['cobble_last']} & {e['stall_first']}--{e['stall_last']} & "
                     f"{e['first_step']}--{e['first_step'] + 3} & {', '.join(t(v, 1) for v in e['dv_mm_s'])} & "
-                    f"{', '.join(map(str, e['front_stopped_steps'])) or 'none'} \\\\")
+                    f"{', '.join(f(abs(v), 2) for v in w)} & {REV_CLASS[C[(e['controller'], e['first_step'])]]} \\\\")
+    return rows
+
+
+def refinement_rows():
+    """2 ms against 0.5 ms rover sub-steps, single-scenario runs of Regime 2 scenario 32"""
+    R = load("velocity_reversals.json")["refinement"]["controllers"]
+    lst = lambda v: ", ".join(map(str, v)) or "none"
+    return [f"{NAMES[k]} & {lst(r['events_2ms'])} & {lst(r['events_0p5ms'])} & {f(r['largest_step_2ms_mm_s'], 1)} & {f(r['largest_step_0p5ms_mm_s'], 1)} & "
+            f"{f(r['rms_diff_mm_s'], 2)} & {f(r['max_abs_diff_mm_s'], 1)} & {f(r['travel_diff_pct'], 2)} \\\\" for k, r in R.items()]
+
+
+# ---------------------------------------------------------------------------
+# start-shallow governor 4-RG2, third scenario draw, extended Regime 1 depths and the dual Regime 2 audit
+# (shallow_start_governor.json, multibody_crosscheck_rg2.json)
+P7_DEPTHS = (6, 8, 10, 12, 15, 20, 25, 30, 35)
+P7_CONST = [f"{c}@{d}mm" for c in ("1", "4") for d in P7_DEPTHS]
+P7_OTHER = ["1", "4", "3c-shallow", "4-shallow", "4-RG", "4-RG2"]
+
+
+def p7():
+    return load("shallow_start_governor.json")
+
+
+def p7_name(k):
+    if "@" in k:
+        c, d = k.split("@")
+        return f"{c} at {d[:-2]}~mm"
+    return {"1": "1 (schedule)", "4": "4 (target depth)", "3c": "3c (target depth)"}.get(k, k)
+
+
+def phase_rows():
+    """main text: success on the three draws and primary water rate of every operating point"""
+    D = p7()["draws"]
+    rows = []
+    for k in [q for q in P7_CONST if q.startswith("4@")] + P7_OTHER:      # controller 1 at constant depths: supplement
+        cells = [p7_name(k)]
+        for r in ("1", "2"):
+            a, b, c = [D[r][d]["table"][k] for d in ("draw1", "draw2", "draw3")]
+            cells += [f(a["strict_success_pct"], 1), f(b["strict_success_pct"], 0), f(c["strict_success_pct"], 1), f(a["water_rate_g_s"], 1)]
+        rows.append(" & ".join(cells) + " \\\\")
+    return rows
+
+
+def rg2_verdict_rows(reg):
+    """draw 3: every constant depth with 4-RG2 minus the point; Holm family of 32 tests per regime and draw"""
+    D = p7()["draws"][reg]["draw3"]
+    T3, V = D["table"], D["verdict"]
+    ci = lambda v, nd: f"[{t(v[0], nd)}, {t(v[1], nd)}]"
+    rows = []
+    for k, d in V["paired"].items():
+        a, m = T3[k], d["mcnemar"]
+        rows.append(f"{p7_name(k)} & {f(a['strict_success_pct'], 1)} & {f(a['water_rate_g_s'], 1)} & {f(a['specific_energy_J_g'], 3)} & "
+                    f"{t(d['success_difference_pct'], 1)} {ci(d['success_difference_ci95_pct'], 1)} & {m['ref_only_success_b']}/{m['other_only_success_c']} & "
+                    f"{pfmt3(d['mcnemar_p_holm'])} & {t(d['water_difference_g_s'], 1)} {ci(d['water_difference_ci95_g_s'], 1)} & "
+                    f"{pfmt3(d['wilcoxon_water_p_holm'])} & {'4-RG2' if d['dominates'] else ('point' if d['dominated'] else 'neither')} \\\\")
+    for k in ("4-RG", "4-RG2"):
+        a = T3[k]
+        rows.append(f"{k} & {f(a['strict_success_pct'], 1)} & {f(a['water_rate_g_s'], 1)} & {f(a['specific_energy_J_g'], 3)} & " + " & ".join(["--"] * 6) + " \\\\")
+    return rows
+
+
+def rg2_gap_rows():
+    """success above the constant-depth frontier (with time-sharing of two depths) at the water rate of 4-RG2"""
+    D = p7()
+    rows = []
+    for r in ("1", "2"):
+        for d, dl in (("draw1", "primary"), ("draw2", "draw 2"), ("draw3", "draw 3")):
+            a, g = D["draws"][r][d]["table"]["4-RG2"], D["draws"][r][d]["verdict"]["frontier_gap"]
+            rows.append(f"R{r}, {dl} & {f(a['strict_success_pct'], 1)} & {f(a['water_rate_g_s'], 1)} & " + " & ".join(
+                f"{t(g[c]['gap_pct'], 2)} [{t(g[c]['ci95_pct'][0], 2)}, {t(g[c]['ci95_pct'][1], 2)}]" for c in ("1", "4", "both")) + " \\\\")
+    a, g = D["r1_boundary"]["enlarged"]["table"]["4-RG2"], D["r1_boundary"]["enlarged_verdict"]["frontier_gap"]
+    rows.append(f"R1, primary, 3$\\times$ hopper & {f(a['strict_success_pct'], 1)} & {f(a['water_rate_g_s'], 1)} & " + " & ".join(
+        f"{t(g[c]['gap_pct'], 2)} [{t(g[c]['ci95_pct'][0], 2)}, {t(g[c]['ci95_pct'][1], 2)}]" for c in ("1", "4", "both")) + " \\\\")
+    return rows
+
+
+def rg2_stress_rows():
+    """success / water rate under the cobble and cohesion sweeps, primary scenarios, five noise seeds"""
+    S = p7()["stress"]
+    keys = ["1", "3c", "3c-shallow", "4", "4-shallow"] + [f"4@{d}mm" for d in (6, 8, 10, 12, 15, 20)] + ["4-RG", "4-RG2"]
+    cols = [("cobble", v) for v in ("1.0", "2.0", "2.5", "3.5", "4.5")] + [("cohesion", v) for v in ("0.3", "3.0")]
+    return [f"R{r} & {p7_name(k)} & " + " & ".join(f"{f(S[r][a][v][k]['strict_success_pct'], 1)} / {f(S[r][a][v][k]['water_rate_g_s'], 1)}" for a, v in cols)
+            + " \\\\" for r in ("1", "2") for k in keys]
+
+
+def boundary_rows():
+    """Regime 1 constant depths 6-35 mm: success on the three draws, and success and water with the nominal and 3x hopper"""
+    J = p7()
+    D, N, L = J["draws"]["1"], J["r1_boundary"]["nominal"]["table"], J["r1_boundary"]["enlarged"]["table"]
+    rows = []
+    for d in P7_DEPTHS:
+        cells = [f"{d}~mm"]
+        for c in ("1", "4"):
+            k = f"{c}@{d}mm"
+            cells += [f(N[k]["strict_success_pct"], 1), f(D["draw2"]["table"][k]["strict_success_pct"], 0), f(D["draw3"]["table"][k]["strict_success_pct"], 1),
+                      f(N[k]["water_rate_g_s"], 1), f(L[k]["strict_success_pct"], 1), f(L[k]["water_rate_g_s"], 1)]
+        rows.append(" & ".join(cells) + " \\\\")
+    for k in ("4", "4-RG", "4-RG2"):
+        rows.append(f"{p7_name(k)} & " + " & ".join(["--"] * 6) + f" & {f(N[k]['strict_success_pct'], 1)} & {f(D['draw2']['table'][k]['strict_success_pct'], 0)} & "
+                    f"{f(D['draw3']['table'][k]['strict_success_pct'], 1)} & {f(N[k]['water_rate_g_s'], 1)} & {f(L[k]['strict_success_pct'], 1)} & {f(L[k]['water_rate_g_s'], 1)} \\\\")
+    return rows
+
+
+def dual_rows():
+    """Regime 2, primary draw: strict success, success with the 220 K limit, mechanical-only success, vapor and water mass"""
+    D = p7()["r2_dual_thermal"]
+    keys = ["1"] + [f"1@{d}mm" for d in (6, 8, 10, 12, 15, 20)] + ["4", "4-shallow"] + [f"4@{d}mm" for d in (6, 8, 10, 12, 15, 20)] + ["4-RG", "4-RG2"]
+    rows = []
+    for k in keys:
+        a = D["draw1"][k]
+        rows.append(f"{p7_name(k)} & {f(a['strict_success_pct'], 1)} & {f(a['success_below_220K_pct'], 1)} & {f(a['mechanical_success_pct'], 1)} & "
+                    f"{f(D['draw2'][k]['mechanical_success_pct'], 0)} & {f(D['draw3'][k]['mechanical_success_pct'], 1)} & {f(a['T_s_max_K_max'], 1)} & "
+                    f"{f(a['vapor_loss_mg_per_episode'], 3)} & {f(a['net_water_g_per_episode'], 0)} & {f(a['specific_energy_J_g'], 3)} \\\\")
+    return rows
+
+
+def rg2_grid_rows():
+    """development grid of 4-RG2 (seed 9001): successes of 50, water rate and mean depth reference"""
+    G = p7()["governor"]
+    s = G["selected"]
+    rows = []
+    for x in G["development_table"]:
+        tag = "\\tn{s}" if all(x[k] == s[k] for k in s) else ""
+        rows.append(f"{f(1000 * x['d_min'], 0)}{tag} & {f(x['k_res'], 1)} & {f(1000 * x['r_up'], 0)} & " + " & ".join(
+            f"{x[r]['successes_of_50']} & {f(x[r]['water_rate_g_s_mean'], 1)} & {f(x[r]['d_ref_mean_mm'], 1)}" for r in ("R1", "R2"))
+            + f" & {x['R1']['successes_of_50'] + x['R2']['successes_of_50']} \\\\")
     return rows
 
 
@@ -876,7 +1000,10 @@ RG_TABLES = {"rg_R1": lambda: rg_rows("1"), "rg_R2": lambda: rg_rows("2"), "rg_d
                  "stress_R1": lambda: stress_rows("1"), "stress_R2": lambda: stress_rows("2"),
                  "cobble_sweep": lambda: _sweep_rows("cobble_sweep", ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5")),
                  "governor": governor_rows, "reserve": reserve_rows, "delta": delta_rows, "energy": energy_rows,
-                 "reversals": reversal_rows}
+                 "reversals": reversal_rows, "refinement": refinement_rows,
+                 "rg2_verdict_R1": lambda: rg2_verdict_rows("1"), "rg2_verdict_R2": lambda: rg2_verdict_rows("2"), "rg2_gap": rg2_gap_rows,
+                 "rg2_stress": rg2_stress_rows, "boundary": boundary_rows, "dual": dual_rows, "rg2_grid": rg2_grid_rows,
+                 "mbrg2": lambda: mbrg_rows("multibody_crosscheck_rg2.json")}
 
 ALL_TABLES = {"bound": bound_rows, "thermal_r2": thermal_r2_rows, "calibration": calibration_rows,
               "benchmark_R1": lambda: benchmark_rows("1"), "benchmark_R2": lambda: benchmark_rows("2"),

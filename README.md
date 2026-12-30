@@ -11,9 +11,11 @@ sublimation, drum payload, and the planar dynamics of a 108 kg rover whose cutti
 2 ms integration sub-step. Nine deterministic controllers, from a fixed shallow schedule to a receding-horizon MPC, are
 compared in two thermal regimes on 50 scenarios and five sensor-noise seeds. The repository also contains
 
-- a closed-loop scalar reference governor around controller 4 (controller 4-RG);
-- a phase map of safety against water production over constant cut depths, with cohesion, cobble-strength and
-  governor-threshold sensitivity runs;
+- two closed-loop reference governors around controller 4: 4-RG, which starts at the target depth, and 4-RG2, which
+  starts shallow and keeps a torque reserve for a cobble;
+- a phase map of safety against water production over constant cut depths on three scenario draws, with cohesion,
+  cobble-strength, hopper-size and governor-threshold sensitivity runs;
+- an audit of the step-to-step velocity reversals in the stored Regime 2 traces;
 - a 60 Hz Fisher-information analysis of the installed sensors;
 - a 6-DOF MuJoCo cross-check of the batched rover dynamics;
 - a zero-fit comparison of the cutting model with published GRC-3B excavation forces, together with an
@@ -30,7 +32,8 @@ geocryo_robot/
   thermo/       batched finite-volume enthalpy column: sublimation, Knudsen transport, pore-gas conduction
   env/          batched excavation plant shared by all controllers (excavation_interface.py)
   brain/        axle-load observer, QP-CBF, MHE-P laws and MPC (safety_shield.py); thermocouple estimator and
-                sensor models (latent_identifier.py); reference governor (reference_governor.py)
+                sensor models (latent_identifier.py); reference governors (reference_governor.py,
+                reference_governor_rg2.py)
   benchmarks/   strength calibration and Fisher-information analysis; results/ holds every result file the tests read
   scripts/      benchmark runners, plant verification, MuJoCo cross-check, conservation and envelope checks,
                 SHA-256 freshness manifest (artifact_hashes.py)
@@ -59,10 +62,10 @@ Ubuntu 22.04 (WSL2). No GPU is needed. On a 16 GB machine, run at most two bench
 CUDA_VISIBLE_DEVICES="" python3 -m pytest -q
 ```
 
-Expected summary on a fresh clone (about 11 minutes on the CPU above):
+Expected summary on a fresh clone (about 15 minutes on the CPU above):
 
 ```
-84 passed, 20 skipped
+95 passed, 20 skipped
 ```
 
 The command works from the repository root (the root `pytest.ini` points at `geocryo_robot/tests`) and from
@@ -141,7 +144,24 @@ python3 scripts/experimental_envelope_anchor.py             # experimental_envel
 python3 scripts/run_phase_map.py --list | xargs -P 2 -n 1 python3 scripts/run_phase_map.py --batch
 python3 scripts/run_phase_map.py --merge                    # phase_map.json
 
-# 9. Digests for the freshness gates (refuses unless every gate holds by modification time)
+# 9. Reference governor 4-RG2: development grid and selection, then the evaluation on three scenario draws, the 35 mm
+#    boundary with nominal and enlarged hoppers and the stress sweeps (resumable part files), and the MuJoCo replay.
+#    OLD = benchmarks/results of a v1.0.1 checkout after its own steps 1-8; the report compares the energy balance with it
+R=scripts/run_shallow_start_governor.py
+python3 $R --list dev_ | xargs -P 2 -n 1 python3 $R --batch
+python3 $R --select
+python3 $R --list | xargs -P 2 -n 1 python3 $R --batch
+python3 scripts/shallow_start_governor_report.py --before OLD   # shallow_start_governor.json
+MUJOCO_GL=egl python3 scripts/multibody_crosscheck_rg.py --rg2  # multibody_crosscheck_rg2.json
+
+# 10. Velocity-reversal audit with four times finer sub-steps, and drum depth before the cobble in strong soil
+for c in fixed_conservative mhe_qpcbf_no_contact continuous_mhe_p mhe_p_cobble_guard mhe_qpcbf true_state_qpcbf mpc_n5; do
+  echo "--controller $c"; done | xargs -P 2 -L 1 python3 scripts/velocity_reversal_audit.py
+python3 scripts/velocity_reversal_audit.py --merge          # velocity_reversals.json
+for n in 5 15 25 32 45; do echo "--scenario $n"; done | xargs -P 2 -L 1 python3 scripts/strong_soil_precobble_depth.py
+python3 scripts/strong_soil_precobble_depth.py --merge      # strong_soil_precobble_depth.json
+
+# 11. Digests for the freshness gates (refuses unless every gate holds by modification time)
 python3 scripts/artifact_hashes.py --record
 ```
 
@@ -157,7 +177,7 @@ Zenodo DOI: [10.5281/zenodo.25685534](https://doi.org/10.5281/zenodo.25685534)
   author  = {Hossain, Efaj},
   title   = {{GeoCryo-Dig}: a conservation-verified benchmark of deterministic controllers for the excavation of
              cryogenic lunar regolith},
-  version = {1.0.1},
+  version = {1.1.0},
   year    = {2026},
   doi     = {10.5281/zenodo.25685534},
   url     = {https://github.com/efajbro/Geocryogenic},

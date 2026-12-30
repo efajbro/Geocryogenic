@@ -57,6 +57,12 @@ GATES = {
     _RES + "multibody_crosscheck_rg.json": [_XML] + _PLANT + ["brain/reference_governor.py", "scripts/run_optionb_reference_governor.py",
                                                               "scripts/multibody_crosscheck.py", "scripts/multibody_crosscheck_rg.py"],
     _RES + "phase_map.json": _PLANT + ["brain/reference_governor.py", "scripts/phase_map_blocks.py", "scripts/run_phase_map.py"],
+    # controller 4-RG2, third scenario draw and velocity-reversal audit
+    _RES + "shallow_start_governor.json": _PLANT + ["brain/reference_governor_rg2.py", "scripts/run_shallow_start_governor.py"],
+    _RES + "multibody_crosscheck_rg2.json": [_XML] + _PLANT + ["brain/reference_governor_rg2.py", "scripts/multibody_crosscheck.py",
+                                                               "scripts/multibody_crosscheck_rg.py"],
+    _RES + "velocity_reversals.json": _PLANT + ["scripts/velocity_reversal_audit.py"],
+    _RES + "strong_soil_precobble_depth.json": _PLANT + ["scripts/strong_soil_precobble_depth.py"],
     _RES + "experimental_envelope_anchor.json": ["scripts/experimental_envelope_anchor.py", "physics/terramechanics.py",
                                                  "benchmarks/validate_empirical.py", "env/excavation_interface.py"],
 }

@@ -8,7 +8,7 @@ Reads ONLY benchmarks/results/*.json and the MuJoCo renders in paper/figures/:
   optionb_fig5_trace.json                              -> fig5_cobble_trace.pdf
   multibody_crosscheck.json + fig_multibody_render_*   -> fig6_multibody_crossval.pdf
   optionb_scale_transfer_sensitivity.json              -> fig7_scale_transfer.pdf
-  phase_map.json                               -> fig8_phase_map.pdf
+  shallow_start_governor.json                           -> fig8_phase_map.pdf
 Fig. 1 is drawn in TikZ in paper/main.tex.
 
 Usage: python3 scripts/generate_optionb_figures.py [fig2 fig3 ...]
@@ -114,7 +114,7 @@ def fig3():
 def fig4():
     """primary draw (bars, 5 noise seeds) and the second scenario draw (open diamonds, noise seed 7)"""
     B, D = load("optionb_benchmark.json"), load("optionb_benchmark_draw2.json")
-    fig, axes = plt.subplots(2, 4, figsize=(7.4, 5.2), gridspec_kw=dict(width_ratios=[1, 1, 1, 0.95]))
+    fig, axes = plt.subplots(2, 4, figsize=(7.4, 4.3), gridspec_kw=dict(width_ratios=[1, 1, 1, 0.95]))
     y = np.arange(len(ORDER))[::-1]
     dia = dict(marker="D", ms=3.6, mfc="white", mec=OI["verm"], mew=0.9, ls="none", zorder=4)
     for row, reg in enumerate(("1", "2")):
@@ -339,41 +339,55 @@ def fig7():
 
 
 def fig8():
-    """phase map: constant depths against the governor (a, d), cobble sweep (b, e), cohesion sweep (c, f)"""
-    P = load("phase_map.json")
-    st = {"fixed_conservative": (OI["black"], "s", "-", "1 fixed schedule"), "mhe_qpcbf": (OI["blue"], "o", "--", "4 at target depth"),
-          "mhe_qpcbf_shallow": (OI["green"], "^", ":", "4-shallow"), "mhe_qpcbf_rg": (OI["verm"], "D", "-", "4-RG")}
-    depths = (6, 8, 10, 12, 15, 20)
-    fig, axes = plt.subplots(2, 3, figsize=(7.4, 4.5), gridspec_kw=dict(width_ratios=[1.35, 1, 0.8]))
+    """phase map: constant depths against the governors (a, d), cobble sweep (b, e), cohesion sweep (c, f)"""
+    J = load("shallow_start_governor.json")
+    st = {"1": (OI["black"], "s", "-", "1 fixed schedule"), "4": (OI["blue"], "o", "--", "4 at target depth"),
+          "4-shallow": (OI["green"], "^", ":", "4-shallow"), "4-RG": (OI["orange"], "D", "-", "4-RG"), "4-RG2": (OI["verm"], "P", "-", "4-RG2")}
+    depths = {"1": (6, 8, 10, 12, 15, 20, 25, 30, 35), "2": (6, 8, 10, 12, 15, 20)}
+    fig, axes = plt.subplots(2, 3, figsize=(7.4, 4.7), gridspec_kw=dict(width_ratios=[1.45, 1, 0.75]))
     for i, reg in enumerate(("1", "2")):
-        pts = P["pareto_frontier"][reg]["draw1"]["points"]
+        pts = J["draws"][reg]["draw1"]["table"]
         a, b, c = axes[i]
-        for k, dy, va in (("fixed_conservative", -7, "top"), ("mhe_qpcbf", 5, "bottom")):
-            q = [pts[f"{k}@{d}mm"] for d in depths]
+        if reg == "1":                                             # the same runs with a hopper of three times the capacity
+            big = J["r1_boundary"]["enlarged"]["table"]
+            for k in ("1", "4"):
+                q = [big[f"{k}@{d}mm"] for d in depths["1"] if d >= 15]
+                a.plot([p["water_rate_g_s"] for p in q], [p["strict_success_pct"] for p in q], color="0.65", marker=st[k][1], ls=st[k][2],
+                       ms=3, lw=0.9, zorder=1)
+            for d in (25, 30, 35):
+                p = big[f"4@{d}mm"]
+                a.annotate(str(d), (p["water_rate_g_s"], p["strict_success_pct"]), textcoords="offset points", xytext=(5, 3), fontsize=6.5, color="0.45")
+            a.text(905, 42, "3× hopper", fontsize=6.5, color="0.45", ha="right")
+        for k in ("1", "4"):
+            q = [pts[f"{k}@{d}mm"] for d in depths[reg]]
             x, y = [p["water_rate_g_s"] for p in q], [p["strict_success_pct"] for p in q]
-            a.plot(x, y, color=st[k][0], marker=st[k][1], ls="-" if k == "fixed_conservative" else "--", ms=4, lw=1.0, mfc="white", zorder=2)
-            if reg == "2" or k == "mhe_qpcbf":
-                for d, xi, yi in zip(depths, x, y):
-                    side = reg == "2" and d == 20                  # end point of the curve: label beside the marker
-                    a.annotate(str(d), (xi, yi), textcoords="offset points", xytext=(-6, 0) if side else (0, dy),
-                               ha="right" if side else "center", va="center" if side else va, fontsize=6.5, color="0.25")
-        g, h = pts["mhe_qpcbf_rg"], pts["mhe_qpcbf_shallow"]
-        gx, gy = g["water_rate_g_s"], g["strict_success_pct"]
-        a.errorbar([gx], [gy], xerr=[[gx - g["water_rate_ci95_g_s"][0]], [g["water_rate_ci95_g_s"][1] - gx]],
-                   yerr=[[gy - g["strict_success_ci95_pct"][0]], [g["strict_success_ci95_pct"][1] - gy]], color=OI["verm"], marker="D", ms=5,
-                   lw=0.9, zorder=4)
+            a.plot(x, y, color=st[k][0], marker=st[k][1], ls=st[k][2], ms=4, lw=1.0, mfc="white", zorder=2)
+            for d, xi, yi in zip(depths[reg], x, y):
+                if reg == "1" and (d >= 20 if k == "4" else d <= 20):
+                    continue                                        # R1: the controllers coincide up to 20 mm; the cliff is labelled on controller 1
+                dx, dy, ha, va = (0, -7 if k == "1" else 5, "center", "top" if k == "1" else "bottom")
+                if reg == "1" and k == "1" or reg == "2" and d == 20:
+                    dx, dy, ha, va = -6, 0, "right", "center"
+                a.annotate(str(d), (xi, yi), textcoords="offset points", xytext=(dx, dy), ha=ha, va=va, fontsize=6.5, color="0.25")
+        for k in ("4-RG", "4-RG2"):
+            g = pts[k]
+            gx, gy = g["water_rate_g_s"], g["strict_success_pct"]
+            a.errorbar([gx], [gy], xerr=[[gx - g["water_rate_ci95_g_s"][0]], [g["water_rate_ci95_g_s"][1] - gx]],
+                       yerr=[[gy - g["strict_success_ci95_pct"][0]], [g["strict_success_ci95_pct"][1] - gy]], color=st[k][0], marker=st[k][1],
+                       ms=5 if k == "4-RG" else 6, lw=0.9, zorder=4)
+        h = pts["4-shallow"]
         a.plot([h["water_rate_g_s"]], [h["strict_success_pct"]], "^", color=OI["green"], ms=5, ls="none", zorder=3)
-        a.set_ylim(*((68, 106) if reg == "1" else (34, 112)))
+        a.set_ylim(*((38, 108) if reg == "1" else (26, 114)))
         a.set_xlabel("Water rate (g/s)", fontsize=8)
         a.set_ylabel("Strict success (%)", fontsize=8)
         a.set_title(f"({'ad'[i]}) Regime {reg}: constant depth (mm)", loc="left", fontsize=8.5)
-        cw, kh = P["cobble_sweep"][reg]["table"], P["cohesion_sweep"][reg]["table"]
         b.axvspan(2.5, 3.5, color="0.92", lw=0, zorder=0)
-        for ax, tab, keys, xs in ((b, cw, ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5"), None), (c, kh, ("0.3", "1.0", "3.0"), (0, 1, 2))):
+        S = J["stress"][reg]
+        for ax, tab, keys, xs in ((b, S["cobble"], ("1.0", "1.5", "2.0", "2.5", "3.5", "4.5"), None), (c, S["cohesion"], ("0.3", "1.0", "3.0"), (0, 1, 2))):
             xs = [float(v) for v in keys] if xs is None else xs
             for k, (col, mk, ls, _) in st.items():
-                ax.plot(xs, [tab[v]["controllers"][k]["strict_success_pct"] for v in keys], color=col, marker=mk, ls=ls, ms=4, lw=1.3,
-                        zorder=4 if k == "mhe_qpcbf_rg" else 3)
+                ax.plot(xs, [tab[v][k]["strict_success_pct"] for v in keys], color=col, marker=mk, ls=ls, ms=5 if k == "4-RG2" else 4, lw=1.3,
+                        zorder=5 if k == "4-RG2" else 3)
             ax.set_ylim(-4, 106)
         c.set_xticks((0, 1, 2))
         c.set_xticklabels(["×0.3", "×1", "×3"])
@@ -387,8 +401,8 @@ def fig8():
                 ax.spines[sp].set_visible(False)
     from matplotlib.lines import Line2D
     fig.legend(handles=[Line2D([], [], color=v[0], marker=v[1], ls=v[2], ms=4, lw=1.3, label=v[3]) for v in st.values()]
-               + [Line2D([], [], color="0.4", marker="o", mfc="white", ls="--", ms=4, lw=1.0, label="open markers: constant depth")],
-               loc="lower center", ncol=5, frameon=False, fontsize=7.5)
+               + [Line2D([], [], color="0.4", marker="o", mfc="white", ls="--", ms=4, lw=1.0, label="open: constant depth")],
+               loc="lower center", ncol=6, frameon=False, fontsize=7.2, columnspacing=1.2)
     fig.tight_layout(h_pad=1.0, w_pad=0.8, rect=(0, 0.045, 1, 1))
     save(fig, "fig8_phase_map.pdf")
 
@@ -399,7 +413,7 @@ INPUTS = {"fig2_empirical_calibration.pdf": ["calibration_report.json", "longfox
           "fig5_cobble_trace.pdf": ["optionb_fig5_trace.json"],
           "fig6_multibody_crossval.pdf": ["multibody_crosscheck.json"],
           "fig7_scale_transfer.pdf": ["optionb_scale_transfer_sensitivity.json"],
-          "fig8_phase_map.pdf": ["phase_map.json"]}
+          "fig8_phase_map.pdf": ["shallow_start_governor.json"]}
 FIG_OF = {"fig2": "fig2_empirical_calibration.pdf", "fig3": "fig3_fim_crlb_observability.pdf",
           "fig4": "fig4_optionb_controllers.pdf", "fig5": "fig5_cobble_trace.pdf", "fig6": "fig6_multibody_crossval.pdf",
           "fig7": "fig7_scale_transfer.pdf", "fig8": "fig8_phase_map.pdf"}

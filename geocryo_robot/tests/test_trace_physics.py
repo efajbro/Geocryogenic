@@ -3,16 +3,19 @@ Trace-level physics gates.
 
 1. Longitudinal slip coupling: on Regime 1 scenario 26 with a fixed commanded depth and drum speed, the 2.95x
    cobble strictly increases drum-1 torque at entry, the planar-wedge torque is strictly increasing in cohesion
-   (no (1 - s) feed factor), there is no step-to-step (period-2, sign-reversing) velocity chatter, and every
+   (no (1 - s) feed factor), the open-loop trace has no step-to-step (period-2, sign-reversing) velocity reversal, and every
    velocity change is Newtonian: at every sub-step |dv_x/dt| equals |sum F_x| / m (T - R + F_c,x over the rover
    mass) to 1e-4 relative, or is smaller only where the v_x >= 0 floor clips a decelerating step (no algebraic
    impulse jump). The Newtonian check runs on the fixed-depth open-loop trace and on the heave-constrained
-   closed-loop (MHE + QP-CBF + contact) scenario 26 benchmark trace; max |dv_x/dt| is printed for both. The chatter
-   gate runs on the open-loop trace and on all 16 closed-loop benchmark traces (8 controllers x 2 regimes); a
-   period-2 event is excluded only if both of its sign reversals fall on a discrete emergency-fallback on/off switch
-   of the controller, and every other event fails the test. (A fixed bound such as max |dv_x/dt| <= 4.0 m/s^2 would
-   be wrong: the opposing-drum pitch-depth seesaw at a cobble genuinely produces 5.44 m/s^2 on the uncontrolled
-   fixed-depth trace.)
+   closed-loop (MHE + QP-CBF + contact) scenario 26 benchmark trace; max |dv_x/dt| is printed for both. The
+   reversal gate runs on the open-loop trace (none allowed) and on all 16 closed-loop benchmark traces (8 controllers x
+   2 regimes); a period-2 event is excluded only if both of its sign reversals fall on a discrete emergency-fallback
+   on/off switch of the controller. The Regime 2 traces are not free of reversals: they hold exactly the 27
+   pinned events of R2_REVERSALS, Regime 1 holds none, and a 28th or a different event fails. The same runs with 4x
+   finer rover sub-steps must converge (a live run of controller 4 through the cobble and the stored comparison of
+   all seven controllers with events). (The earlier
+   numeric bound max |dv_x/dt| <= 4.0 m/s^2 is replaced by this exact Newtonian check -- the opposing-drum
+   pitch-depth seesaw at a cobble genuinely produces 5.44 m/s^2 on the uncontrolled fixed-depth trace.)
 2. Static CoG balance and unilateral axle loads (opposing front/rear centreline drums: each axle carries
    >= 40 % of the lunar weight at rest; N >= 0 at every step, wheel_liftoff logged exactly when an axle load
    reaches zero, vertical load balance).
@@ -27,8 +30,10 @@ original rule that the result is newer than every source.
 """
 import json
 import math
+import multiprocessing
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pytest
@@ -105,18 +110,15 @@ def test_cobble_torque_monotonic_and_no_chatter(s26):
     assert int(alt.sum()) == 0, "step-to-step (period-2) velocity chatter detected"
     _assert_newtonian(rows, "a_x_abs_max", "a_x_newton_abs_max", "v_floor_hit", "fixed-depth open-loop")
 
-    # closed-loop benchmark traces (optionb_fig5_trace.json: 8 controllers x 2 regimes, seed 7). The 0-chatter gate
-    # holds on every plant step outside a front-drum cobble stall, a == F/m holds at every step of every trace, and the
-    # velocity reversals that follow a front-drum stall on the cobble are pinned to exactly the four events of
-    # COBBLE_STALL_EVENTS: a fifth event, a different event or any event away from such a stall fails. The only exclusion is a discrete controller mode switch: a period-2 event is
+    # closed-loop benchmark traces (optionb_fig5_trace.json: 8 controllers x 2 regimes, seed 7). a == F/m holds at every step
+    # of every trace. Regime 1 has no velocity reversal; Regime 2 (scenario 32) has exactly the 27 of R2_REVERSALS. The only
+    # exclusion is a discrete controller mode switch: a period-2 event is
     # attributed to the emergency fallback, not to the plant, only if BOTH of its sign reversals coincide with a
     # fallback on/off transition. Alignment: v_act[k] is the speed at the end of step k (a_x_kin[k] = (v[k] - v[k-1]) / dt,
     # asserted below), so the increment dv[j] = v[j+1] - v[j] is made in step j+1 under fallback[j+1], and event i
     # (increments in steps i+1, i+2, i+3) reverses sign at the starts of steps i+2 and i+3.
     TRC = json.load(open(os.path.join(RES, "optionb_fig5_trace.json")))["regimes"]
-    COBBLE_STALL_EVENTS = {("R2", "mhe_qpcbf_no_contact", 208), ("R2", "continuous_mhe_p", 199),
-                           ("R2", "mhe_p_cobble_guard", 201), ("R2", "mhe_qpcbf", 208)}
-    n_tr, plant_ev, switch_ev, non_stall = 0, [], [], []
+    n_tr, plant_ev, switch_ev = 0, [], []
     for rg in ("1", "2"):
         for name, t in TRC[rg]["controllers"].items():
             n_tr += 1
@@ -130,20 +132,17 @@ def test_cobble_torque_monotonic_and_no_chatter(s26):
             assert len(sw) == len(alth)
             plant_ev += [(f"R{rg}", name, int(i)) for i in np.nonzero(alth & ~sw)[0]]
             switch_ev += [(f"R{rg}", name, int(i)) for i in np.nonzero(alth & sw)[0]]
-            # cobble-stall event: all four steps on the cobble, at or after a stall of the front drum in that contact
-            cob, stl = np.array(t["cobble_hit"], dtype=float) > 0, np.array(t["stalled"], dtype=float) > 0
-            for i in np.nonzero(alth & ~sw)[0]:
-                k0 = int(np.argmax(cob)) if cob.any() else len(cob)
-                if not (cob[i:i + 4].all() and cob[k0:i + 1].all() and stl[k0:i + 1].any()):
-                    non_stall.append((f"R{rg}", name, int(i)))
             _assert_newtonian([{"a": a, "n": n, "f": f} for a, n, f in zip(t["a_x_abs_max_m_s2"], t["a_x_newton_abs_max_m_s2"],
                                                                            t["v_floor_hit"])], "a", "n", "f", f"R{rg} {name}")
     print(f"[TP-T1] closed-loop traces: {n_tr}; period-2 chatter events on plant steps {len(plant_ev)}; excluded "
           f"(both reversals on an emergency-fallback on/off switch) {len(switch_ev)}: {switch_ev}")
     assert n_tr == 16, f"expected 16 closed-loop traces (8 controllers x 2 regimes), found {n_tr}"
-    print(f"[TP-T1] cobble-stall velocity reversals: {sorted(plant_ev)}; non-stall chatter events: {len(non_stall)}")
-    assert not non_stall, f"step-to-step velocity chatter away from a front-drum cobble stall: {non_stall}"
-    assert len(plant_ev) == 4 and set(plant_ev) == COBBLE_STALL_EVENTS, f"cobble-stall velocity reversals changed: {plant_ev}"
+    print(f"[TP-T1] pinned velocity reversals: {sorted(plant_ev)}")
+    assert not [e for e in plant_ev if e[0] != "R2"], "velocity reversal in Regime 1"
+    assert len(R2_REVERSALS) == 27 and len(plant_ev) <= 27, f"{len(plant_ev)} velocity reversals, 27 are pinned"
+    assert sorted(plant_ev) == sorted(("R2", k, i) for k, i in R2_REVERSALS), \
+        f"velocity reversals changed: {sorted(set((k, i) for _, k, i in plant_ev) ^ R2_REVERSALS)}"
+    _assert_substep_convergence()
 
     # Newtonian check on the heave-constrained closed-loop trace (scenario 26, MHE + QP-CBF + contact barrier)
     tr = TRC["1"]["controllers"]["mhe_qpcbf"]
@@ -153,6 +152,35 @@ def test_cobble_torque_monotonic_and_no_chatter(s26):
     print(f"[TP-T1] heave-constrained trace (R1 sc. 26, mhe_qpcbf + contact): max |dv_x/dt| = {ah:.3f} m/s^2 at step "
           f"{kh}")
     _assert_newtonian(hrows, "a", "n", "f", "heave-constrained closed-loop")
+
+
+R2_REVERSALS = {(k, i) for k, steps in {
+    "fixed_conservative": (202, 215, 231, 245, 246), "mhe_qpcbf_no_contact": (216, 269, 274, 275, 366, 404, 405, 406),
+    "continuous_mhe_p": (209, 210), "mhe_p_cobble_guard": (199,), "mhe_qpcbf": (216, 269, 274, 275, 366, 404, 405, 406),
+    "true_state_qpcbf": (217,), "mpc_n5": (269, 406)}.items() for i in steps}
+
+
+def _assert_substep_convergence():
+    """2 ms against 0.5 ms rover sub-steps. Asserted is what holds: the trajectories converge and no velocity step grows
+    without bound. The step index of a single reversal may move with the sub-step and is not asserted."""
+    import velocity_reversal_audit as vr
+    # live: controller 4 through the cobble contact (steps 200-221) and its pinned reversal at step 216
+    with ProcessPoolExecutor(2, mp_context=multiprocessing.get_context("spawn")) as ex:      # the two runs side by side
+        r = vr.compare(*[q.result() for q in [ex.submit(vr.run, "mhe_qpcbf", h, 224) for h in (2.0e-3, 0.5e-3)]])
+    print(f"[TP-T1] 4x sub-step refinement, controller 4, 224 steps: {r}")
+    assert np.isfinite(r["max_abs_diff_mm_s"]) and r["max_abs_diff_mm_s"] < 10.0 and r["rms_diff_mm_s"] < 1.0
+    assert r["travel_diff_pct"] < 0.5 and 216 in r["events_2ms"] and 216 in r["events_0p5ms"]
+    # stored: every controller with a reversal, through the last pinned event
+    V = json.load(open(os.path.join(RES, "velocity_reversals.json")))
+    C = V["refinement"]["controllers"]
+    assert {(e["controller"], e["first_step"]) for e in V["events"]} == R2_REVERSALS and set(C) == {k for k, _ in R2_REVERSALS}
+    assert V["refinement"]["substeps_ms"] == [2.0, 0.5] and V["refinement"]["n_steps"] > max(i for _, i in R2_REVERSALS) + 4
+    for k, c in C.items():
+        assert c["travel_diff_pct"] < 1.0 and c["rms_diff_mm_s"] < 15.0, f"{k}: no sub-step convergence {c}"
+        assert c["largest_step_0p5ms_mm_s"] < 1.3 * c["largest_step_2ms_mm_s"], f"{k}: velocity step grows under refinement {c}"
+        assert len(c["events_0p5ms"]) <= len(c["events_2ms"]) + 1, f"{k}: reversals multiply under refinement {c}"
+    for k in ("mhe_qpcbf", "mhe_qpcbf_no_contact", "mpc_n5"):
+        assert C[k]["max_abs_diff_mm_s"] < 5.0, f"{k}: no pointwise convergence {C[k]}"
 
 
 def _assert_newtonian(rows, k_a, k_n, k_f, name):

@@ -26,7 +26,15 @@ measured from the static rest attitude (drums resting on the surface, d = 0, no 
    (pre-3A: [-sigma_j P_j sin(alpha+delta), 0, +P_j cos(alpha+delta)], a sign combination no rotation sense produces);
    a non-rotating (commanded-off or stalled) drum dragged through the cut receives the implicit-Coulomb ploughing
    resistance [-sin(alpha+delta), 0, -cos(alpha+delta)] P_drag (travel direction, both drums)
-   in the drum (= chassis) frame, applied at the drum contact point (bottom of the drum). Forces are
+   in the drum (= chassis) frame, applied at the drum contact point (bottom of the drum).
+   Feed limit of the forward push: the soil can push a drum FORWARD only while its buckets sweep rearward
+   faster than the rover advances. With g_j = sigma_j sin(alpha+delta+psi_m) > 0 (the drum the soil pushes forward) and
+   the relative cutting speed u_j = r_drum omega_j - v_x g_j,
+       F_x,j = g_j P_j tanh(u_j / V_REG_CUT),
+   i.e. the full push for u_j >> V_REG_CUT (normal cutting), zero at u_j = 0 and a resistance for a drum that turns
+   slower than the rover advances; F_z,j and the rearward-pushed drum are unchanged. Its power on the soil,
+   P_j (r omega_j - v_x g_j tanh(u_j / V_REG_CUT)), is >= 0 for every omega_j, v_x >= 0, so a drum can no longer be an
+   energy source of the rover. Forces are
    rotated into the inertial frame with R_y(theta) and summed into the chassis wrench (F_c, M_c). For
    identical P_1 = P_2 the horizontal components cancel bit-exactly; because both drums are on the
    centreline (y_d = 0) there is no yaw or roll couple, and because the contact points are mirror images
@@ -175,6 +183,10 @@ OMEGA_CMD_ZERO = 1e-3              # rad/s, |omega_cmd| <= this = drum commanded
 
 # passive drum drag, retracted boom and standstill
 V_REG_DRAG = V_REG                 # m/s, half-width of the linear ramp of the passive (Coulomb) drum drag around v_x = 0
+# Speed scale of the tanh that reverses the forward cutting force of a drum turning slower than the advance.
+# Fixed a priori by the explicit 2 ms sub-step: h P_max / (M V_REG_CUT) = 0.002 x (150 N m / r_drum) / (108 kg x 0.02 m/s)
+# ~ 0.6 < 1, so the velocity feedback of the force is monotone (no numerical chatter); small against r omega in normal cutting
+V_REG_CUT = 0.02                   # m/s
 DEPTH_RETRACTED = 1e-4             # m, boom depth <= this = boom retracted: both drums are clear of the soil
 DEPTH_CLEAR_RAMP = 0.010           # m, boom depth over which the pitch / heave offset of the drum depth is faded out
 V_STANDSTILL = 5e-3                # m/s, |v_x| below this counts as standstill (evaluation metrics only)
@@ -286,6 +298,7 @@ class RoverDynamicsParams:
     slip_bisection_iters: int = 40
     slip_kary_levels: int = 4         # bisection levels resolved per batched evaluation of g
     couple_depth: bool = True          # pitch/heave change the actual drum cut depth
+    v_reg_cut: Optional[float] = V_REG_CUT   # m/s, feed limit of the forward push ; None = the force without the reversal
 
 
 class RoverDynamics:
@@ -422,7 +435,8 @@ class RoverDynamics:
 
     # ---- wrench (Eq. 1) ----
     def drum_forces_body(self, P: torch.Tensor, depth: Optional[torch.Tensor] = None,
-                         P_drag: Optional[torch.Tensor] = None) -> torch.Tensor:
+                         P_drag: Optional[torch.Tensor] = None, omega: Optional[torch.Tensor] = None,
+                         v_x: Optional[torch.Tensor] = None) -> torch.Tensor:
         """Soil force on each drum in the drum/chassis frame: [.., 2, 3].
 
         Rotating (cutting) drum j, resultant P_j of the planar-wedge FEE at its cut depth d_j: exact FEE direction on a
@@ -432,12 +446,18 @@ class RoverDynamics:
         d > 13.6 mm). Non-rotating drum dragged through the cut
         (P_drag_j > 0: commanded to stop or stalled): passive straight-blade ploughing resistance in the TRAVEL
         direction for both drums, F_x = -sin(alpha+delta) P_drag, F_z = -cos(alpha+delta) P_drag.
-        depth defaults to the current per-drum cut depth self.face_depth."""
+        depth defaults to the current per-drum cut depth self.face_depth.
+        omega [.., 2] (drum speed) and v_x [..] (travel speed): feed limit of the forward push (module docstring
+        item 1); without them the force is that of a drum cutting faster than the rover advances (static models)."""
         d = self.face_depth if depth is None else depth
         d = d.expand_as(P) if d.shape != P.shape else d
         fx, fz, _ = fee_resultant_factors(d, ALPHA_DEG, DELTA_DEG, sense=self.fee_sense)
         F = torch.zeros(*P.shape, 3, device=P.device, dtype=P.dtype)
-        F[..., 0] = self.drum_sign * P * fx
+        gx = self.drum_sign * fx
+        if omega is not None and self.p.v_reg_cut is not None:
+            u = omega.abs() * DRUM_RADIUS - v_x.unsqueeze(-1) * gx                # relative cutting speed (m/s)
+            gx = torch.where(gx > 0.0, gx * torch.tanh(u / self.p.v_reg_cut), gx)
+        F[..., 0] = P * gx
         F[..., 2] = P * fz
         if P_drag is not None:
             F[..., 0] = F[..., 0] - P_drag * self.sinA
@@ -671,8 +691,9 @@ class RoverDynamics:
                 sum_j tau_j omega_j + T v_w = sum_j (tau_j omega_j - F_x,j v_x) + T (v_w - v_x) + R v_x + dE_kin/dt - P_floor
             (wheel slip loss, rolling loss, kinetic energy, and P_floor = power of the v_x >= 0 constraint, zero at rest).
             The two drums' vertical / boom work is not part of q (reported separately as P_boom_mech). A negative raw value
-            needs omega r < v_x sin(...), i.e. a drum about to stall that is pushed through the cut faster than it turns;
-            the removed power is returned as P_soil_clip_d.
+            needed omega r < v_x sin(...), i.e. a drum about to stall that is pushed through the cut faster than it turns;
+            the force of such a drum resists the advance (drum_forces_body) and only round-off and the small
+            pitch projection of F_z are left. The removed power is returned as P_soil_clip_d.
 
         P_applied:  [B, 2] FEE resultants transmitted by ROTATING drums (N); direction from the cut depth (Eq. 1)
         omega_abs:  [B, 2] actual drum speeds (rad/s, magnitudes)
@@ -711,7 +732,7 @@ class RoverDynamics:
         dbeta = beta_dot_new - self.beta_dot
         self.beta_dot = beta_dot_new
 
-        F_cut = self.drum_forces_body(P_applied)                    # rotating drums (fixed over the step)
+        F_cut = self.drum_forces_body(P_applied, omega=omega_abs, v_x=self.v_x)    # rotating drums
         if P_drag is None:
             P_drag = torch.zeros_like(P_applied)
         drag_on = P_drag > 0.0
@@ -738,6 +759,9 @@ class RoverDynamics:
             ct, st = torch.cos(self.theta), torch.sin(self.theta)
             if sub is not None:
                 F_cut, F_drag_full, drag_on, any_drag = self._cut_substep(sub, k_sub, n_sub, beta)
+                F_body = F_cut + F_drag_full
+            else:                                           # held resultant; its feed limit follows the travel speed
+                F_cut = self.drum_forces_body(P_applied, omega=omega_abs, v_x=self.v_x)
                 F_body = F_cut + F_drag_full
             # regularised Coulomb drag of non-rotating drums: full while moving, linear ramp in v_x below V_REG_DRAG
             if any_drag:
@@ -902,7 +926,7 @@ class RoverDynamics:
         d_cut, face, m = self._cut_state(sub, depth, self.theta, beta, sub["Fz"])
         self.face_depth = face                                           # FEE direction of drum_forces_body
         sub["cur"] = (d_cut, m)
-        F_cut = self.drum_forces_body(m["P_cut"])
+        F_cut = self.drum_forces_body(m["P_cut"], omega=m["omega_act"], v_x=self.v_x)
         F_drag_full = self.drum_forces_body(torch.zeros_like(m["P_cut"]), P_drag=m["P_drag"])
         drag_on = m["P_drag"] > 0.0
         return F_cut, F_drag_full, drag_on, bool(drag_on.any())

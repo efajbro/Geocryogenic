@@ -1,0 +1,88 @@
+{
+ "regime": 2,
+ "cohesion_multiplier": 3.0,
+ "noise_seed": 7,
+ "window_steps": 20,
+ "scenarios": {
+  "5": {
+   "mhe_p_cobble_guard": {
+    "cobble_step": 380,
+    "stall_steps": 0,
+    "depth_before_mm": 1.2500000651925802,
+    "torque_before_Nm": 12.290020322799682,
+    "cohesion_before_kPa": 35.380773437500004
+   },
+   "mhe_qpcbf": {
+    "cobble_step": 381,
+    "stall_steps": 7,
+    "depth_before_mm": 14.192026481032372,
+    "torque_before_Nm": 116.41687126159668,
+    "cohesion_before_kPa": 35.30898046875
+   }
+  },
+  "15": {
+   "mhe_p_cobble_guard": {
+    "cobble_step": 370,
+    "stall_steps": 5,
+    "depth_before_mm": 22.057109232991934,
+    "torque_before_Nm": 105.11911277770996,
+    "cohesion_before_kPa": 21.643962890625
+   },
+   "mhe_qpcbf": {
+    "cobble_step": 371,
+    "stall_steps": 8,
+    "depth_before_mm": 24.68388732522726,
+    "torque_before_Nm": 116.24240455627441,
+    "cohesion_before_kPa": 21.70989453125
+   }
+  },
+  "25": {
+   "mhe_p_cobble_guard": {
+    "cobble_step": 320,
+    "stall_steps": 5,
+    "depth_before_mm": 22.559743002057076,
+    "torque_before_Nm": 105.49117393493653,
+    "cohesion_before_kPa": 21.254609375
+   },
+   "mhe_qpcbf": {
+    "cobble_step": 321,
+    "stall_steps": 8,
+    "depth_before_mm": 24.954247195273638,
+    "torque_before_Nm": 115.37204780578614,
+    "cohesion_before_kPa": 21.330177734375
+   }
+  },
+  "32": {
+   "mhe_p_cobble_guard": {
+    "cobble_step": 192,
+    "stall_steps": 0,
+    "depth_before_mm": 1.0000000707805157,
+    "torque_before_Nm": 14.024873971939087,
+    "cohesion_before_kPa": 50.88166796875
+   },
+   "mhe_qpcbf": {
+    "cobble_step": 193,
+    "stall_steps": 6,
+    "depth_before_mm": 8.886667340993881,
+    "torque_before_Nm": 116.3099552154541,
+    "cohesion_before_kPa": 50.85287890625
+   }
+  },
+  "45": {
+   "mhe_p_cobble_guard": {
+    "cobble_step": 263,
+    "stall_steps": 0,
+    "depth_before_mm": 1.1250000796280801,
+    "torque_before_Nm": 9.467810153961182,
+    "cohesion_before_kPa": 37.81270703125
+   },
+   "mhe_qpcbf": {
+    "cobble_step": 264,
+    "stall_steps": 6,
+    "depth_before_mm": 13.135016290470958,
+    "torque_before_Nm": 116.3388858795166,
+    "cohesion_before_kPa": 37.60020703125
+   }
+  }
+ }
+}

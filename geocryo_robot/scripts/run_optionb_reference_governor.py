@@ -46,9 +46,11 @@ import torch                                                                    
 import run_optionb_benchmark as ob                                                   # noqa: E402
 from geocryo_robot.brain.reference_governor import (                                 # noqa: E402
     ScalarReferenceGovernor, ReferenceGovernorParams, ALLOWED_SIGNALS)
+from geocryo_robot.brain.reference_governor_rg2 import StartShallowGovernor, StartShallowParams   # noqa: E402
 from geocryo_robot.physics import rover_dynamics as rd                               # noqa: E402
 
 KEY = "mhe_qpcbf_rg"
+KEY2 = "mhe_qpcbf_rg2"           # start-shallow governor + 3c cobble guard (scripts/run_shallow_start_governor.py)
 LABEL = "4-RG. MHE + QP-CBF + contact + scalar reference governor"
 DEVICE = ob.DEVICE
 OUT_DIR = ob.OUT_DIR
@@ -99,7 +101,8 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
                 return_plant=False, poison_privileged=False, keep_dref=False):
     """Controller 4 (params=None) or controller 4-RG (params = governor_params(...)) on all scenarios in one batch.
     Statement-for-statement copy of run_optionb_benchmark.evaluate(..., key="mhe_qpcbf", depth_ref="nominal") except
-    that the boom servo tracks d_ref(t) from the governor."""
+    that the boom servo tracks d_ref(t) from the governor. Params with "law": "start_shallow" select controller
+    4-RG2 (brain/reference_governor_rg2.py), whose cobble guard also overrides the boom rate like controller 3c's."""
     regime = dict(ob.REGIMES[regime_id])
     if n_steps is not None:
         regime["n_steps"] = n_steps
@@ -130,7 +133,13 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
     qp_c = ob.TorqueThermalContactQPCBF(B, plant.qp.p, dt=dt, device=DEVICE, log_infeasible=False)
     contact_active = zeros()
     d_target = plant.d_target
-    gov = None if params is None else ScalarReferenceGovernor(B, dt, ReferenceGovernorParams(**params), DEVICE)
+    rg2 = params is not None and params.get("law") == "start_shallow"
+    if rg2:
+        params = {k: v for k, v in params.items() if k != "law"}
+        gov = StartShallowGovernor(B, dt, StartShallowParams(k_c=mc["k_c"], k_g_rho=mc["k_g"] * mc["rho_nominal"], **params), DEVICE)
+        params = gov.p.as_dict()
+    else:
+        gov = None if params is None else ScalarReferenceGovernor(B, dt, ReferenceGovernorParams(**params), DEVICE)
     omega_cmd_prev = zeros()                                  # governor-side copy of the previous drum-speed command
     clamp_prev = torch.zeros(B, dtype=torch.bool, device=DEVICE)
     ctrl_ms = []
@@ -144,7 +153,7 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
     trace_envs = [] if trace_env is None else ([trace_env] if isinstance(trace_env, int) else list(trace_env))
     if trace_envs:
         trace = {"rover_static_reference": {k: float(v) for k, v in plant.rover.ref.items()},
-                 "v_cmd_m_s": plant.v_travel, "dt_s": dt, "controller": "mhe_qpcbf" if gov is None else KEY,
+                 "v_cmd_m_s": plant.v_travel, "dt_s": dt, "controller": "mhe_qpcbf" if gov is None else (KEY2 if rg2 else KEY),
                  "noise_seed": noise_seed, "depth_ref": "nominal" if gov is None else "governor"}
         if gov is not None:
             trace["gov_mode_codes"] = {str(i): m_ for i, m_ in enumerate(ScalarReferenceGovernor.MODES)}
@@ -177,6 +186,10 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
         t0 = time.perf_counter()
         if gov is None:
             d_ref = d_target
+        elif rg2:
+            d_ref, guard, gtel = gov.update(tau_m=tau_m, c_hat=c_hat, sigma_tau=sigma_tau, pitch_rate=meas["pitch_rate"],
+                                            omega_meas=meas["omega"], omega_cmd_prev=omega_cmd_prev, T_hat=T_hat, h_c=h_c,
+                                            hard_clamp_prev=clamp_prev, d_target=d_target)
         else:
             # the governor reads ONLY the ALLOWED_SIGNALS (keyword names are checked by the causality test)
             d_ref, gtel = gov.update(tau_m=tau_m, tau_pred=plant.observer.tau_pred(depth, c_hat),
@@ -192,12 +205,15 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
         d_dot, omega = u[:, 0], u[:, 1]
         fallback = info["infeasible"]
         flag = info["intervened"]
+        if rg2:                                                 # cobble guard: full-rate retraction, as in controller 3c
+            d_dot = torch.where(guard, torch.full_like(d_dot, ob.D_DOT_MIN), d_dot)
+            guard_triggers += guard.float()
         ctrl_ms.append((time.perf_counter() - t0) * 1e3)
         interventions += flag.float()
         infeasible += fallback.float()
         fb_run, fb_best = ob._longest_run(fb_run, fb_best, fallback)
         omega_cmd_prev = omega.detach().clone()
-        clamp_prev = flag.detach().clone()
+        clamp_prev = ((info["torque_active"] | info["contact_active"] | fallback) if rg2 else flag).detach().clone()
         if gov is not None:
             g_dref.append(d_ref.detach().cpu())
             g_m.append(torch.stack([gtel["m"], gtel["m_tau"], gtel["m_omega"], gtel["m_T"], gtel["m_c"]], dim=1).cpu())
@@ -335,13 +351,14 @@ def evaluate_rg(scen_list, regime_id: int, noise_seed: int, sm, bts_ref, params=
         MODE, BIND, CL = torch.stack(g_mode), torch.stack(g_bind), torch.stack(g_clamp)
         q = torch.quantile(DR, torch.tensor([0.10, 0.50, 0.90]), dim=0)            # [3, B]
         back = MODE == 1
+        d_floor = torch.as_tensor(params["d_min"], dtype=torch.float32)
         nb = torch.clamp(back.float().sum(dim=0), min=1.0)
         trig_m = back & (M[:, :, 0] < params["m_low"])
         out.update({
             "d_ref_mean_mm": DR.mean(dim=0), "d_ref_p10_mm": q[0], "d_ref_median_mm": q[1], "d_ref_p90_mm": q[2],
             "d_ref_min_mm": DR.min(dim=0).values, "d_ref_final_mm": DR[-1],
             "d_target_mm": d_target.cpu() * 1e3, "d_ref_mean_over_target": DR.mean(dim=0) / (d_target.cpu() * 1e3),
-            "d_ref_at_floor_frac": (DR <= params["d_min"] * 1e3 + 1e-6).float().mean(dim=0),
+            "d_ref_at_floor_frac": (DR <= d_floor * 1e3 + 1e-6).float().mean(dim=0),
             "boom_depth_mean_mm": torch.stack(g_depth).mean(dim=0) * 1e3,
             "gov_backoff_frac": back.float().mean(dim=0), "gov_recover_frac": (MODE == 2).float().mean(dim=0),
             "gov_hold_frac": (MODE == 0).float().mean(dim=0),
